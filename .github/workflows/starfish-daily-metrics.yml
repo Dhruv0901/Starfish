@@ -33,7 +33,7 @@ jobs:
 
       - name: Run synthetic example
         if: inputs.mode == 'demo'
-        run: python3 scripts/starfish_metrics/daily_report.py --demo --output "$RUNNER_TEMP/starfish-report.json"
+        run: python3 Scripts/starfish_metrics/publish_project.py --demo --output "$RUNNER_TEMP/starfish-report.json"
 
       - name: Read completed day from Render
         if: inputs.mode != 'demo'
