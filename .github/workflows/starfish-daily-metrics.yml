@@ -1,0 +1,60 @@
+name: Starfish daily metrics
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Choose demo for a credential-free test, or live for a completed UTC day
+        type: choice
+        options: [demo, live]
+        default: demo
+      day:
+        description: "UTC date YYYY-MM-DD (blank = yesterday)"
+        type: string
+        required: false
+  schedule:
+    - cron: "17 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: starfish-daily-metrics
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_METRICS == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # checkout v6
+        with:
+          persist-credentials: false
+
+      - name: Run synthetic example
+        if: inputs.mode == 'demo'
+        run: python3 scripts/starfish_metrics/daily_report.py --demo --output "$RUNNER_TEMP/starfish-report.json"
+
+      - name: Read completed day from Render
+        if: inputs.mode != 'demo'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_OWNER_ID: ${{ vars.RENDER_OWNER_ID }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          PROJECT_NUMBER_CONFIGURED: ${{ vars.PROJECT_NUMBER }}
+          SHOW_SUMMARY: ${{ vars.SHOW_PUBLIC_METRICS }}
+          REPORT_DAY: ${{ inputs.day }}
+          RETENTION_DAYS: ${{ vars.RENDER_LOG_RETENTION_DAYS }}
+          TEMPO_QUERY_URL: ${{ vars.TEMPO_QUERY_URL }}
+          TEMPO_USER: ${{ vars.TEMPO_USER }}
+          TEMPO_READ_TOKEN: ${{ secrets.TEMPO_READ_TOKEN }}
+        run: python3 scripts/starfish_metrics/daily_report.py --date "$REPORT_DAY" --output "$RUNNER_TEMP/starfish-report.json"
+
+      - name: Update personal GitHub Project
+        if: inputs.mode != 'demo' && vars.PROJECT_NUMBER != ''
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_OWNER: ${{ github.repository_owner }}
+          PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
+        run: python3 scripts/starfish_metrics/publish_project.py "$RUNNER_TEMP/starfish-report.json"
+
