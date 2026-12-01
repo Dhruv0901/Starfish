@@ -17,7 +17,8 @@ from urllib.request import Request, urlopen
 UTC = timezone.utc
 BYTE_FACTORS = {"B": 1, "By": 1, "bytes": 1, "byte": 1, "kB": 1000, "KB": 1000,
                 "MB": 10**6, "GB": 10**9, "TB": 10**12, "KiB": 2**10, "MiB": 2**20,
-                "GiB": 2**30, "TiB": 2**40}
+                "GiB": 2**30, "TiB": 2**40,
+                "mb": 10**6}  # Render's /metrics/bandwidth reports lowercase "mb"; assumed decimal like "MB"
 BYTE_FIELDS = {"App request MB": "client_request_body_bytes_read",
                "App response MB": "client_response_body_bytes_written",
                "Claude request MB": "provider_request_body_bytes_prepared",
