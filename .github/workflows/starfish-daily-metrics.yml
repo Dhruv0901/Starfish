@@ -33,7 +33,7 @@ jobs:
 
       - name: Run synthetic example
         if: inputs.mode == 'demo'
-        run: python3 Scripts/starfish_metrics/publish_project.py --demo --output "$RUNNER_TEMP/starfish-report.json"
+        run: python3 Scripts/starfish_metrics/daily_report.py --demo --output "$RUNNER_TEMP/starfish-report.json"
 
       - name: Read completed day from Render
         if: inputs.mode != 'demo'
@@ -48,7 +48,7 @@ jobs:
           TEMPO_QUERY_URL: ${{ vars.TEMPO_QUERY_URL }}
           TEMPO_USER: ${{ vars.TEMPO_USER }}
           TEMPO_READ_TOKEN: ${{ secrets.TEMPO_READ_TOKEN }}
-        run: python3 scripts/starfish_metrics/daily_report.py --date "$REPORT_DAY" --output "$RUNNER_TEMP/starfish-report.json"
+        run: python3 Scripts/starfish_metrics/daily_report.py --date "$REPORT_DAY" --output "$RUNNER_TEMP/starfish-report.json"
 
       - name: Update personal GitHub Project
         if: inputs.mode != 'demo' && vars.PROJECT_NUMBER != ''
@@ -56,5 +56,5 @@ jobs:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
           PROJECT_OWNER: ${{ github.repository_owner }}
           PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}
-        run: python3 scripts/starfish_metrics/publish_project.py "$RUNNER_TEMP/starfish-report.json"
+        run: python3 Scripts/starfish_metrics/publish_project.py "$RUNNER_TEMP/starfish-report.json"
 
