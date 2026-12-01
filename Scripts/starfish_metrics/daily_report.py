@@ -94,13 +94,13 @@ def bandwidth(series, start, end):
     item = series[0]
     multiplier = BYTE_FACTORS.get(item["unit"])
     if multiplier is None:
-        raise ValueError("Unrecognised bandwidth unit. Inspect the Render API unit before conversion.")
+        raise ValueError(f"Unrecognised bandwidth unit {item['unit']!r}. Inspect the Render API unit before conversion.")
     hours = {}
     for point in item["values"]:
         instant = utc(point["timestamp"])
         if start < instant <= end:
             if instant.minute or instant.second or instant.microsecond or not numeric(point["value"]):
-                raise ValueError("Unexpected bandwidth bucket. Check Render's timestamps and unit.")
+                raise ValueError(f"Unexpected bandwidth bucket {point['timestamp']!r} value {point['value']!r}. Check Render's timestamps and unit.")
             value = point["value"] * multiplier
             if instant in hours and hours[instant] != value:
                 raise ValueError("Conflicting bandwidth points for the same hour.")
