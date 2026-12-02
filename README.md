@@ -168,29 +168,6 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
    `npx eas-cli@latest build --platform android --profile production --auto-submit`
    (submits to the internal track only).
 
-### Step 2.5 status
-
-| Item | State |
-| --- | --- |
-| EAS project | `@dhruvmehan/starfish` (ID in `mobile/app.json`); Android upload keystore generated and held by EAS |
-| APK (`preview`, demo search) | Built 2026-11-20, version 0.2.5 (1): [build](https://expo.dev/accounts/dhruvmehan/projects/starfish/builds/e979d1be-c763-4b1e-8c3e-4a3431483072) · [APK](https://expo.dev/artifacts/eas/U7B6P5pGCqEce7mhQvpW337IO0Cxq3yZ76LOxrYvGnU.apk) |
-| AAB (`production`, demo search) | Built 2026-11-20, version 0.2.5 (1): [build](https://expo.dev/accounts/dhruvmehan/projects/starfish/builds/ab0b0889-3cc7-4b0b-a7ab-54882497a8c0) · [AAB](https://expo.dev/artifacts/eas/XcEx3JJCzdqEd5EPwnX-DHi3QFs6BFplSclqE8LW4-Q.aab) |
-| Play | Generated bundle only. Not uploaded: no draft, no release, no tester opt-in link yet. Next action is the owner's manual first upload (steps above). |
-
-Both builds were made with `EAS_NO_VCS=1` from the uncommitted working tree; after committing, drop that variable.
-
-### Step 2.6 status (live search)
-
-| Item | State |
-| --- | --- |
-| Code | Branch `step-2.6-live-search`: tester-code gate, `/healthz`, Render Blueprint, strict live client, build-time origin check, 0.2.6 (2). Python and mobile tests, typecheck and export pass; clean-copy install verified. |
-| Model | `claude-haiku-5-5`. One local live run of the biscuit prompt: 9.2 s, 1,540 in / 1,578 out tokens, `attempt_count` 1, three Tim Tam variants. |
-| Hosting | Render web service `starfish-api`, origin `https://starfish-api-lvwk.onrender.com`, model `claude-haiku-5-5`. `EXPO_PUBLIC_API_BASE_URL` set to it in the EAS `preview` and `production` environments. |
-| Backend smoke test | 2026-11-22: `/healthz` 200 (live); no code → 401 `UNAUTHORIZED`; with code → 200, `provider_mode` live, `request_id` `15b5bbad-8d5b-46d8-a51e-7ed88ee83ade`, three ranked Tim Tam variants. Matching the Render log line (Anthropic request ID) is still to do. |
-| Live APK (`preview-live`) | Built 2026-11-22, 0.2.6 (2): [build](https://expo.dev/accounts/dhruvmehan/projects/starfish/builds/cafe79f2-ecd4-4b95-9a9f-1fd84cde27bb) · [APK](https://expo.dev/artifacts/eas/r9lLlwITHASS52GWz7qEmUJ2lZ7ohr78Ck4GSfNNlV0.apk) |
-| Live AAB (`production-live`) | Built 2026-11-22, 0.2.6 (2), signed with the EAS upload key: [build](https://expo.dev/accounts/dhruvmehan/projects/starfish/builds/8d84653c-ae92-4a9e-b643-0a7ad9a8f1ce) · [AAB](https://expo.dev/artifacts/eas/SZjcswxCuqUDSkc8EZopH1o9VwE_ngOtm5zi3L-DWc4.aab). Not uploaded to Play. |
-| Device test | Not done yet (owner's phone). |
-
 ## Layout
 
 | Path | Role |

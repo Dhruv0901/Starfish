@@ -10,3 +10,9 @@ __pycache__/
 traces/
 CLAUDE.local.md
 .claude/settings.local.json
+.vscode/
+.idea/
+.rederive/
+AGENTS.md
+# stray venv launchers from a venv created at the repo root
+Scripts/*.exe
