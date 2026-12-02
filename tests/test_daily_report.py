@@ -1,7 +1,10 @@
 """The daily report hides rows it has no data for and derives wrapper time."""
 
 import importlib.util
-from datetime import date
+import json
+from datetime import date, datetime, timezone
+
+import pytest
 
 from shopping_assistant import ROOT
 
@@ -22,3 +25,52 @@ def test_rows_without_data_are_left_out():
     result = daily_report.summarize(date(2026, 11, 26), old_style)
     assert None not in result.values()
     assert "Claude call p95 ms" not in result and "Cold starts" not in result
+
+
+START = datetime(2026, 11, 26, tzinfo=timezone.utc)
+END = datetime(2026, 11, 27, tzinfo=timezone.utc)
+
+
+def log(message, timestamp="2026-11-26T10:00:00Z"):
+    return {"timestamp": timestamp, "message": message if isinstance(message, str) else json.dumps(message)}
+
+
+def trace(request_id, **extra):
+    return {"request_id": request_id, "provider_mode": "live", "status": "ok", "elapsed_ms": 1, "attempt_count": 1} | extra
+
+
+def fake_render(monkeypatch, pages):
+    monkeypatch.setenv("RENDER_OWNER_ID", "owner")
+    monkeypatch.setenv("RENDER_SERVICE_ID", "service")
+    queries = []
+
+    def render(path, query):
+        queries.append(dict(query))
+        return pages[len(queries) - 1]
+    monkeypatch.setattr(daily_report, "render", render)
+    return queries
+
+
+def test_read_logs_keeps_only_live_traces_of_the_day_once_each_across_pages(monkeypatch):
+    queries = fake_render(monkeypatch, [
+        {"logs": [log(trace("a", elapsed_ms=5)),
+                  log(trace("a", elapsed_ms=7)),  # the same request logged twice counts once
+                  log(trace("m", provider_mode="mock")),
+                  log("Serving POST http://0.0.0.0:10000/recommendations (live mode)"),
+                  log(trace("late"), timestamp="2026-11-27T00:00:00Z"),  # end of the day is exclusive
+                  log({"request_id": "x", "provider_mode": "live", "status": "ok"}),  # not a trace record
+                  log(trace("e", status="weird"))],
+         "hasMore": True, "nextStartTime": "2026-11-26T10:00:00Z", "nextEndTime": "2026-11-27T00:00:00Z"},
+        {"logs": [log(trace("b", status="error", attempt_count=0))], "hasMore": False},
+    ])
+    records = daily_report.read_logs(START, END)
+    assert sorted(r["request_id"] for r in records) == ["a", "b"]
+    assert next(r for r in records if r["request_id"] == "a")["elapsed_ms"] == 7
+    assert queries[1]["startTime"] == "2026-11-26T10:00:00Z"
+
+
+def test_read_logs_stops_when_pagination_repeats(monkeypatch):
+    page = {"logs": [], "hasMore": True, "nextStartTime": "s", "nextEndTime": "e"}
+    fake_render(monkeypatch, [page, page])
+    with pytest.raises(ValueError, match="stalled"):
+        daily_report.read_logs(START, END)

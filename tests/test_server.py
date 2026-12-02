@@ -126,6 +126,23 @@ def test_live_server_refuses_to_start_without_a_tester_code(monkeypatch):
     assert exc.value.code == "CONFIG_ERROR"
 
 
+@pytest.mark.parametrize("env_mode", ["LIVE", "live ", "Mock"])
+def test_server_refuses_an_unknown_provider_mode(monkeypatch, env_mode):
+    from shopping_assistant import server
+    monkeypatch.setattr(server, "load_dotenv", lambda *a, **k: None)
+    monkeypatch.setenv("PROVIDER_MODE", env_mode)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")  # so only the mode check can stop it
+    monkeypatch.setenv("ANTHROPIC_MODEL", "test-model")
+    monkeypatch.delenv("STARFISH_TESTER_CODE", raising=False)
+
+    def started(*args):
+        raise AssertionError("server started without a valid mode")
+    monkeypatch.setattr(server, "ThreadingHTTPServer", started)
+    with pytest.raises(AppError) as exc:
+        server.main(["--port", "0"])
+    assert exc.value.code == "CONFIG_ERROR"
+
+
 def test_trace_splits_server_time_from_claude_time_and_flags_cold_start(serve, tmp_path):
     post = serve()
     post(REQUEST_BODY)

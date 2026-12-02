@@ -34,6 +34,8 @@ def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, t
     cold = [True]  # make_handler runs once per process, so the first traced POST is the one that woke it
 
     class Handler(BaseHTTPRequestHandler):
+        timeout = 35  # seconds per socket read/write: a stalled client frees its thread; above the 30 s Claude timeout
+
         def do_GET(self):
             if self.path == "/healthz":
                 return self._send(200, {"status": "ok", "mode": mode})
@@ -93,6 +95,8 @@ def main(argv=None) -> None:
     parser.add_argument("--mode", choices=["mock", "live"], default=os.environ.get("PROVIDER_MODE") or "mock")
     parser.add_argument("--trace-file", type=Path, default=TRACE_PATH, help="e.g. /dev/stdout on a host with logs")
     args = parser.parse_args(argv)
+    if args.mode not in ("mock", "live"):  # argparse never checks a default (here PROVIDER_MODE) against choices
+        raise AppError("CONFIG_ERROR", "PROVIDER_MODE must be mock or live.")
     tester_code = os.environ.get("STARFISH_TESTER_CODE", "").strip() or None
     if args.mode == "live" and not tester_code:
         raise AppError("CONFIG_ERROR", "Live mode needs STARFISH_TESTER_CODE so the paid route is not open.")
