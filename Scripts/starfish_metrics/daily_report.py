@@ -1,10 +1,8 @@
 """Daily Starfish aggregates. Uses Python 3.11+ and only the standard library."""
 import argparse
-import base64
 import json
 import math
 import os
-import re
 import statistics
 import sys
 import time
@@ -15,14 +13,6 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 UTC = timezone.utc
-BYTE_FACTORS = {"B": 1, "By": 1, "bytes": 1, "byte": 1, "kB": 1000, "KB": 1000,
-                "MB": 10**6, "GB": 10**9, "TB": 10**12, "KiB": 2**10, "MiB": 2**20,
-                "GiB": 2**30, "TiB": 2**40,
-                "mb": 10**6}  # Render's /metrics/bandwidth reports lowercase "mb"; assumed decimal like "MB"
-BYTE_FIELDS = {"App request MB": "client_request_body_bytes_read",
-               "App response MB": "client_response_body_bytes_written",
-               "Claude request MB": "provider_request_body_bytes_prepared",
-               "Claude response MB": "provider_response_body_bytes_encoded"}
 
 
 def utc(s):
@@ -85,100 +75,36 @@ def read_logs(start, end):
         query.update(startTime=pair[0], endTime=pair[1])
 
 
-def bandwidth(series, start, end):
-    # Single Starfish service, total bandwidth endpoint. Values cover the preceding hour.
-    # Ignore adjacent buckets explicitly. Empty, sparse and multi-series replies stay unknown.
-    if not series:
-        return None, 0
-    if len(series) != 1:
-        raise ValueError("Unexpected number of service bandwidth series. Check the Render service filter.")
-    item = series[0]
-    multiplier = BYTE_FACTORS.get(item["unit"])
-    if multiplier is None:
-        raise ValueError(f"Unrecognised bandwidth unit {item['unit']!r}. Inspect the Render API unit before conversion.")
-    hours = {}
-    for point in item["values"]:
-        instant = utc(point["timestamp"])
-        if start < instant <= end:
-            if instant.minute or instant.second or instant.microsecond or not numeric(point["value"]):
-                raise ValueError(f"Unexpected bandwidth bucket {point['timestamp']!r} value {point['value']!r}. Check Render's timestamps and unit.")
-            value = point["value"] * multiplier
-            if instant in hours and hours[instant] != value:
-                raise ValueError("Conflicting bandwidth points for the same hour.")
-            hours[instant] = value
-    return (round(sum(hours.values()) / 10**6, 6) if len(hours) == 24 else None), len(hours)
-
-
-def model_ms(data):
-    groups = data.get("batches", data.get("resourceSpans"))
-    if groups is None:
-        raise ValueError("Unexpected Tempo trace format. Expected OTLP JSON.")
-    spans = [s for group in groups for scope in group.get("scopeSpans", group.get("instrumentationLibrarySpans", []))
-             for s in scope.get("spans", [])]
-    parents = [s for s in spans if s.get("name") == "anthropic.messages.create"
-               and s.get("kind") in (2, "SPAN_KIND_SERVER", "SERVER")]
-    if len(parents) != 1 or not parents[0].get("spanId"):
-        return None
-    children = [s for s in spans if s.get("parentSpanId") == parents[0]["spanId"]
-                and s.get("name") == "anthropic.model_request"
-                and s.get("kind") in (1, "SPAN_KIND_INTERNAL", "INTERNAL")]
-    if len(children) != 1:
-        return None
-    duration = int(children[0]["endTimeUnixNano"]) - int(children[0]["startTimeUnixNano"])
-    return duration / 1_000_000 if duration >= 0 else None
-
-
-def enrich(records):
-    base = os.getenv("TEMPO_QUERY_URL", "").rstrip("/")
-    if not base:
-        return
-    parts = urlsplit(base)
-    if parts.scheme != "https" or not (parts.hostname or "").endswith(".grafana.net") or parts.username or parts.query:
-        raise ValueError("Use the HTTPS Tempo query URL shown in Grafana Cloud Traces details.")
-    credentials = os.environ["TEMPO_USER"] + ":" + os.environ["TEMPO_READ_TOKEN"]
-    auth = "Basic " + base64.b64encode(credentials.encode()).decode()
-    for row in records:
-        tid = row.get("trace_id") or ""
-        if row["status"] != "ok" or not re.fullmatch("[0-9a-fA-F]{32}", tid):
-            continue
-        try:
-            trace = http_json(base + "/api/traces/" + tid, auth)
-        except HTTPError as exc:
-            if exc.code == 404:
-                continue
-            raise
-        row["observed_model_ms"] = model_ms(trace)
-
-
 def percentile95(values):
     return round(sorted(values)[math.ceil(len(values) * .95) - 1], 3) if values else None
 
 
-def summarize(day, records, mb, hours):
+def summarize(day, records):
+    """Rows with no measured value are left out, so the report only shows what was recorded."""
     ok = [r for r in records if r["status"] == "ok" and r.get("http_write_ok") is not False]
-    attempts = [r for r in records if r["attempt_count"] > 0]
+    for r in ok:  # time spent in our own code: request read, validation, JSON, response write
+        if numeric(r.get("server_total_ms")) and numeric(r.get("provider_call_ms")):
+            r["wrapper_ms"] = max(r["server_total_ms"] - r["provider_call_ms"], 0)
     result = {"Day": day.isoformat(), "Requests": len(records), "Successes": len(ok),
-              "Failures": len(records) - len(ok), "Live calls": sum(r["attempt_count"] for r in attempts),
+              "Failures": len(records) - len(ok), "Live calls": sum(r["attempt_count"] for r in records),
               "Pre-call errors": sum(r["status"] == "error" and r["attempt_count"] == 0 for r in records),
-              "Outbound MB": mb, "Bandwidth hours": hours}
-    for label, key in [("Harness", "elapsed_ms"), ("Handler", "server_total_ms"), ("SDK", "provider_call_ms"),
-                       ("Wrapper", "wrapper_exclusive_ms"), ("Model", "observed_model_ms")]:
+              "Cold starts": sum(r.get("cold_start") is True for r in records)
+              if any("cold_start" in r for r in records) else None}  # older traces never recorded it
+    for label, key in [("Server total", "server_total_ms"), ("Claude call", "provider_call_ms"),
+                       ("Wrapper", "wrapper_ms"), ("Output tokens", "output_tokens"),
+                       ("Input tokens", "input_tokens")]:
         values = [r[key] for r in ok if numeric(r.get(key))]
-        result[label + " samples"] = len(values)
-        if label == "Harness":
-            result["Harness median ms"] = round(statistics.median(values), 3) if values else None
-        result[label + " p95 ms"] = percentile95(values)
-    for label, field in BYTE_FIELDS.items():
-        population = attempts if label.startswith("Claude") else records
-        vals = [r[field] for r in population if numeric(r.get(field))]
-        result[label + " samples"] = len(vals)
-        result[label] = round(sum(vals) / 10**6, 6) if vals else None
-    return result
+        unit = "" if "tokens" in label else " ms"
+        result[f"{label} median{unit}"] = round(statistics.median(values), 3) if values else None
+        result[f"{label} p95{unit}"] = percentile95(values)
+    return {k: v for k, v in result.items() if v is not None}
 
 
 def fixture():
-    rows = [{"attempt_count": 1, "status": "ok", "elapsed_ms": n}
-            for n in (100, 200, 300)]
+    rows = [{"attempt_count": 1, "status": "ok", "server_total_ms": total, "provider_call_ms": claude,
+             "input_tokens": 900, "output_tokens": out, "cold_start": cold}
+            for total, claude, out, cold in ((7600, 7500, 1500, True), (8300, 8200, 1700, False),
+                                             (6100, 6000, 1200, False))]
     rows.append({"attempt_count": 0, "status": "error"})
     return rows
 
@@ -196,11 +122,9 @@ def main():
     start = datetime.combine(day, datetime.min.time(), UTC)
     end = start + timedelta(days=1)
     if args.demo:
-        rows, mb, hours = fixture(), 12.0, 24
+        rows = fixture()
     else:
         required = ["RENDER_API_KEY", "RENDER_OWNER_ID", "RENDER_SERVICE_ID"]
-        if os.getenv("TEMPO_QUERY_URL"):
-            required.extend(["TEMPO_USER", "TEMPO_READ_TOKEN"])
         missing = [key for key in required if not os.getenv(key)]
         if missing:
             parser.error("Missing configuration: " + ", ".join(missing))
@@ -210,17 +134,13 @@ def main():
         if not os.getenv("PROJECT_NUMBER_CONFIGURED") and os.getenv("GITHUB_ACTIONS") and os.getenv("SHOW_SUMMARY") != "true":
             parser.error("Set PROJECT_NUMBER for private output, or opt in to SHOW_PUBLIC_METRICS=true.")
         rows = read_logs(start, end)
-        enrich(rows)
-        series = render("metrics/bandwidth", {"resource": os.environ["RENDER_SERVICE_ID"],
-                        "startTime": iso(start), "endTime": iso(end + timedelta(seconds=1))})
-        mb, hours = bandwidth(series, start, end)
-    result = summarize(day, rows, mb, hours)
+    result = summarize(day, rows)
     args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print("Synthetic example collected." if args.demo else "Daily aggregate collected.")
     if args.demo or os.getenv("SHOW_SUMMARY") == "true":
         md = ["### Starfish daily report" + (" (synthetic)" if args.demo else ""),
               "", "| Measurement | Value |", "| --- | --- |"]
-        md.extend(f"| {key} | {value if value is not None else 'unavailable'} |" for key, value in result.items())
+        md.extend(f"| {key} | {value} |" for key, value in result.items())
         if os.getenv("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
                 print("\n".join(md), file=f)

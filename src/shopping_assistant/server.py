@@ -10,6 +10,7 @@ import argparse
 import hmac
 import json
 import os
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -17,9 +18,9 @@ from dotenv import load_dotenv
 
 from . import ROOT
 from .errors import AppError
-from .harness import error_response, run
+from .harness import execute, reject
 from .provider import CannedMockProvider, Provider, make_live_provider
-from .trace import TRACE_PATH
+from .trace import TRACE_PATH, append_trace
 from .validation import strict_loads
 
 MAX_BODY_BYTES = 16 * 1024
@@ -30,6 +31,7 @@ _STATUS = {"INVALID_INPUT": 400, "UNAUTHORIZED": 401, "UPSTREAM_ERROR": 502, "MO
 
 def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, tester_code: str | None = None):
     expected = tester_code.encode("utf-8") if tester_code else None
+    cold = [True]  # make_handler runs once per process, so the first traced POST is the one that woke it
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -40,28 +42,34 @@ def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, t
         def do_POST(self):
             if self.path != "/recommendations":
                 return self._send(404, {"detail": "Not found."})
+            started = time.monotonic()
             given = (self.headers.get(CODE_HEADER) or "").strip().encode("utf-8")
             if expected and not hmac.compare_digest(given, expected):
-                envelope = error_response(AppError("UNAUTHORIZED", "This tester code is missing or no longer valid."),
-                                          mode, trace_path=trace_path)
-                return self._send(401, envelope)
+                envelope, meta = reject(AppError("UNAUTHORIZED", "This tester code is missing or no longer valid."), mode)
+            else:
+                envelope, meta = self._handle(mode)
+            status = 200 if envelope["status"] == "ok" else _STATUS.get(envelope["error"]["code"], 500)
+            try:
+                self._send(status, envelope)
+                meta["http_write_ok"] = True
+            except OSError:  # client hung up (e.g. app timeout); keep the trace, it explains the failure
+                meta["http_write_ok"] = False
+            meta["server_total_ms"] = round((time.monotonic() - started) * 1000)
+            meta["cold_start"], cold[0] = cold[0], False
+            append_trace(meta, trace_path)
+
+        def _handle(self, mode: str) -> tuple[dict, dict]:
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 length = -1
             if not 0 < length <= MAX_BODY_BYTES:
-                envelope = error_response(AppError("INVALID_INPUT", "Send a JSON body of at most 16 KB."),
-                                          mode, trace_path=trace_path)
-            else:
-                try:
-                    raw = strict_loads(self.rfile.read(length).decode("utf-8"))
-                except (UnicodeDecodeError, ValueError):
-                    envelope = error_response(AppError("INVALID_INPUT", "The request body was not strict JSON."),
-                                              mode, trace_path=trace_path)
-                else:
-                    envelope = run(raw, provider, mode, trace_path=trace_path)
-            status = 200 if envelope["status"] == "ok" else _STATUS.get(envelope["error"]["code"], 500)
-            self._send(status, envelope)
+                return reject(AppError("INVALID_INPUT", "Send a JSON body of at most 16 KB."), mode)
+            try:
+                raw = strict_loads(self.rfile.read(length).decode("utf-8"))
+            except (UnicodeDecodeError, ValueError):
+                return reject(AppError("INVALID_INPUT", "The request body was not strict JSON."), mode)
+            return execute(raw, provider, mode)
 
         def _send(self, status: int, body: dict):
             data = json.dumps(body).encode("utf-8")

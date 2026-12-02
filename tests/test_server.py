@@ -124,3 +124,13 @@ def test_live_server_refuses_to_start_without_a_tester_code(monkeypatch):
     with pytest.raises(AppError) as exc:
         server.main(["--mode", "live", "--port", "0"])
     assert exc.value.code == "CONFIG_ERROR"
+
+
+def test_trace_splits_server_time_from_claude_time_and_flags_cold_start(serve, tmp_path):
+    post = serve()
+    post(REQUEST_BODY)
+    post(REQUEST_BODY)
+    first, second = [json.loads(line) for line in (tmp_path / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert first["server_total_ms"] >= first["provider_call_ms"] >= 0
+    assert first["http_write_ok"] is True
+    assert (first["cold_start"], second["cold_start"]) == (True, False)

@@ -20,7 +20,7 @@ ERROR_EXAMPLE = json.loads((ROOT / "examples" / "error-response.json").read_text
 TRACE_FIELDS = {
     "request_id", "timestamp_utc", "provider_mode", "status", "error_code", "requested_n", "returned_n",
     "attempt_count", "model_id", "provider_request_id", "prompt_version", "schema_version",
-    "elapsed_ms", "input_tokens", "output_tokens",
+    "elapsed_ms", "provider_call_ms", "input_tokens", "output_tokens",
 }
 
 
