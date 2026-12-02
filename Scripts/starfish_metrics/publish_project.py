@@ -5,10 +5,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-CORE = ["Day", "Requests", "Successes", "Failures", "Live calls", "Harness median ms",
-        "Harness p95 ms", "Outbound MB", "Bandwidth hours"]
-EXTENDED = ["Handler p95 ms", "SDK p95 ms", "Wrapper p95 ms", "Model p95 ms", "Model samples",
-            "App request MB", "App response MB", "Claude request MB", "Claude response MB"]
+CORE = ["Day", "Requests", "Successes", "Failures", "Live calls", "Server total median ms",
+        "Server total p95 ms", "Claude call median ms", "Claude call p95 ms", "Wrapper median ms",
+        "Wrapper p95 ms"]
+EXTENDED = ["Cold starts", "Output tokens median", "Output tokens p95", "Input tokens median",
+            "Input tokens p95"]
 
 
 def gql(query, **variables):
@@ -36,8 +37,7 @@ def upsert(report):
         raise SystemExit("Choose a private, personal GitHub Project accessible to the configured token.")
     pid = project["id"]
     fields = {f["name"]: f for f in project["fields"]["nodes"] if f and "name" in f}
-    active = CORE + [f for f in EXTENDED if f in fields or
-                     (report.get(f) is not None and (f != "Model samples" or report[f] > 0))]
+    active = CORE + [f for f in EXTENDED if f in fields or report.get(f) is not None]
     for name in active:
         typ = "DATE" if name == "Day" else "NUMBER"
         if name not in fields:
@@ -48,9 +48,10 @@ def upsert(report):
         if fields[name]["dataType"] != typ:
             raise SystemExit(f"The existing '{name}' field needs type {typ}.")
     title = "Starfish daily " + report["Day"] + " UTC"
-    body = "Live deployment aggregates. Processing-time percentiles use successful requests with measured values.\n\n"
+    body = ("Live deployment aggregates. Timings use successful requests. Server total = Claude call + Wrapper "
+            "(our own code). Rows with no recorded value are left out.\n\n")
     body += "| Measurement | Value |\n| --- | --- |\n" + "\n".join(
-        f"| {key} | {v if v is not None else 'unavailable'} |" for key, v in report.items())
+        f"| {key} | {v} |" for key, v in report.items() if v is not None)
     cursor = None
     matches = []
     while True:

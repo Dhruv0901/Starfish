@@ -45,9 +45,6 @@ jobs:
           SHOW_SUMMARY: ${{ vars.SHOW_PUBLIC_METRICS }}
           REPORT_DAY: ${{ inputs.day }}
           RETENTION_DAYS: ${{ vars.RENDER_LOG_RETENTION_DAYS }}
-          TEMPO_QUERY_URL: ${{ vars.TEMPO_QUERY_URL }}
-          TEMPO_USER: ${{ vars.TEMPO_USER }}
-          TEMPO_READ_TOKEN: ${{ secrets.TEMPO_READ_TOKEN }}
         run: python3 Scripts/starfish_metrics/daily_report.py --date "$REPORT_DAY" --output "$RUNNER_TEMP/starfish-report.json"
 
       - name: Update personal GitHub Project

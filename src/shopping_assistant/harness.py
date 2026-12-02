@@ -37,6 +37,7 @@ def _new_meta(provider_mode: str | None) -> dict:
         "prompt_version": PROMPT_VERSION,
         "schema_version": SCHEMA_VERSION,
         "elapsed_ms": None,
+        "provider_call_ms": None,
         "input_tokens": None,
         "output_tokens": None,
     }
@@ -52,25 +53,38 @@ def _error_envelope(request_id: str, error: AppError) -> dict:
     }
 
 
-def _finish(envelope: dict, meta: dict, started: float, trace_path: Path) -> dict:
+def _finish(envelope: dict, meta: dict, started: float) -> tuple[dict, dict]:
     meta["status"] = envelope["status"]
     if envelope["error"]:
         meta["error_code"] = envelope["error"]["code"]
     else:
         meta["returned_n"] = envelope["data"]["returned_n"]
     meta["elapsed_ms"] = round((time.monotonic() - started) * 1000)
-    append_trace(meta, trace_path)
-    return envelope
+    return envelope, meta
+
+
+def reject(error: AppError, provider_mode: str | None = None) -> tuple[dict, dict]:
+    """Like error_response, but returns the trace record for the caller to finish and write."""
+    started = time.monotonic()
+    meta = _new_meta(provider_mode)
+    return _finish(_error_envelope(meta["request_id"], error), meta, started)
 
 
 def error_response(error: AppError, provider_mode: str | None = None, trace_path: Path = TRACE_PATH) -> dict:
     """For failures found before the harness can run (e.g. bad CLI arguments); still traced."""
-    started = time.monotonic()
-    meta = _new_meta(provider_mode)
-    return _finish(_error_envelope(meta["request_id"], error), meta, started, trace_path)
+    envelope, meta = reject(error, provider_mode)
+    append_trace(meta, trace_path)
+    return envelope
 
 
 def run(raw_request, provider: Provider, provider_mode: str, *, trace_path: Path = TRACE_PATH) -> dict:
+    envelope, meta = execute(raw_request, provider, provider_mode)
+    append_trace(meta, trace_path)
+    return envelope
+
+
+def execute(raw_request, provider: Provider, provider_mode: str) -> tuple[dict, dict]:
+    """The harness without the trace write, so the HTTP server can add its own timings first."""
     started = time.monotonic()
     meta = _new_meta(provider_mode)
     try:
@@ -82,7 +96,11 @@ def run(raw_request, provider: Provider, provider_mode: str, *, trace_path: Path
         user_payload = json.dumps({"request": request}, ensure_ascii=False)
 
         meta["attempt_count"] = 1
-        result = provider.generate(system_prompt, user_payload, MODEL_SCHEMA)
+        call_started = time.monotonic()
+        try:
+            result = provider.generate(system_prompt, user_payload, MODEL_SCHEMA)
+        finally:  # failed calls are timed too: a timeout still cost the user that wait
+            meta["provider_call_ms"] = round((time.monotonic() - call_started) * 1000)
         meta.update(model_id=result.model_id, provider_request_id=result.provider_request_id,
                     input_tokens=result.input_tokens, output_tokens=result.output_tokens)
 
@@ -114,4 +132,4 @@ def run(raw_request, provider: Provider, provider_mode: str, *, trace_path: Path
         envelope = _error_envelope(meta["request_id"], exc)
     except Exception:
         envelope = _error_envelope(meta["request_id"], AppError("INTERNAL_ERROR", "Unexpected application error."))
-    return _finish(envelope, meta, started, trace_path)
+    return _finish(envelope, meta, started)
