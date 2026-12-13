@@ -1,0 +1,233 @@
+# Fixed Step 3.1 retrieval cases, written before any tuning. Product IDs come from data/catalogue.toml.
+#
+# expected  any of these in the top six is a hit (Hit@6); MRR@6 uses the best-ranked one
+# first     the top result must be one of these
+# before    [a, b]: a must rank ahead of b (passes if b is absent and a is present)
+# flag      reported whenever one of these appears in the top six; it should not be there
+#
+# Kinds: exact (shelf name), alias, indirect (description of a need), australian (local phrasing),
+# alternative (a close neighbour must not win).
+
+# Searches for things the catalogue does not stock. Semantic search always returns its nearest products
+# and keyword search any word match; the report shows them so misleading matches are visible. No expected answer.
+out_of_catalogue = [
+    "AA batteries",
+    "printer paper",
+    "Vegemite",
+    "gluten-free soy sauce",
+    "lactose-free ice cream",
+    "fresh dill",
+    "rockmelon",
+    "dog lead",
+]
+
+[[cases]]
+query = "baking paper"
+kind = "exact"
+expected = ["baking-paper"]
+
+[[cases]]
+query = "tasty cheese"
+kind = "exact"
+expected = ["tasty-cheese-block"]
+
+[[cases]]
+query = "jasmine rice"
+kind = "exact"
+expected = ["jasmine-rice"]
+
+[[cases]]
+query = "dental floss"
+kind = "exact"
+expected = ["dental-floss"]
+
+[[cases]]
+query = "thickened cream"
+kind = "exact"
+expected = ["thickened-cream"]
+
+[[cases]]
+query = "garam masala"
+kind = "exact"
+expected = ["garam-masala"]
+
+[[cases]]
+query = "garbanzo beans"
+kind = "alias"
+expected = ["chickpeas-tin"]
+first = ["chickpeas-tin"]
+
+[[cases]]
+query = "parchment paper"
+kind = "alias"
+expected = ["baking-paper"]
+
+[[cases]]
+query = "courgette"
+kind = "alias"
+expected = ["zucchini"]
+
+[[cases]]
+query = "ketchup"
+kind = "alias"
+expected = ["tomato-sauce"]
+
+[[cases]]
+query = "diapers"
+kind = "alias"
+expected = ["disposable-nappies"]
+
+[[cases]]
+query = "cilantro"
+kind = "alias"
+expected = ["coriander"]
+
+[[cases]]
+query = "kitty litter"
+kind = "alias"
+expected = ["cat-litter"]
+
+[[cases]]
+query = "the paper I put on a tray so my biscuits don't stick"
+kind = "indirect"
+expected = ["baking-paper"]
+
+[[cases]]
+query = "something oat based that froths for a flat white"
+kind = "indirect"
+expected = ["barista-oat-milk"]
+
+[[cases]]
+query = "liquid for washing dishes by hand"
+kind = "indirect"
+expected = ["dishwashing-liquid"]
+before = ["dishwashing-liquid", "dishwasher-tablets"]
+
+[[cases]]
+query = "milk for coffee without dairy"
+kind = "indirect"
+expected = ["barista-oat-milk", "unsweetened-almond-milk", "unsweetened-soy-milk"]
+first = ["barista-oat-milk", "unsweetened-almond-milk", "unsweetened-soy-milk"]
+flag = ["full-cream-milk", "lactose-free-milk"]
+
+[[cases]]
+query = "stuff to stop my hair getting knotty after I wash it"
+kind = "indirect"
+expected = ["hair-conditioner"]
+
+[[cases]]
+query = "something to cover a bowl of leftovers before it goes in the fridge"
+kind = "indirect"
+expected = ["cling-wrap", "aluminium-foil"]
+
+[[cases]]
+query = "cheese that keeps its shape in a curry"
+kind = "indirect"
+expected = ["paneer"]
+
+[[cases]]
+query = "easy frozen fish the kids will eat"
+kind = "indirect"
+expected = ["frozen-fish-fingers"]
+
+[[cases]]
+query = "thin noodles for fresh spring rolls"
+kind = "indirect"
+expected = ["rice-vermicelli"]
+
+[[cases]]
+query = "red fruity spread for my toast"
+kind = "indirect"
+expected = ["strawberry-jam"]
+
+[[cases]]
+query = "fizzy drink with no sugar"
+kind = "indirect"
+expected = ["sugar-free-cola", "sparkling-water"]
+
+[[cases]]
+query = "something to scrub a burnt saucepan"
+kind = "indirect"
+expected = ["kitchen-sponges"]
+
+[[cases]]
+query = "snags for the barbie"
+kind = "australian"
+expected = ["beef-sausages"]
+
+[[cases]]
+query = "brekkie cereal for the kids"
+kind = "australian"
+expected = ["wheat-biscuit-cereal", "corn-flakes", "rolled-oats"]
+
+[[cases]]
+query = "chook for a curry"
+kind = "australian"
+expected = ["chicken-thigh-fillets", "chicken-breast-fillets"]
+
+[[cases]]
+query = "spuds for mash"
+kind = "australian"
+expected = ["brushed-potatoes"]
+
+[[cases]]
+query = "sauce for my meat pie"
+kind = "australian"
+expected = ["tomato-sauce"]
+
+[[cases]]
+query = "alfoil for the barbecue"
+kind = "australian"
+expected = ["aluminium-foil"]
+
+[[cases]]
+query = "bickies for morning tea"
+kind = "australian"
+expected = ["chocolate-cream-biscuits"]
+
+[[cases]]
+query = "slip slop slap"
+kind = "australian"
+expected = ["sunscreen-spf50"]
+
+[[cases]]
+query = "powder for the washing machine"
+kind = "alternative"
+expected = ["laundry-powder"]
+before = ["laundry-powder", "laundry-liquid"]
+
+[[cases]]
+query = "flour for scones so I don't need baking powder"
+kind = "alternative"
+expected = ["self-raising-flour"]
+before = ["self-raising-flour", "plain-flour"]
+
+[[cases]]
+query = "frozen spinach for a curry"
+kind = "alternative"
+expected = ["frozen-spinach"]
+before = ["frozen-spinach", "baby-spinach"]
+
+[[cases]]
+query = "coconut milk for a Thai curry"
+kind = "alternative"
+expected = ["coconut-milk-cooking"]
+before = ["coconut-milk-cooking", "coconut-water"]
+
+[[cases]]
+query = "concentrated tomato to thicken a stew"
+kind = "alternative"
+expected = ["tomato-paste"]
+before = ["tomato-paste", "diced-tomatoes-tin"]
+
+[[cases]]
+query = "wet food for my cat"
+kind = "alternative"
+expected = ["wet-cat-food"]
+before = ["wet-cat-food", "dry-dog-food"]
+
+[[cases]]
+query = "brown rice not white"
+kind = "alternative"
+expected = ["brown-rice"]
+before = ["brown-rice", "jasmine-rice"]

@@ -1,0 +1,2656 @@
+{
+  "cases": 40,
+  "passes": 5,
+  "top_n": 6,
+  "model_startup_ms": 29252.0,
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "logical_cpus": 8,
+    "torch_threads": 4,
+    "python": "3.12.12",
+    "torch": "2.15.0",
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.27.1",
+    "psycopg": "3.3.10",
+    "postgresql": "18.4 (Debian 18.4-1.pgdg12+1)",
+    "pgvector": "0.8.2",
+    "model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "text_format": "product-text-v1"
+  },
+  "summary": {
+    "keyword": {
+      "hit_at_6_pct": 97.5,
+      "mrr_at_6": 0.881,
+      "checks_passed": 9,
+      "checks_total": 10,
+      "cases_with_flagged_items": 1,
+      "latency_ms": {
+        "keyword_db_ms": {
+          "median": 3.61,
+          "p95": 7.3,
+          "samples": 200
+        },
+        "fusion_ms": {
+          "median": 0.04,
+          "p95": 0.07,
+          "samples": 200
+        },
+        "total_ms": {
+          "median": 3.68,
+          "p95": 7.46,
+          "samples": 200
+        }
+      }
+    },
+    "semantic": {
+      "hit_at_6_pct": 92.5,
+      "mrr_at_6": 0.865,
+      "checks_passed": 8,
+      "checks_total": 10,
+      "cases_with_flagged_items": 1,
+      "latency_ms": {
+        "encode_ms": {
+          "median": 30.19,
+          "p95": 60.99,
+          "samples": 200
+        },
+        "semantic_db_ms": {
+          "median": 6.46,
+          "p95": 15.02,
+          "samples": 200
+        },
+        "fusion_ms": {
+          "median": 0.04,
+          "p95": 0.06,
+          "samples": 200
+        },
+        "total_ms": {
+          "median": 37.19,
+          "p95": 81.78,
+          "samples": 200
+        }
+      }
+    },
+    "hybrid": {
+      "hit_at_6_pct": 95.0,
+      "mrr_at_6": 0.871,
+      "checks_passed": 8,
+      "checks_total": 10,
+      "cases_with_flagged_items": 1,
+      "latency_ms": {
+        "encode_ms": {
+          "median": 35.69,
+          "p95": 82.22,
+          "samples": 200
+        },
+        "keyword_db_ms": {
+          "median": 4.03,
+          "p95": 9.82,
+          "samples": 200
+        },
+        "semantic_db_ms": {
+          "median": 6.85,
+          "p95": 14.42,
+          "samples": 200
+        },
+        "fusion_ms": {
+          "median": 0.11,
+          "p95": 0.15,
+          "samples": 200
+        },
+        "total_ms": {
+          "median": 47.25,
+          "p95": 99.08,
+          "samples": 200
+        }
+      }
+    }
+  },
+  "hybrid_losses": [
+    {
+      "query": "red fruity spread for my toast",
+      "keyword": 6,
+      "semantic": 3,
+      "hybrid": 4
+    },
+    {
+      "query": "chook for a curry",
+      "keyword": 3,
+      "semantic": null,
+      "hybrid": null
+    },
+    {
+      "query": "flour for scones so I don't need baking powder",
+      "keyword": 2,
+      "semantic": 2,
+      "hybrid": 3
+    }
+  ],
+  "nondeterministic": [],
+  "per_case": [
+    {
+      "query": "baking paper",
+      "kind": "exact",
+      "expected": [
+        "baking-paper"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "baking-paper",
+          "paper-towels",
+          "toilet-paper",
+          "baking-powder",
+          "canola-oil",
+          "plain-flour"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "baking-paper",
+          "paper-towels",
+          "toilet-paper",
+          "aluminium-foil",
+          "baking-powder",
+          "plain-flour"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "baking-paper",
+          "paper-towels",
+          "toilet-paper",
+          "baking-powder",
+          "plain-flour",
+          "self-raising-flour"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "tasty cheese",
+      "kind": "exact",
+      "expected": [
+        "tasty-cheese-block"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "tasty-cheese-block",
+          "feta",
+          "paneer",
+          "shredded-mozzarella",
+          "margherita-pizza",
+          "croissants"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "tasty-cheese-block",
+          "shredded-mozzarella",
+          "feta",
+          "paneer",
+          "margherita-pizza",
+          "plain-greek-yoghurt"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "tasty-cheese-block",
+          "feta",
+          "shredded-mozzarella",
+          "paneer",
+          "margherita-pizza",
+          "croissants"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "jasmine rice",
+      "kind": "exact",
+      "expected": [
+        "jasmine-rice"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "jasmine-rice",
+          "basmati-rice",
+          "brown-rice",
+          "rice-vermicelli",
+          "rice-crackers",
+          "frozen-peas"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "jasmine-rice",
+          "basmati-rice",
+          "brown-rice",
+          "roti-paratha",
+          "tahini",
+          "rice-vermicelli"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "jasmine-rice",
+          "basmati-rice",
+          "brown-rice",
+          "rice-vermicelli",
+          "rice-crackers",
+          "soy-sauce"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "dental floss",
+      "kind": "exact",
+      "expected": [
+        "dental-floss"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "dental-floss",
+          "toothpaste"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "dental-floss",
+          "toothpaste",
+          "paper-towels",
+          "toilet-paper",
+          "sparkling-water",
+          "dishwashing-liquid"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "dental-floss",
+          "toothpaste",
+          "paper-towels",
+          "toilet-paper",
+          "sparkling-water",
+          "dishwashing-liquid"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "thickened cream",
+      "kind": "exact",
+      "expected": [
+        "thickened-cream"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "thickened-cream",
+          "vanilla-ice-cream",
+          "chocolate-cream-biscuits",
+          "full-cream-milk",
+          "sunscreen-spf50",
+          "hair-conditioner"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "thickened-cream",
+          "full-cream-milk",
+          "salted-butter",
+          "chocolate-cream-biscuits",
+          "smooth-peanut-butter",
+          "yeast-extract-spread"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "thickened-cream",
+          "full-cream-milk",
+          "chocolate-cream-biscuits",
+          "salted-butter",
+          "vanilla-ice-cream",
+          "sunscreen-spf50"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "garam masala",
+      "kind": "exact",
+      "expected": [
+        "garam-masala"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "garam-masala"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "garam-masala",
+          "tahini",
+          "chickpeas-tin",
+          "hummus",
+          "roti-paratha",
+          "muesli-bars"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "garam-masala",
+          "tahini",
+          "chickpeas-tin",
+          "hummus",
+          "roti-paratha",
+          "muesli-bars"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "garbanzo beans",
+      "kind": "alias",
+      "expected": [
+        "chickpeas-tin"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "chickpeas-tin",
+          "black-beans-tin",
+          "firm-tofu",
+          "ground-coffee"
+        ],
+        "checks": {
+          "first": true
+        },
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "chickpeas-tin",
+          "black-beans-tin",
+          "garam-masala",
+          "hummus",
+          "frozen-peas",
+          "avocados"
+        ],
+        "checks": {
+          "first": true
+        },
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "chickpeas-tin",
+          "black-beans-tin",
+          "ground-coffee",
+          "firm-tofu",
+          "garam-masala",
+          "hummus"
+        ],
+        "checks": {
+          "first": true
+        },
+        "flagged": []
+      }
+    },
+    {
+      "query": "parchment paper",
+      "kind": "alias",
+      "expected": [
+        "baking-paper"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "baking-paper",
+          "paper-towels",
+          "toilet-paper",
+          "rice-vermicelli"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "baking-paper",
+          "paper-towels",
+          "toilet-paper",
+          "aluminium-foil",
+          "rice-vermicelli",
+          "roti-paratha"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "baking-paper",
+          "paper-towels",
+          "toilet-paper",
+          "rice-vermicelli",
+          "aluminium-foil",
+          "roti-paratha"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "courgette",
+      "kind": "alias",
+      "expected": [
+        "zucchini"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "zucchini"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "zucchini",
+          "croissants",
+          "broccoli",
+          "coriander",
+          "brioche-burger-buns",
+          "lemon-cordial"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "zucchini",
+          "croissants",
+          "broccoli",
+          "coriander",
+          "brioche-burger-buns",
+          "lemon-cordial"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "ketchup",
+      "kind": "alias",
+      "expected": [
+        "tomato-sauce"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "tomato-sauce"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "tomato-sauce",
+          "sourdough-loaf",
+          "popcorn-kernels",
+          "soy-sauce",
+          "corn-chips",
+          "chickpeas-tin"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "tomato-sauce",
+          "sourdough-loaf",
+          "popcorn-kernels",
+          "soy-sauce",
+          "corn-chips",
+          "chickpeas-tin"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "diapers",
+      "kind": "alias",
+      "expected": [
+        "disposable-nappies"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "disposable-nappies"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "disposable-nappies",
+          "baby-wipes",
+          "sanitary-pads",
+          "fruit-puree-pouches",
+          "bin-liners",
+          "toilet-paper"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "disposable-nappies",
+          "baby-wipes",
+          "sanitary-pads",
+          "fruit-puree-pouches",
+          "bin-liners",
+          "toilet-paper"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "cilantro",
+      "kind": "alias",
+      "expected": [
+        "coriander"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "coriander"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "coriander",
+          "margherita-pizza",
+          "broccoli",
+          "red-capsicum",
+          "garlic",
+          "paneer"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "coriander",
+          "margherita-pizza",
+          "broccoli",
+          "red-capsicum",
+          "garlic",
+          "paneer"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "kitty litter",
+      "kind": "alias",
+      "expected": [
+        "cat-litter"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "cat-litter"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "cat-litter",
+          "bin-liners",
+          "wet-cat-food",
+          "toilet-paper",
+          "paper-towels",
+          "disposable-nappies"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "cat-litter",
+          "bin-liners",
+          "wet-cat-food",
+          "toilet-paper",
+          "paper-towels",
+          "disposable-nappies"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "the paper I put on a tray so my biscuits don't stick",
+      "kind": "indirect",
+      "expected": [
+        "baking-paper"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "baking-paper",
+          "chocolate-cream-biscuits",
+          "wheat-biscuit-cereal",
+          "paper-towels",
+          "toilet-paper",
+          "dry-dog-food"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "baking-paper",
+          "paper-towels",
+          "toilet-paper",
+          "chocolate-cream-biscuits",
+          "aluminium-foil",
+          "dry-dog-food"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "baking-paper",
+          "chocolate-cream-biscuits",
+          "paper-towels",
+          "toilet-paper",
+          "wheat-biscuit-cereal",
+          "dry-dog-food"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "something oat based that froths for a flat white",
+      "kind": "indirect",
+      "expected": [
+        "barista-oat-milk"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "barista-oat-milk",
+          "rolled-oats",
+          "barramundi-fillets",
+          "button-mushrooms",
+          "coconut-yoghurt",
+          "jasmine-rice"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "barista-oat-milk",
+          "rolled-oats",
+          "corn-flakes",
+          "jasmine-rice",
+          "broccoli",
+          "plain-greek-yoghurt"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "barista-oat-milk",
+          "rolled-oats",
+          "jasmine-rice",
+          "corn-flakes",
+          "barramundi-fillets",
+          "plain-flour"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "liquid for washing dishes by hand",
+      "kind": "indirect",
+      "expected": [
+        "dishwashing-liquid"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "dishwashing-liquid",
+          "laundry-liquid",
+          "baby-wash",
+          "shampoo",
+          "laundry-powder",
+          "bar-soap"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "dishwashing-liquid",
+          "laundry-liquid",
+          "dishwasher-tablets",
+          "paper-towels",
+          "baby-wash",
+          "laundry-powder"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "dishwashing-liquid",
+          "laundry-liquid",
+          "baby-wash",
+          "shampoo",
+          "laundry-powder",
+          "bar-soap"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      }
+    },
+    {
+      "query": "milk for coffee without dairy",
+      "kind": "indirect",
+      "expected": [
+        "barista-oat-milk",
+        "unsweetened-almond-milk",
+        "unsweetened-soy-milk"
+      ],
+      "keyword": {
+        "rank": 4,
+        "top6": [
+          "iced-coffee",
+          "full-cream-milk",
+          "lactose-free-milk",
+          "unsweetened-soy-milk",
+          "unsweetened-almond-milk",
+          "barista-oat-milk"
+        ],
+        "checks": {
+          "first": false
+        },
+        "flagged": [
+          "full-cream-milk",
+          "lactose-free-milk"
+        ]
+      },
+      "semantic": {
+        "rank": 4,
+        "top6": [
+          "lactose-free-milk",
+          "full-cream-milk",
+          "iced-coffee",
+          "unsweetened-almond-milk",
+          "unsweetened-soy-milk",
+          "barista-oat-milk"
+        ],
+        "checks": {
+          "first": false
+        },
+        "flagged": [
+          "lactose-free-milk",
+          "full-cream-milk"
+        ]
+      },
+      "hybrid": {
+        "rank": 4,
+        "top6": [
+          "iced-coffee",
+          "lactose-free-milk",
+          "full-cream-milk",
+          "unsweetened-almond-milk",
+          "unsweetened-soy-milk",
+          "barista-oat-milk"
+        ],
+        "checks": {
+          "first": false
+        },
+        "flagged": [
+          "lactose-free-milk",
+          "full-cream-milk"
+        ]
+      }
+    },
+    {
+      "query": "stuff to stop my hair getting knotty after I wash it",
+      "kind": "indirect",
+      "expected": [
+        "hair-conditioner"
+      ],
+      "keyword": {
+        "rank": 2,
+        "top6": [
+          "shampoo",
+          "hair-conditioner",
+          "baby-wash",
+          "laundry-liquid",
+          "laundry-powder",
+          "dishwashing-liquid"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 2,
+        "top6": [
+          "shampoo",
+          "hair-conditioner",
+          "baby-wash",
+          "laundry-powder",
+          "laundry-liquid",
+          "soy-sauce"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 2,
+        "top6": [
+          "shampoo",
+          "hair-conditioner",
+          "baby-wash",
+          "laundry-liquid",
+          "laundry-powder",
+          "bar-soap"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "something to cover a bowl of leftovers before it goes in the fridge",
+      "kind": "indirect",
+      "expected": [
+        "cling-wrap",
+        "aluminium-foil"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "cling-wrap",
+          "aluminium-foil",
+          "brown-rice",
+          "coconut-yoghurt",
+          "plain-greek-yoghurt",
+          "salmon-fillets"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "cling-wrap",
+          "paper-towels",
+          "aluminium-foil",
+          "vegetable-dumplings",
+          "baking-paper",
+          "bin-liners"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "cling-wrap",
+          "aluminium-foil",
+          "paper-towels",
+          "brown-rice",
+          "coconut-yoghurt",
+          "vegetable-dumplings"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "cheese that keeps its shape in a curry",
+      "kind": "indirect",
+      "expected": [
+        "paneer"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "paneer",
+          "tasty-cheese-block",
+          "thai-green-curry-paste",
+          "feta",
+          "shredded-mozzarella",
+          "margherita-pizza"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "paneer",
+          "shredded-mozzarella",
+          "tasty-cheese-block",
+          "feta",
+          "thai-green-curry-paste",
+          "margherita-pizza"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "paneer",
+          "tasty-cheese-block",
+          "shredded-mozzarella",
+          "thai-green-curry-paste",
+          "feta",
+          "margherita-pizza"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "easy frozen fish the kids will eat",
+      "kind": "indirect",
+      "expected": [
+        "frozen-fish-fingers"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "frozen-fish-fingers",
+          "frozen-mango-chunks",
+          "frozen-mixed-berries",
+          "oven-chips",
+          "frozen-peas",
+          "frozen-spinach"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "frozen-fish-fingers",
+          "frozen-spinach",
+          "tuna-in-springwater",
+          "margherita-pizza",
+          "fruit-puree-pouches",
+          "frozen-peas"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "frozen-fish-fingers",
+          "frozen-spinach",
+          "frozen-mixed-berries",
+          "margherita-pizza",
+          "frozen-peas",
+          "frozen-mango-chunks"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "thin noodles for fresh spring rolls",
+      "kind": "indirect",
+      "expected": [
+        "rice-vermicelli"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "rice-vermicelli",
+          "roll-on-deodorant",
+          "fresh-ginger",
+          "toilet-paper",
+          "spring-water",
+          "rolled-oats"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "rice-vermicelli",
+          "spaghetti",
+          "rolled-oats",
+          "baking-paper",
+          "cling-wrap",
+          "wholemeal-wraps"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "rice-vermicelli",
+          "rolled-oats",
+          "aluminium-foil",
+          "toilet-paper",
+          "carrots",
+          "brown-onions"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "red fruity spread for my toast",
+      "kind": "indirect",
+      "expected": [
+        "strawberry-jam"
+      ],
+      "keyword": {
+        "rank": 6,
+        "top6": [
+          "yeast-extract-spread",
+          "red-capsicum",
+          "raisin-toast",
+          "split-red-lentils",
+          "smooth-peanut-butter",
+          "strawberry-jam"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 3,
+        "top6": [
+          "raisin-toast",
+          "yeast-extract-spread",
+          "strawberry-jam",
+          "red-capsicum",
+          "split-red-lentils",
+          "pink-lady-apples"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 4,
+        "top6": [
+          "yeast-extract-spread",
+          "raisin-toast",
+          "red-capsicum",
+          "strawberry-jam",
+          "split-red-lentils",
+          "smooth-peanut-butter"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "fizzy drink with no sugar",
+      "kind": "indirect",
+      "expected": [
+        "sugar-free-cola",
+        "sparkling-water"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "sugar-free-cola",
+          "orange-juice-no-added-sugar",
+          "white-sugar",
+          "sparkling-water",
+          "barista-oat-milk",
+          "unsweetened-almond-milk"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "sugar-free-cola",
+          "sparkling-water",
+          "orange-juice-no-added-sugar",
+          "apple-juice",
+          "coconut-water",
+          "iced-coffee"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "sugar-free-cola",
+          "orange-juice-no-added-sugar",
+          "sparkling-water",
+          "white-sugar",
+          "iced-coffee",
+          "unsweetened-almond-milk"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "something to scrub a burnt saucepan",
+      "kind": "indirect",
+      "expected": [
+        "kitchen-sponges"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "kitchen-sponges"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "kitchen-sponges",
+          "tomato-sauce",
+          "multipurpose-cleaner",
+          "soy-sauce",
+          "roti-paratha",
+          "tomato-paste"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "kitchen-sponges",
+          "tomato-sauce",
+          "multipurpose-cleaner",
+          "soy-sauce",
+          "roti-paratha",
+          "tomato-paste"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "snags for the barbie",
+      "kind": "australian",
+      "expected": [
+        "beef-sausages"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "beef-sausages"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "beef-sausages",
+          "hummus",
+          "pink-lady-apples",
+          "chicken-breast-fillets",
+          "chocolate-cream-biscuits",
+          "salted-almonds"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "beef-sausages",
+          "hummus",
+          "pink-lady-apples",
+          "chicken-breast-fillets",
+          "chocolate-cream-biscuits",
+          "salted-almonds"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "brekkie cereal for the kids",
+      "kind": "australian",
+      "expected": [
+        "wheat-biscuit-cereal",
+        "corn-flakes",
+        "rolled-oats"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "wheat-biscuit-cereal",
+          "muesli-bars",
+          "corn-flakes",
+          "rolled-oats",
+          "bananas",
+          "barista-oat-milk"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "wheat-biscuit-cereal",
+          "muesli-bars",
+          "brown-rice",
+          "corn-flakes",
+          "rice-crackers",
+          "brioche-burger-buns"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "wheat-biscuit-cereal",
+          "muesli-bars",
+          "corn-flakes",
+          "rolled-oats",
+          "bananas",
+          "unsweetened-almond-milk"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "chook for a curry",
+      "kind": "australian",
+      "expected": [
+        "chicken-thigh-fillets",
+        "chicken-breast-fillets"
+      ],
+      "keyword": {
+        "rank": 3,
+        "top6": [
+          "thai-green-curry-paste",
+          "basmati-rice",
+          "chicken-thigh-fillets",
+          "chickpeas-tin",
+          "coconut-milk-cooking",
+          "coriander"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": null,
+        "top6": [
+          "paneer",
+          "thai-green-curry-paste",
+          "roasted-cashews",
+          "raisin-toast",
+          "jasmine-rice",
+          "dark-chocolate-70"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": null,
+        "top6": [
+          "thai-green-curry-paste",
+          "basmati-rice",
+          "paneer",
+          "jasmine-rice",
+          "roasted-cashews",
+          "coconut-milk-cooking"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "spuds for mash",
+      "kind": "australian",
+      "expected": [
+        "brushed-potatoes"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "brushed-potatoes"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "brushed-potatoes",
+          "garam-masala",
+          "yeast-extract-spread",
+          "fruit-puree-pouches",
+          "pink-lady-apples",
+          "ground-black-pepper"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "brushed-potatoes",
+          "garam-masala",
+          "yeast-extract-spread",
+          "fruit-puree-pouches",
+          "pink-lady-apples",
+          "ground-black-pepper"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "sauce for my meat pie",
+      "kind": "australian",
+      "expected": [
+        "tomato-sauce"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "tomato-sauce",
+          "sweet-chilli-sauce",
+          "soy-sauce",
+          "peeled-prawns",
+          "tomato-paste",
+          "barramundi-fillets"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "tomato-sauce",
+          "soy-sauce",
+          "sweet-chilli-sauce",
+          "tomato-paste",
+          "margherita-pizza",
+          "beef-mince"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "tomato-sauce",
+          "soy-sauce",
+          "sweet-chilli-sauce",
+          "tomato-paste",
+          "beef-mince",
+          "peeled-prawns"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "alfoil for the barbecue",
+      "kind": "australian",
+      "expected": [
+        "aluminium-foil"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "aluminium-foil",
+          "beef-sausages",
+          "chicken-thigh-fillets",
+          "lamb-cutlets"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "aluminium-foil",
+          "canola-oil",
+          "popcorn-kernels",
+          "garlic",
+          "extra-virgin-olive-oil",
+          "croissants"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "aluminium-foil",
+          "beef-sausages",
+          "canola-oil",
+          "chicken-thigh-fillets",
+          "popcorn-kernels",
+          "garlic"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "bickies for morning tea",
+      "kind": "australian",
+      "expected": [
+        "chocolate-cream-biscuits"
+      ],
+      "keyword": {
+        "rank": 2,
+        "top6": [
+          "black-tea-bags",
+          "chocolate-cream-biscuits",
+          "raisin-toast",
+          "fresh-ginger",
+          "full-cream-milk",
+          "honey"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": null,
+        "top6": [
+          "black-tea-bags",
+          "english-muffins",
+          "honey",
+          "barramundi-fillets",
+          "spring-water",
+          "blueberries"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 2,
+        "top6": [
+          "black-tea-bags",
+          "chocolate-cream-biscuits",
+          "honey",
+          "english-muffins",
+          "raisin-toast",
+          "barramundi-fillets"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "slip slop slap",
+      "kind": "australian",
+      "expected": [
+        "sunscreen-spf50"
+      ],
+      "keyword": {
+        "rank": null,
+        "top6": [],
+        "checks": {},
+        "flagged": []
+      },
+      "semantic": {
+        "rank": null,
+        "top6": [
+          "roll-on-deodorant",
+          "baby-wipes",
+          "paper-towels",
+          "hummus",
+          "popcorn-kernels",
+          "toilet-paper"
+        ],
+        "checks": {},
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": null,
+        "top6": [
+          "roll-on-deodorant",
+          "baby-wipes",
+          "paper-towels",
+          "hummus",
+          "popcorn-kernels",
+          "toilet-paper"
+        ],
+        "checks": {},
+        "flagged": []
+      }
+    },
+    {
+      "query": "powder for the washing machine",
+      "kind": "alternative",
+      "expected": [
+        "laundry-powder"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "laundry-powder",
+          "laundry-liquid",
+          "baby-wash",
+          "shampoo",
+          "baking-powder",
+          "dishwashing-liquid"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "laundry-powder",
+          "laundry-liquid",
+          "baking-powder",
+          "shampoo",
+          "baby-wash",
+          "dishwashing-liquid"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "laundry-powder",
+          "laundry-liquid",
+          "baby-wash",
+          "baking-powder",
+          "shampoo",
+          "dishwashing-liquid"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      }
+    },
+    {
+      "query": "flour for scones so I don't need baking powder",
+      "kind": "alternative",
+      "expected": [
+        "self-raising-flour"
+      ],
+      "keyword": {
+        "rank": 2,
+        "top6": [
+          "baking-powder",
+          "self-raising-flour",
+          "plain-flour",
+          "ground-cinnamon",
+          "laundry-powder",
+          "baking-paper"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 2,
+        "top6": [
+          "plain-flour",
+          "self-raising-flour",
+          "baking-powder",
+          "corn-flakes",
+          "yeast-extract-spread",
+          "croissants"
+        ],
+        "checks": {
+          "before": false
+        },
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 3,
+        "top6": [
+          "baking-powder",
+          "plain-flour",
+          "self-raising-flour",
+          "laundry-powder",
+          "ground-cinnamon",
+          "table-salt"
+        ],
+        "checks": {
+          "before": false
+        },
+        "flagged": []
+      }
+    },
+    {
+      "query": "frozen spinach for a curry",
+      "kind": "alternative",
+      "expected": [
+        "frozen-spinach"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "frozen-spinach",
+          "baby-spinach",
+          "frozen-mango-chunks",
+          "frozen-mixed-berries",
+          "thai-green-curry-paste",
+          "frozen-peas"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "frozen-spinach",
+          "baby-spinach",
+          "frozen-peas",
+          "thai-green-curry-paste",
+          "margherita-pizza",
+          "roti-paratha"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "frozen-spinach",
+          "baby-spinach",
+          "frozen-peas",
+          "thai-green-curry-paste",
+          "margherita-pizza",
+          "frozen-mango-chunks"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      }
+    },
+    {
+      "query": "coconut milk for a Thai curry",
+      "kind": "alternative",
+      "expected": [
+        "coconut-milk-cooking"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "coconut-milk-cooking",
+          "thai-green-curry-paste",
+          "full-cream-milk",
+          "lactose-free-milk",
+          "iced-coffee",
+          "barista-oat-milk"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "coconut-milk-cooking",
+          "coconut-yoghurt",
+          "thai-green-curry-paste",
+          "coconut-water",
+          "paneer",
+          "unsweetened-almond-milk"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "coconut-milk-cooking",
+          "thai-green-curry-paste",
+          "coconut-yoghurt",
+          "full-cream-milk",
+          "coconut-water",
+          "lactose-free-milk"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      }
+    },
+    {
+      "query": "concentrated tomato to thicken a stew",
+      "kind": "alternative",
+      "expected": [
+        "tomato-paste"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "tomato-paste",
+          "diced-tomatoes-tin",
+          "cherry-tomatoes",
+          "tomato-sauce",
+          "thickened-cream",
+          "lemon-cordial"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "tomato-paste",
+          "diced-tomatoes-tin",
+          "tomato-sauce",
+          "spaghetti",
+          "thickened-cream",
+          "coriander"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "tomato-paste",
+          "diced-tomatoes-tin",
+          "tomato-sauce",
+          "thickened-cream",
+          "cherry-tomatoes",
+          "margherita-pizza"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      }
+    },
+    {
+      "query": "wet food for my cat",
+      "kind": "alternative",
+      "expected": [
+        "wet-cat-food"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "wet-cat-food",
+          "dry-dog-food",
+          "cat-litter",
+          "fruit-puree-pouches",
+          "cling-wrap",
+          "baby-wipes"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "wet-cat-food",
+          "dry-dog-food",
+          "cat-litter",
+          "feta",
+          "fruit-cups-in-juice",
+          "salted-almonds"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "wet-cat-food",
+          "dry-dog-food",
+          "cat-litter",
+          "fruit-puree-pouches",
+          "feta",
+          "cling-wrap"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      }
+    },
+    {
+      "query": "brown rice not white",
+      "kind": "alternative",
+      "expected": [
+        "brown-rice"
+      ],
+      "keyword": {
+        "rank": 1,
+        "top6": [
+          "brown-rice",
+          "jasmine-rice",
+          "basmati-rice",
+          "rice-vermicelli",
+          "barramundi-fillets",
+          "brown-onions"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "semantic": {
+        "rank": 1,
+        "top6": [
+          "brown-rice",
+          "jasmine-rice",
+          "basmati-rice",
+          "rice-vermicelli",
+          "rice-crackers",
+          "wholemeal-sandwich-bread"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      },
+      "hybrid": {
+        "rank": 1,
+        "top6": [
+          "brown-rice",
+          "jasmine-rice",
+          "basmati-rice",
+          "rice-vermicelli",
+          "rice-crackers",
+          "brown-onions"
+        ],
+        "checks": {
+          "before": true
+        },
+        "flagged": []
+      }
+    }
+  ],
+  "out_of_catalogue": {
+    "AA batteries": {
+      "keyword": [],
+      "semantic": [
+        {
+          "rank": 1,
+          "id": "garlic",
+          "name": "Garlic",
+          "description": "Whole bulbs of papery-skinned cloves with a pungent flavour.",
+          "semantic_rank": 1,
+          "semantic_score": 0.1612,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "dog-treats",
+          "name": "Dog treats",
+          "description": "Chewy treats for rewarding dogs.",
+          "semantic_rank": 2,
+          "semantic_score": 0.1346,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "black-tea-bags",
+          "name": "Black tea bags",
+          "description": "Black tea in individual bags.",
+          "semantic_rank": 3,
+          "semantic_score": 0.1269,
+          "fused_score": 0.015873
+        }
+      ],
+      "hybrid": [
+        {
+          "rank": 1,
+          "id": "garlic",
+          "name": "Garlic",
+          "description": "Whole bulbs of papery-skinned cloves with a pungent flavour.",
+          "keyword_rank": null,
+          "keyword_score": null,
+          "semantic_rank": 1,
+          "semantic_score": 0.1612,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "dog-treats",
+          "name": "Dog treats",
+          "description": "Chewy treats for rewarding dogs.",
+          "keyword_rank": null,
+          "keyword_score": null,
+          "semantic_rank": 2,
+          "semantic_score": 0.1346,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "black-tea-bags",
+          "name": "Black tea bags",
+          "description": "Black tea in individual bags.",
+          "keyword_rank": null,
+          "keyword_score": null,
+          "semantic_rank": 3,
+          "semantic_score": 0.1269,
+          "fused_score": 0.015873
+        }
+      ]
+    },
+    "printer paper": {
+      "keyword": [
+        {
+          "rank": 1,
+          "id": "paper-towels",
+          "name": "Paper towels",
+          "description": "Absorbent paper towel on a roll for wiping up spills.",
+          "keyword_rank": 1,
+          "keyword_score": 0.4238,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "toilet-paper",
+          "name": "Toilet paper",
+          "description": "Soft rolls of toilet tissue.",
+          "keyword_rank": 2,
+          "keyword_score": 0.3935,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "baking-paper",
+          "name": "Baking paper",
+          "description": "Silicone-coated paper on a roll that food does not stick to in the oven.",
+          "keyword_rank": 3,
+          "keyword_score": 0.3867,
+          "fused_score": 0.015873
+        }
+      ],
+      "semantic": [
+        {
+          "rank": 1,
+          "id": "toilet-paper",
+          "name": "Toilet paper",
+          "description": "Soft rolls of toilet tissue.",
+          "semantic_rank": 1,
+          "semantic_score": 0.4944,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "baking-paper",
+          "name": "Baking paper",
+          "description": "Silicone-coated paper on a roll that food does not stick to in the oven.",
+          "semantic_rank": 2,
+          "semantic_score": 0.4839,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "paper-towels",
+          "name": "Paper towels",
+          "description": "Absorbent paper towel on a roll for wiping up spills.",
+          "semantic_rank": 3,
+          "semantic_score": 0.4453,
+          "fused_score": 0.015873
+        }
+      ],
+      "hybrid": [
+        {
+          "rank": 1,
+          "id": "toilet-paper",
+          "name": "Toilet paper",
+          "description": "Soft rolls of toilet tissue.",
+          "keyword_rank": 2,
+          "keyword_score": 0.3935,
+          "semantic_rank": 1,
+          "semantic_score": 0.4944,
+          "fused_score": 0.032522
+        },
+        {
+          "rank": 2,
+          "id": "paper-towels",
+          "name": "Paper towels",
+          "description": "Absorbent paper towel on a roll for wiping up spills.",
+          "keyword_rank": 1,
+          "keyword_score": 0.4238,
+          "semantic_rank": 3,
+          "semantic_score": 0.4453,
+          "fused_score": 0.032266
+        },
+        {
+          "rank": 3,
+          "id": "baking-paper",
+          "name": "Baking paper",
+          "description": "Silicone-coated paper on a roll that food does not stick to in the oven.",
+          "keyword_rank": 3,
+          "keyword_score": 0.3867,
+          "semantic_rank": 2,
+          "semantic_score": 0.4839,
+          "fused_score": 0.032002
+        }
+      ]
+    },
+    "Vegemite": {
+      "keyword": [],
+      "semantic": [
+        {
+          "rank": 1,
+          "id": "rice-vermicelli",
+          "name": "Rice vermicelli",
+          "description": "Thin dried noodles made from rice flour.",
+          "semantic_rank": 1,
+          "semantic_score": 0.3234,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "muesli-bars",
+          "name": "Muesli bars",
+          "description": "Chewy bars of oats, grains and dried fruit.",
+          "semantic_rank": 2,
+          "semantic_score": 0.2681,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "salted-almonds",
+          "name": "Salted almonds",
+          "description": "Roasted almonds with salt.",
+          "semantic_rank": 3,
+          "semantic_score": 0.2585,
+          "fused_score": 0.015873
+        }
+      ],
+      "hybrid": [
+        {
+          "rank": 1,
+          "id": "rice-vermicelli",
+          "name": "Rice vermicelli",
+          "description": "Thin dried noodles made from rice flour.",
+          "keyword_rank": null,
+          "keyword_score": null,
+          "semantic_rank": 1,
+          "semantic_score": 0.3234,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "muesli-bars",
+          "name": "Muesli bars",
+          "description": "Chewy bars of oats, grains and dried fruit.",
+          "keyword_rank": null,
+          "keyword_score": null,
+          "semantic_rank": 2,
+          "semantic_score": 0.2681,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "salted-almonds",
+          "name": "Salted almonds",
+          "description": "Roasted almonds with salt.",
+          "keyword_rank": null,
+          "keyword_score": null,
+          "semantic_rank": 3,
+          "semantic_score": 0.2585,
+          "fused_score": 0.015873
+        }
+      ]
+    },
+    "gluten-free soy sauce": {
+      "keyword": [
+        {
+          "rank": 1,
+          "id": "gluten-free-penne",
+          "name": "Gluten-free penne",
+          "description": "Short, tube-shaped dried pasta labelled gluten-free.",
+          "keyword_rank": 1,
+          "keyword_score": 0.437,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "gluten-free-bread",
+          "name": "Gluten-free bread",
+          "description": "Sliced bread labelled gluten-free.",
+          "keyword_rank": 2,
+          "keyword_score": 0.383,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "soy-sauce",
+          "name": "Soy sauce",
+          "description": "Dark, salty sauce brewed from soybeans and wheat.",
+          "keyword_rank": 3,
+          "keyword_score": 0.283,
+          "fused_score": 0.015873
+        }
+      ],
+      "semantic": [
+        {
+          "rank": 1,
+          "id": "soy-sauce",
+          "name": "Soy sauce",
+          "description": "Dark, salty sauce brewed from soybeans and wheat.",
+          "semantic_rank": 1,
+          "semantic_score": 0.5801,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "gluten-free-penne",
+          "name": "Gluten-free penne",
+          "description": "Short, tube-shaped dried pasta labelled gluten-free.",
+          "semantic_rank": 2,
+          "semantic_score": 0.5297,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "tomato-sauce",
+          "name": "Tomato sauce",
+          "description": "Smooth, sweet tomato table sauce served with pies, sausages and chips.",
+          "semantic_rank": 3,
+          "semantic_score": 0.3782,
+          "fused_score": 0.015873
+        }
+      ],
+      "hybrid": [
+        {
+          "rank": 1,
+          "id": "gluten-free-penne",
+          "name": "Gluten-free penne",
+          "description": "Short, tube-shaped dried pasta labelled gluten-free.",
+          "keyword_rank": 1,
+          "keyword_score": 0.437,
+          "semantic_rank": 2,
+          "semantic_score": 0.5297,
+          "fused_score": 0.032522
+        },
+        {
+          "rank": 2,
+          "id": "soy-sauce",
+          "name": "Soy sauce",
+          "description": "Dark, salty sauce brewed from soybeans and wheat.",
+          "keyword_rank": 3,
+          "keyword_score": 0.283,
+          "semantic_rank": 1,
+          "semantic_score": 0.5801,
+          "fused_score": 0.032266
+        },
+        {
+          "rank": 3,
+          "id": "gluten-free-bread",
+          "name": "Gluten-free bread",
+          "description": "Sliced bread labelled gluten-free.",
+          "keyword_rank": 2,
+          "keyword_score": 0.383,
+          "semantic_rank": 5,
+          "semantic_score": 0.3586,
+          "fused_score": 0.031514
+        }
+      ]
+    },
+    "lactose-free ice cream": {
+      "keyword": [
+        {
+          "rank": 1,
+          "id": "lactose-free-milk",
+          "name": "Lactose-free milk",
+          "description": "Cow's milk with the lactose broken down; still a dairy milk.",
+          "keyword_rank": 1,
+          "keyword_score": 0.4283,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "vanilla-ice-cream",
+          "name": "Vanilla ice cream",
+          "description": "Ice cream flavoured with vanilla.",
+          "keyword_rank": 2,
+          "keyword_score": 0.3178,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "thickened-cream",
+          "name": "Thickened cream",
+          "description": "Pouring cream with added thickener so it whips well and holds up in sauces.",
+          "keyword_rank": 3,
+          "keyword_score": 0.1757,
+          "fused_score": 0.015873
+        }
+      ],
+      "semantic": [
+        {
+          "rank": 1,
+          "id": "lactose-free-milk",
+          "name": "Lactose-free milk",
+          "description": "Cow's milk with the lactose broken down; still a dairy milk.",
+          "semantic_rank": 1,
+          "semantic_score": 0.5835,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "vanilla-ice-cream",
+          "name": "Vanilla ice cream",
+          "description": "Ice cream flavoured with vanilla.",
+          "semantic_rank": 2,
+          "semantic_score": 0.5262,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "full-cream-milk",
+          "name": "Full cream milk",
+          "description": "Fresh cow's milk with its natural fat left in.",
+          "semantic_rank": 3,
+          "semantic_score": 0.4959,
+          "fused_score": 0.015873
+        }
+      ],
+      "hybrid": [
+        {
+          "rank": 1,
+          "id": "lactose-free-milk",
+          "name": "Lactose-free milk",
+          "description": "Cow's milk with the lactose broken down; still a dairy milk.",
+          "keyword_rank": 1,
+          "keyword_score": 0.4283,
+          "semantic_rank": 1,
+          "semantic_score": 0.5835,
+          "fused_score": 0.032787
+        },
+        {
+          "rank": 2,
+          "id": "vanilla-ice-cream",
+          "name": "Vanilla ice cream",
+          "description": "Ice cream flavoured with vanilla.",
+          "keyword_rank": 2,
+          "keyword_score": 0.3178,
+          "semantic_rank": 2,
+          "semantic_score": 0.5262,
+          "fused_score": 0.032258
+        },
+        {
+          "rank": 3,
+          "id": "iced-coffee",
+          "name": "Iced coffee",
+          "description": "Chilled, ready-to-drink milk drink flavoured with coffee.",
+          "keyword_rank": 6,
+          "keyword_score": 0.152,
+          "semantic_rank": 4,
+          "semantic_score": 0.4791,
+          "fused_score": 0.030777
+        }
+      ]
+    },
+    "fresh dill": {
+      "keyword": [
+        {
+          "rank": 1,
+          "id": "fresh-ginger",
+          "name": "Fresh ginger",
+          "description": "Knobbly root with a hot, spicy flavour, sold loose by weight.",
+          "keyword_rank": 1,
+          "keyword_score": 0.3344,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "coriander",
+          "name": "Coriander",
+          "description": "Leafy fresh herb with a bright, citrusy flavour, sold as a bunch.",
+          "keyword_rank": 2,
+          "keyword_score": 0.1368,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "avocados",
+          "name": "Avocados",
+          "description": "Pear-shaped fruit with creamy green flesh around one large seed.",
+          "keyword_rank": 3,
+          "keyword_score": 0.1216,
+          "fused_score": 0.015873
+        }
+      ],
+      "semantic": [
+        {
+          "rank": 1,
+          "id": "coriander",
+          "name": "Coriander",
+          "description": "Leafy fresh herb with a bright, citrusy flavour, sold as a bunch.",
+          "semantic_rank": 1,
+          "semantic_score": 0.2872,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "garlic",
+          "name": "Garlic",
+          "description": "Whole bulbs of papery-skinned cloves with a pungent flavour.",
+          "semantic_rank": 2,
+          "semantic_score": 0.2842,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "fresh-ginger",
+          "name": "Fresh ginger",
+          "description": "Knobbly root with a hot, spicy flavour, sold loose by weight.",
+          "semantic_rank": 3,
+          "semantic_score": 0.2674,
+          "fused_score": 0.015873
+        }
+      ],
+      "hybrid": [
+        {
+          "rank": 1,
+          "id": "coriander",
+          "name": "Coriander",
+          "description": "Leafy fresh herb with a bright, citrusy flavour, sold as a bunch.",
+          "keyword_rank": 2,
+          "keyword_score": 0.1368,
+          "semantic_rank": 1,
+          "semantic_score": 0.2872,
+          "fused_score": 0.032522
+        },
+        {
+          "rank": 2,
+          "id": "fresh-ginger",
+          "name": "Fresh ginger",
+          "description": "Knobbly root with a hot, spicy flavour, sold loose by weight.",
+          "keyword_rank": 1,
+          "keyword_score": 0.3344,
+          "semantic_rank": 3,
+          "semantic_score": 0.2674,
+          "fused_score": 0.032266
+        },
+        {
+          "rank": 3,
+          "id": "garlic",
+          "name": "Garlic",
+          "description": "Whole bulbs of papery-skinned cloves with a pungent flavour.",
+          "keyword_rank": 14,
+          "keyword_score": 0.1216,
+          "semantic_rank": 2,
+          "semantic_score": 0.2842,
+          "fused_score": 0.029643
+        }
+      ]
+    },
+    "rockmelon": {
+      "keyword": [],
+      "semantic": [
+        {
+          "rank": 1,
+          "id": "lemon-cordial",
+          "name": "Lemon cordial",
+          "description": "Concentrated lemon-flavoured syrup, diluted with water to drink.",
+          "semantic_rank": 1,
+          "semantic_score": 0.3093,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "bananas",
+          "name": "Bananas",
+          "description": "Yellow-skinned tropical fruit sold loose by weight, sweet and soft when ripe.",
+          "semantic_rank": 2,
+          "semantic_score": 0.2981,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "strawberry-jam",
+          "name": "Strawberry jam",
+          "description": "Sweet spread of strawberries cooked with sugar.",
+          "semantic_rank": 3,
+          "semantic_score": 0.2884,
+          "fused_score": 0.015873
+        }
+      ],
+      "hybrid": [
+        {
+          "rank": 1,
+          "id": "lemon-cordial",
+          "name": "Lemon cordial",
+          "description": "Concentrated lemon-flavoured syrup, diluted with water to drink.",
+          "keyword_rank": null,
+          "keyword_score": null,
+          "semantic_rank": 1,
+          "semantic_score": 0.3093,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "bananas",
+          "name": "Bananas",
+          "description": "Yellow-skinned tropical fruit sold loose by weight, sweet and soft when ripe.",
+          "keyword_rank": null,
+          "keyword_score": null,
+          "semantic_rank": 2,
+          "semantic_score": 0.2981,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "strawberry-jam",
+          "name": "Strawberry jam",
+          "description": "Sweet spread of strawberries cooked with sugar.",
+          "keyword_rank": null,
+          "keyword_score": null,
+          "semantic_rank": 3,
+          "semantic_score": 0.2884,
+          "fused_score": 0.015873
+        }
+      ]
+    },
+    "dog lead": {
+      "keyword": [
+        {
+          "rank": 1,
+          "id": "dog-treats",
+          "name": "Dog treats",
+          "description": "Chewy treats for rewarding dogs.",
+          "keyword_rank": 1,
+          "keyword_score": 0.4238,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "dry-dog-food",
+          "name": "Dry dog food",
+          "description": "Dry kibble for adult dogs.",
+          "keyword_rank": 2,
+          "keyword_score": 0.4238,
+          "fused_score": 0.016129
+        }
+      ],
+      "semantic": [
+        {
+          "rank": 1,
+          "id": "dog-treats",
+          "name": "Dog treats",
+          "description": "Chewy treats for rewarding dogs.",
+          "semantic_rank": 1,
+          "semantic_score": 0.2833,
+          "fused_score": 0.016393
+        },
+        {
+          "rank": 2,
+          "id": "dry-dog-food",
+          "name": "Dry dog food",
+          "description": "Dry kibble for adult dogs.",
+          "semantic_rank": 2,
+          "semantic_score": 0.2163,
+          "fused_score": 0.016129
+        },
+        {
+          "rank": 3,
+          "id": "lemon-cordial",
+          "name": "Lemon cordial",
+          "description": "Concentrated lemon-flavoured syrup, diluted with water to drink.",
+          "semantic_rank": 3,
+          "semantic_score": 0.1648,
+          "fused_score": 0.015873
+        }
+      ],
+      "hybrid": [
+        {
+          "rank": 1,
+          "id": "dog-treats",
+          "name": "Dog treats",
+          "description": "Chewy treats for rewarding dogs.",
+          "keyword_rank": 1,
+          "keyword_score": 0.4238,
+          "semantic_rank": 1,
+          "semantic_score": 0.2833,
+          "fused_score": 0.032787
+        },
+        {
+          "rank": 2,
+          "id": "dry-dog-food",
+          "name": "Dry dog food",
+          "description": "Dry kibble for adult dogs.",
+          "keyword_rank": 2,
+          "keyword_score": 0.4238,
+          "semantic_rank": 2,
+          "semantic_score": 0.2163,
+          "fused_score": 0.032258
+        },
+        {
+          "rank": 3,
+          "id": "lemon-cordial",
+          "name": "Lemon cordial",
+          "description": "Concentrated lemon-flavoured syrup, diluted with water to drink.",
+          "keyword_rank": null,
+          "keyword_score": null,
+          "semantic_rank": 3,
+          "semantic_score": 0.1648,
+          "fused_score": 0.015873
+        }
+      ]
+    }
+  }
+}

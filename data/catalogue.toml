@@ -1,0 +1,1661 @@
+# Starfish seed catalogue for Step 3.1 retrieval.
+#
+# ILLUSTRATIVE DATA. Generic products written for local retrieval tests, not a retailer listing:
+# no brands, prices, stock or store data, and no dietary or allergen claims beyond what a product's
+# own name says. pack_size is one typical pack only; other pack sizes are never separate products.
+#
+# The first 59 entries are the product concepts of the mobile demo (mobile/src/catalog.ts), re-filed
+# into the ranges below; the other 91 were added in Step 3.1. IDs are stable: never reuse or rename one.
+# Embedding text (see shopping_assistant.retrieval.product_text) uses every field except id and pack_size.
+
+illustrative = true
+
+[[products]]
+id = "bananas"
+name = "Bananas"
+category = "Fresh produce"
+subcategory = "Fruit"
+description = "Yellow-skinned tropical fruit sold loose by weight, sweet and soft when ripe."
+aliases = ["Cavendish bananas"]
+uses = ["snacking", "smoothies", "banana bread", "topping breakfast cereal"]
+attributes = { texture = "soft", flavour = "sweet" }
+pack_size = "About 1 kg"
+
+[[products]]
+id = "pink-lady-apples"
+name = "Pink Lady apples"
+category = "Fresh produce"
+subcategory = "Fruit"
+description = "Apple variety with pink-red skin and crisp, sweet-tart flesh."
+aliases = ["Cripps Pink apples", "apples"]
+uses = ["snacking", "lunchboxes", "salads", "baking"]
+attributes = { texture = "crisp", flavour = "sweet-tart" }
+pack_size = "1 kg bag"
+
+[[products]]
+id = "baby-spinach"
+name = "Baby spinach"
+category = "Fresh produce"
+subcategory = "Salad & leafy greens"
+description = "Washed young spinach leaves, eaten raw or wilted into cooked dishes."
+aliases = ["spinach leaves", "English spinach"]
+uses = ["salads", "sandwiches", "smoothies", "omelettes", "stir-fries"]
+attributes = { form = "loose leaves" }
+pack_size = "120 g bag"
+
+[[products]]
+id = "avocados"
+name = "Avocados"
+category = "Fresh produce"
+subcategory = "Fruit"
+description = "Pear-shaped fruit with creamy green flesh around one large seed."
+aliases = ["avo", "avocado"]
+uses = ["guacamole", "smashed avo on toast", "salads", "sushi"]
+attributes = { texture = "creamy" }
+pack_size = "2 pack"
+
+[[products]]
+id = "cherry-tomatoes"
+name = "Cherry tomatoes"
+category = "Fresh produce"
+subcategory = "Vegetables"
+description = "Small, round, sweet tomatoes sold in a punnet."
+aliases = ["tomatoes", "cherry toms"]
+uses = ["salads", "roasting", "pasta", "snacking"]
+attributes = { flavour = "sweet" }
+pack_size = "250 g punnet"
+
+[[products]]
+id = "brown-onions"
+name = "Brown onions"
+category = "Fresh produce"
+subcategory = "Vegetables"
+description = "Everyday cooking onion with dry golden-brown skin and a sharp raw flavour."
+aliases = ["onions", "yellow onions"]
+uses = ["soups", "stews", "bolognese", "stir-fries", "caramelising"]
+attributes = { flavour = "pungent" }
+pack_size = "1 kg bag"
+
+[[products]]
+id = "garlic"
+name = "Garlic"
+category = "Fresh produce"
+subcategory = "Vegetables"
+description = "Whole bulbs of papery-skinned cloves with a pungent flavour."
+aliases = ["garlic bulbs", "garlic cloves"]
+uses = ["stir-fries", "pasta sauces", "roasting", "garlic bread"]
+attributes = { flavour = "pungent" }
+pack_size = "3 bulbs"
+
+[[products]]
+id = "lemons"
+name = "Lemons"
+category = "Fresh produce"
+subcategory = "Fruit"
+description = "Yellow citrus fruit with sour juice and fragrant zest."
+aliases = ["citrus"]
+uses = ["dressings", "squeezing over fish", "baking", "drinks"]
+attributes = { flavour = "sour" }
+pack_size = "4 pack"
+
+[[products]]
+id = "carrots"
+name = "Carrots"
+category = "Fresh produce"
+subcategory = "Vegetables"
+description = "Crunchy orange root vegetable, eaten raw or cooked."
+aliases = ["carrot"]
+uses = ["carrot sticks", "roasting", "soups", "salads", "lunchboxes"]
+attributes = { texture = "crunchy" }
+pack_size = "1 kg bag"
+
+[[products]]
+id = "broccoli"
+name = "Broccoli"
+category = "Fresh produce"
+subcategory = "Vegetables"
+description = "Green vegetable with a thick stalk and tight florets."
+aliases = ["broccoli head", "florets"]
+uses = ["steaming", "stir-fries", "roasting", "pasta"]
+attributes = { form = "whole head" }
+pack_size = "1 head"
+
+[[products]]
+id = "blueberries"
+name = "Blueberries"
+category = "Fresh produce"
+subcategory = "Berries"
+description = "Small, sweet, dark-blue berries sold in a punnet."
+aliases = ["berries"]
+uses = ["breakfast toppings", "smoothies", "muffins", "snacking"]
+attributes = { flavour = "sweet" }
+pack_size = "125 g punnet"
+
+[[products]]
+id = "firm-tofu"
+name = "Firm tofu"
+category = "Fresh produce"
+subcategory = "Tofu & plant protein"
+description = "Pressed soybean curd in a block that holds its shape when cut and cooked."
+aliases = ["bean curd", "tofu"]
+uses = ["stir-fries", "curries", "grilling", "tofu scramble"]
+attributes = { texture = "firm", form = "block" }
+pack_size = "300 g"
+
+[[products]]
+id = "red-capsicum"
+name = "Red capsicum"
+category = "Fresh produce"
+subcategory = "Vegetables"
+description = "Sweet red pepper with crisp, juicy walls and a hollow, seedy centre."
+aliases = ["red bell pepper", "red pepper", "capsicum"]
+uses = ["salads", "stir-fries", "roasting", "fajitas"]
+attributes = { texture = "crisp", flavour = "sweet" }
+pack_size = "Each"
+
+[[products]]
+id = "zucchini"
+name = "Zucchini"
+category = "Fresh produce"
+subcategory = "Vegetables"
+description = "Long green summer squash with soft seeds and mild flesh."
+aliases = ["courgette"]
+uses = ["zucchini slice", "stir-fries", "grilling", "pasta", "fritters"]
+attributes = { flavour = "mild" }
+pack_size = "Each"
+
+[[products]]
+id = "lebanese-cucumber"
+name = "Lebanese cucumber"
+category = "Fresh produce"
+subcategory = "Salad & leafy greens"
+description = "Small, thin-skinned cucumber that is eaten without peeling."
+aliases = ["cucumber", "snacking cucumber"]
+uses = ["salads", "sandwiches", "tzatziki", "lunchboxes"]
+attributes = { texture = "crunchy" }
+pack_size = "Each"
+
+[[products]]
+id = "brushed-potatoes"
+name = "Brushed potatoes"
+category = "Fresh produce"
+subcategory = "Vegetables"
+description = "All-purpose potatoes with the soil brushed off rather than washed."
+aliases = ["potatoes", "spuds"]
+uses = ["mashing", "roasting", "homemade chips", "potato salad"]
+attributes = { form = "whole" }
+pack_size = "2 kg bag"
+
+[[products]]
+id = "strawberries"
+name = "Strawberries"
+category = "Fresh produce"
+subcategory = "Berries"
+description = "Red, sweet berries with seeds on the outside, sold in a punnet."
+aliases = ["strawbs", "berries"]
+uses = ["snacking", "desserts", "smoothies", "breakfast toppings"]
+attributes = { flavour = "sweet" }
+pack_size = "250 g punnet"
+
+[[products]]
+id = "coriander"
+name = "Coriander"
+category = "Fresh produce"
+subcategory = "Herbs"
+description = "Leafy fresh herb with a bright, citrusy flavour, sold as a bunch."
+aliases = ["cilantro", "Chinese parsley"]
+uses = ["curries", "salsa", "Thai and Vietnamese dishes", "garnishing"]
+attributes = { form = "bunch" }
+pack_size = "1 bunch"
+
+[[products]]
+id = "fresh-ginger"
+name = "Fresh ginger"
+category = "Fresh produce"
+subcategory = "Herbs"
+description = "Knobbly root with a hot, spicy flavour, sold loose by weight."
+aliases = ["ginger root", "root ginger"]
+uses = ["stir-fries", "curries", "ginger tea", "marinades"]
+attributes = { flavour = "spicy" }
+pack_size = "About 100 g"
+
+[[products]]
+id = "button-mushrooms"
+name = "Button mushrooms"
+category = "Fresh produce"
+subcategory = "Vegetables"
+description = "Small white mushrooms with closed caps and a mild flavour."
+aliases = ["white mushrooms", "champignons"]
+uses = ["stir-fries", "pasta sauces", "pizza", "omelettes"]
+attributes = { flavour = "mild" }
+pack_size = "200 g punnet"
+
+[[products]]
+id = "full-cream-milk"
+name = "Full cream milk"
+category = "Dairy & alternatives"
+subcategory = "Milk"
+description = "Fresh cow's milk with its natural fat left in."
+aliases = ["whole milk", "regular milk", "dairy milk"]
+uses = ["coffee", "cereal", "tea", "cooking"]
+attributes = { form = "liquid" }
+pack_size = "2 L"
+
+[[products]]
+id = "lactose-free-milk"
+name = "Lactose-free milk"
+category = "Dairy & alternatives"
+subcategory = "Milk"
+description = "Cow's milk with the lactose broken down; still a dairy milk."
+aliases = ["lactose free milk", "LF milk"]
+uses = ["coffee", "cereal", "tea"]
+attributes = { form = "liquid" }
+pack_size = "1 L"
+
+[[products]]
+id = "barista-oat-milk"
+name = "Barista oat milk"
+category = "Dairy & alternatives"
+subcategory = "Plant-based milk"
+description = "Plant-based drink made from oats, made to foam and stretch when steamed."
+aliases = ["oat milk", "oat drink", "barista milk"]
+uses = ["lattes", "cappuccinos", "flat whites", "cereal"]
+attributes = { form = "liquid" }
+pack_size = "1 L"
+
+[[products]]
+id = "unsweetened-almond-milk"
+name = "Unsweetened almond milk"
+category = "Dairy & alternatives"
+subcategory = "Plant-based milk"
+description = "Plant-based drink made from almonds and water."
+aliases = ["almond milk", "almond drink"]
+uses = ["cereal", "smoothies", "coffee", "baking"]
+attributes = { form = "liquid" }
+pack_size = "1 L"
+
+[[products]]
+id = "free-range-eggs"
+name = "Free-range eggs"
+category = "Dairy & alternatives"
+subcategory = "Eggs"
+description = "Chicken eggs from hens with access to the outdoors."
+aliases = ["eggs", "hen eggs"]
+uses = ["breakfast", "baking", "omelettes", "scrambled eggs"]
+attributes = { form = "in shell" }
+pack_size = "12 pack"
+
+[[products]]
+id = "plain-greek-yoghurt"
+name = "Plain Greek yoghurt"
+category = "Dairy & alternatives"
+subcategory = "Yoghurt"
+description = "Thick, strained cow's milk yoghurt, unflavoured, with a tangy taste."
+aliases = ["Greek yogurt", "natural yoghurt", "plain yogurt"]
+uses = ["breakfast bowls", "tzatziki", "marinades", "dolloping on curries"]
+attributes = { texture = "thick", flavour = "tangy" }
+pack_size = "1 kg tub"
+
+[[products]]
+id = "tasty-cheese-block"
+name = "Tasty cheese block"
+category = "Dairy & alternatives"
+subcategory = "Cheese"
+description = "Mature cheddar-style cheese in a block, with a sharp flavour."
+aliases = ["cheddar", "tasty cheese", "block cheese"]
+uses = ["sandwiches", "grating over pasta", "toasties", "cheese platters"]
+attributes = { texture = "firm", form = "block" }
+pack_size = "500 g"
+
+[[products]]
+id = "salted-butter"
+name = "Salted butter"
+category = "Dairy & alternatives"
+subcategory = "Butter & spreads"
+description = "Butter churned from cream, with added salt."
+aliases = ["butter"]
+uses = ["spreading on toast", "baking", "cooking"]
+attributes = { form = "block" }
+pack_size = "250 g"
+
+[[products]]
+id = "feta"
+name = "Feta"
+category = "Dairy & alternatives"
+subcategory = "Cheese"
+description = "Crumbly, salty white cheese kept in brine."
+aliases = ["feta cheese"]
+uses = ["Greek salads", "pastries", "baked vegetables"]
+attributes = { texture = "crumbly", flavour = "salty" }
+pack_size = "200 g"
+
+[[products]]
+id = "paneer"
+name = "Paneer"
+category = "Dairy & alternatives"
+subcategory = "Cheese"
+description = "Fresh, mild Indian-style cheese that softens but keeps its shape when fried."
+aliases = ["Indian cottage cheese", "panir"]
+uses = ["curries", "palak paneer", "tikka skewers", "stir-fries"]
+attributes = { texture = "firm", flavour = "mild" }
+pack_size = "200 g"
+
+[[products]]
+id = "shredded-mozzarella"
+name = "Shredded mozzarella"
+category = "Dairy & alternatives"
+subcategory = "Cheese"
+description = "Grated mild cheese that melts and stretches when baked."
+aliases = ["grated mozzarella", "pizza cheese"]
+uses = ["pizza", "lasagne", "pasta bakes", "toasties"]
+attributes = { form = "shredded", texture = "stretchy when melted" }
+pack_size = "250 g"
+
+[[products]]
+id = "thickened-cream"
+name = "Thickened cream"
+category = "Dairy & alternatives"
+subcategory = "Cream"
+description = "Pouring cream with added thickener so it whips well and holds up in sauces."
+aliases = ["heavy cream", "whipping cream", "cream"]
+uses = ["whipping", "creamy pasta sauces", "desserts", "soups"]
+attributes = { form = "liquid" }
+pack_size = "300 ml"
+
+[[products]]
+id = "unsweetened-soy-milk"
+name = "Unsweetened soy milk"
+category = "Dairy & alternatives"
+subcategory = "Plant-based milk"
+description = "Plant-based drink made from soybeans and water."
+aliases = ["soy milk", "soya milk", "soy drink"]
+uses = ["coffee", "cereal", "smoothies", "cooking"]
+attributes = { form = "liquid" }
+pack_size = "1 L"
+
+[[products]]
+id = "coconut-yoghurt"
+name = "Coconut yoghurt"
+category = "Dairy & alternatives"
+subcategory = "Yoghurt"
+description = "Spoonable plant-based yoghurt made from coconut."
+aliases = ["coconut yogurt", "coconut-based yoghurt"]
+uses = ["breakfast bowls", "smoothies", "desserts"]
+attributes = { texture = "creamy" }
+pack_size = "500 g tub"
+
+[[products]]
+id = "sourdough-loaf"
+name = "Sourdough loaf"
+category = "Bakery"
+subcategory = "Bread"
+description = "Crusty loaf raised with a sourdough starter, with a chewy crumb and mild sour taste."
+aliases = ["sourdough", "sourdough bread"]
+uses = ["toast", "sandwiches", "bruschetta"]
+attributes = { texture = "crusty" }
+pack_size = "750 g"
+
+[[products]]
+id = "wholemeal-sandwich-bread"
+name = "Wholemeal sandwich bread"
+category = "Bakery"
+subcategory = "Bread"
+description = "Sliced bread made with wholemeal flour, sized for sandwiches."
+aliases = ["brown bread", "wholemeal bread", "sliced bread"]
+uses = ["sandwiches", "school lunches", "toast"]
+attributes = { form = "sliced loaf" }
+pack_size = "700 g"
+
+[[products]]
+id = "gluten-free-bread"
+name = "Gluten-free bread"
+category = "Bakery"
+subcategory = "Bread"
+description = "Sliced bread labelled gluten-free."
+aliases = ["GF bread"]
+uses = ["toast", "sandwiches"]
+attributes = { form = "sliced loaf" }
+pack_size = "500 g"
+
+[[products]]
+id = "wholemeal-wraps"
+name = "Wholemeal wraps"
+category = "Bakery"
+subcategory = "Wraps & flatbreads"
+description = "Thin, soft wholemeal flatbreads for rolling around fillings."
+aliases = ["tortillas", "wraps", "burrito wraps"]
+uses = ["lunch wraps", "burritos", "quesadillas"]
+attributes = { texture = "soft" }
+pack_size = "8 pack"
+
+[[products]]
+id = "croissants"
+name = "Croissants"
+category = "Bakery"
+subcategory = "Pastries"
+description = "Flaky, buttery crescent-shaped pastries."
+aliases = ["croissant"]
+uses = ["breakfast", "ham and cheese croissants"]
+attributes = { texture = "flaky" }
+pack_size = "4 pack"
+
+[[products]]
+id = "plain-naan"
+name = "Plain naan"
+category = "Bakery"
+subcategory = "Wraps & flatbreads"
+description = "Soft, leavened Indian-style flatbread."
+aliases = ["naan bread", "nan"]
+uses = ["curries", "dipping", "flatbread pizzas"]
+attributes = { texture = "soft" }
+pack_size = "4 pack"
+
+[[products]]
+id = "pita-pockets"
+name = "Pita pockets"
+category = "Bakery"
+subcategory = "Wraps & flatbreads"
+description = "Round flatbreads that open into a pocket for filling."
+aliases = ["pita bread", "pitta"]
+uses = ["falafel", "souvlaki", "dipping", "lunches"]
+attributes = { form = "pocket" }
+pack_size = "6 pack"
+
+[[products]]
+id = "raisin-toast"
+name = "Raisin toast"
+category = "Bakery"
+subcategory = "Bread"
+description = "Sliced, lightly spiced fruit loaf studded with raisins, made for toasting."
+aliases = ["fruit toast", "raisin bread", "fruit loaf"]
+uses = ["toasted breakfast", "morning tea"]
+attributes = { flavour = "sweet and spiced" }
+pack_size = "520 g"
+
+[[products]]
+id = "brioche-burger-buns"
+name = "Brioche burger buns"
+category = "Bakery"
+subcategory = "Rolls & buns"
+description = "Soft, slightly sweet enriched buns for burgers."
+aliases = ["brioche buns", "burger buns", "hamburger buns"]
+uses = ["burgers", "pulled pork", "sliders"]
+attributes = { texture = "soft", flavour = "slightly sweet" }
+pack_size = "4 pack"
+
+[[products]]
+id = "english-muffins"
+name = "English muffins"
+category = "Bakery"
+subcategory = "Rolls & buns"
+description = "Flat, round yeast breads that are split and toasted."
+aliases = ["breakfast muffins"]
+uses = ["eggs Benedict", "breakfast sandwiches", "toasting"]
+attributes = { form = "round" }
+pack_size = "6 pack"
+
+[[products]]
+id = "chicken-breast-fillets"
+name = "Chicken breast fillets"
+category = "Meat, deli & seafood"
+subcategory = "Poultry"
+description = "Skinless, boneless lean chicken breast."
+aliases = ["chicken breast", "chicken fillets"]
+uses = ["stir-fries", "schnitzels", "grilling", "salads"]
+attributes = { form = "boneless" }
+pack_size = "About 500 g"
+
+[[products]]
+id = "beef-mince"
+name = "Beef mince"
+category = "Meat, deli & seafood"
+subcategory = "Beef"
+description = "Minced beef for everyday cooking."
+aliases = ["mince", "ground beef", "minced beef"]
+uses = ["bolognese", "burgers", "tacos", "meatballs", "lasagne"]
+attributes = { form = "minced" }
+pack_size = "500 g"
+
+[[products]]
+id = "salmon-fillets"
+name = "Salmon fillets"
+category = "Meat, deli & seafood"
+subcategory = "Seafood"
+description = "Portions of salmon with rich, orange-pink flesh."
+aliases = ["Atlantic salmon", "salmon"]
+uses = ["pan-frying", "baking", "poke bowls"]
+attributes = { form = "fillet portions" }
+pack_size = "2 pack"
+
+[[products]]
+id = "chicken-thigh-fillets"
+name = "Chicken thigh fillets"
+category = "Meat, deli & seafood"
+subcategory = "Poultry"
+description = "Skinless, boneless chicken thigh, juicier than breast."
+aliases = ["chicken thighs", "thigh fillets"]
+uses = ["curries", "barbecues", "stir-fries", "slow cooking"]
+attributes = { form = "boneless" }
+pack_size = "About 500 g"
+
+[[products]]
+id = "lamb-cutlets"
+name = "Lamb cutlets"
+category = "Meat, deli & seafood"
+subcategory = "Lamb"
+description = "Trimmed lamb rib chops, each with a single bone."
+aliases = ["lamb chops", "frenched cutlets"]
+uses = ["barbecues", "grilling", "pan-frying"]
+attributes = { form = "bone-in" }
+pack_size = "About 400 g"
+
+[[products]]
+id = "pork-loin-chops"
+name = "Pork loin chops"
+category = "Meat, deli & seafood"
+subcategory = "Pork"
+description = "Bone-in chops cut from the pork loin."
+aliases = ["pork chops"]
+uses = ["pan-frying", "grilling", "roasting"]
+attributes = { form = "bone-in" }
+pack_size = "About 500 g"
+
+[[products]]
+id = "barramundi-fillets"
+name = "Barramundi fillets"
+category = "Meat, deli & seafood"
+subcategory = "Seafood"
+description = "Mild, white-fleshed fish fillets."
+aliases = ["barra", "white fish fillets"]
+uses = ["pan-frying", "baking", "fish tacos"]
+attributes = { flavour = "mild" }
+pack_size = "2 pack"
+
+[[products]]
+id = "peeled-prawns"
+name = "Peeled prawns"
+category = "Meat, deli & seafood"
+subcategory = "Seafood"
+description = "Prawns with the heads and shells removed, ready to cook."
+aliases = ["shrimp", "prawn meat", "peeled shrimp"]
+uses = ["stir-fries", "garlic prawns", "pasta", "curries"]
+attributes = { form = "peeled" }
+pack_size = "300 g"
+
+[[products]]
+id = "sliced-ham"
+name = "Sliced ham"
+category = "Meat, deli & seafood"
+subcategory = "Deli"
+description = "Thinly sliced cooked ham."
+aliases = ["ham", "shaved ham", "deli ham"]
+uses = ["sandwiches", "toasties", "pizza", "salads"]
+attributes = { form = "sliced" }
+pack_size = "200 g"
+
+[[products]]
+id = "beef-sausages"
+name = "Beef sausages"
+category = "Meat, deli & seafood"
+subcategory = "Beef"
+description = "Thick sausages made from beef."
+aliases = ["snags", "bangers", "BBQ sausages"]
+uses = ["barbecues", "sausage sizzles", "sausage casserole"]
+attributes = { form = "thick" }
+pack_size = "8 pack"
+
+[[products]]
+id = "frozen-peas"
+name = "Frozen peas"
+category = "Frozen"
+subcategory = "Frozen vegetables"
+description = "Garden peas, frozen loose."
+aliases = ["peas", "green peas"]
+uses = ["side dishes", "fried rice", "pies", "soups"]
+attributes = { form = "frozen loose" }
+pack_size = "1 kg"
+
+[[products]]
+id = "frozen-mixed-berries"
+name = "Frozen mixed berries"
+category = "Frozen"
+subcategory = "Frozen fruit"
+description = "A mix of berries, frozen loose."
+aliases = ["mixed berries", "frozen fruit"]
+uses = ["smoothies", "muffins", "desserts", "porridge"]
+attributes = { form = "frozen loose" }
+pack_size = "1 kg"
+
+[[products]]
+id = "vanilla-ice-cream"
+name = "Vanilla ice cream"
+category = "Frozen"
+subcategory = "Ice cream & desserts"
+description = "Ice cream flavoured with vanilla."
+aliases = ["ice cream", "vanilla icecream"]
+uses = ["dessert", "sundaes", "serving with apple crumble"]
+attributes = { flavour = "vanilla" }
+pack_size = "2 L"
+
+[[products]]
+id = "frozen-spinach"
+name = "Frozen spinach"
+category = "Frozen"
+subcategory = "Frozen vegetables"
+description = "Chopped spinach, blanched and frozen in portions."
+aliases = ["spinach", "chopped spinach"]
+uses = ["curries", "spanakopita", "dips", "soups"]
+attributes = { form = "frozen portions" }
+pack_size = "250 g"
+
+[[products]]
+id = "oven-chips"
+name = "Oven chips"
+category = "Frozen"
+subcategory = "Frozen chips & potato"
+description = "Frozen potato chips made to crisp up in the oven or air fryer."
+aliases = ["frozen chips", "fries", "French fries", "hot chips"]
+uses = ["air fryer sides", "fish and chips", "side dishes"]
+attributes = { form = "frozen" }
+pack_size = "1 kg"
+
+[[products]]
+id = "vegetable-dumplings"
+name = "Vegetable dumplings"
+category = "Frozen"
+subcategory = "Frozen meals"
+description = "Frozen dumplings with a vegetable filling, to steam, boil or pan-fry."
+aliases = ["veggie dumplings", "gyoza", "potstickers"]
+uses = ["quick dinners", "snacks", "soups"]
+attributes = { form = "frozen" }
+pack_size = "600 g"
+
+[[products]]
+id = "margherita-pizza"
+name = "Margherita pizza"
+category = "Frozen"
+subcategory = "Frozen meals"
+description = "Frozen pizza topped with tomato sauce and mozzarella."
+aliases = ["cheese pizza", "frozen pizza"]
+uses = ["quick dinners", "parties"]
+attributes = { form = "frozen" }
+pack_size = "About 400 g"
+
+[[products]]
+id = "frozen-mango-chunks"
+name = "Frozen mango chunks"
+category = "Frozen"
+subcategory = "Frozen fruit"
+description = "Diced mango pieces, frozen loose."
+aliases = ["mango", "frozen mango"]
+uses = ["smoothies", "desserts", "snacks"]
+attributes = { form = "frozen loose" }
+pack_size = "500 g"
+
+[[products]]
+id = "roti-paratha"
+name = "Roti paratha"
+category = "Frozen"
+subcategory = "Frozen breads"
+description = "Flaky, layered flatbreads frozen raw and cooked in a dry pan."
+aliases = ["paratha", "roti canai", "flaky roti"]
+uses = ["curries", "wraps", "breakfast"]
+attributes = { texture = "flaky" }
+pack_size = "5 pack"
+
+[[products]]
+id = "frozen-fish-fingers"
+name = "Frozen fish fingers"
+category = "Frozen"
+subcategory = "Frozen seafood"
+description = "Crumbed fish pieces, frozen, to cook in the oven or a pan."
+aliases = ["fish sticks", "crumbed fish"]
+uses = ["kids' dinners", "fish burgers"]
+attributes = { form = "crumbed" }
+pack_size = "400 g"
+
+[[products]]
+id = "spaghetti"
+name = "Spaghetti"
+category = "Grains, pulses & tins"
+subcategory = "Pasta"
+description = "Long, thin dried pasta made from durum wheat."
+aliases = ["pasta", "spag"]
+uses = ["spaghetti bolognese", "carbonara", "pasta dinners"]
+attributes = { form = "dried" }
+pack_size = "500 g"
+
+[[products]]
+id = "gluten-free-penne"
+name = "Gluten-free penne"
+category = "Grains, pulses & tins"
+subcategory = "Pasta"
+description = "Short, tube-shaped dried pasta labelled gluten-free."
+aliases = ["GF pasta", "gluten free pasta"]
+uses = ["pasta bakes", "pasta salads"]
+attributes = { form = "dried" }
+pack_size = "500 g"
+
+[[products]]
+id = "jasmine-rice"
+name = "Jasmine rice"
+category = "Grains, pulses & tins"
+subcategory = "Rice"
+description = "Fragrant long-grain white rice that cooks soft and slightly sticky."
+aliases = ["white rice", "Thai rice", "fragrant rice"]
+uses = ["stir-fries", "curries", "fried rice"]
+attributes = { texture = "soft and slightly sticky" }
+pack_size = "2 kg"
+
+[[products]]
+id = "chickpeas-tin"
+name = "Chickpeas"
+category = "Grains, pulses & tins"
+subcategory = "Tinned beans & legumes"
+description = "Cooked chickpeas in a can, drained before use."
+aliases = ["garbanzo beans", "chick peas", "canned chickpeas"]
+uses = ["hummus", "salads", "curries", "roasting"]
+attributes = { form = "tinned" }
+pack_size = "400 g tin"
+
+[[products]]
+id = "diced-tomatoes-tin"
+name = "Diced tomatoes"
+category = "Grains, pulses & tins"
+subcategory = "Tinned tomatoes"
+description = "Chopped tomatoes in juice, in a can."
+aliases = ["canned tomatoes", "chopped tomatoes", "tinned tomatoes"]
+uses = ["pasta sauces", "bolognese", "soups", "curries"]
+attributes = { form = "tinned" }
+pack_size = "400 g tin"
+
+[[products]]
+id = "basmati-rice"
+name = "Basmati rice"
+category = "Grains, pulses & tins"
+subcategory = "Rice"
+description = "Long, slender-grain rice that cooks fluffy and separate."
+aliases = ["Indian rice", "long grain rice"]
+uses = ["biryani", "curries", "pilaf"]
+attributes = { texture = "fluffy" }
+pack_size = "1 kg"
+
+[[products]]
+id = "brown-rice"
+name = "Brown rice"
+category = "Grains, pulses & tins"
+subcategory = "Rice"
+description = "Wholegrain rice with the bran left on, chewier and slower to cook than white rice."
+aliases = ["wholegrain rice"]
+uses = ["rice bowls", "salads", "stir-fries"]
+attributes = { texture = "chewy" }
+pack_size = "1 kg"
+
+[[products]]
+id = "black-beans-tin"
+name = "Black beans"
+category = "Grains, pulses & tins"
+subcategory = "Tinned beans & legumes"
+description = "Cooked black turtle beans in a can."
+aliases = ["canned black beans", "turtle beans"]
+uses = ["burritos", "tacos", "salads", "chilli con carne"]
+attributes = { form = "tinned" }
+pack_size = "400 g tin"
+
+[[products]]
+id = "split-red-lentils"
+name = "Split red lentils"
+category = "Grains, pulses & tins"
+subcategory = "Dried pulses"
+description = "Small, dried orange-red lentils that break down when cooked."
+aliases = ["red lentils", "masoor dal"]
+uses = ["dal", "soups", "curries"]
+attributes = { form = "dried" }
+pack_size = "500 g"
+
+[[products]]
+id = "tuna-in-springwater"
+name = "Tuna in springwater"
+category = "Grains, pulses & tins"
+subcategory = "Tinned fish"
+description = "Tuna chunks packed in water rather than oil."
+aliases = ["canned tuna", "tinned tuna", "tuna"]
+uses = ["sandwiches", "salads", "pasta bakes"]
+attributes = { form = "tinned" }
+pack_size = "95 g tin"
+
+[[products]]
+id = "sweetcorn-tin"
+name = "Sweetcorn kernels"
+category = "Grains, pulses & tins"
+subcategory = "Tinned vegetables"
+description = "Cooked corn kernels in a can."
+aliases = ["canned corn", "canned sweetcorn", "corn kernels"]
+uses = ["salads", "fritters", "pizza", "soups"]
+attributes = { form = "tinned" }
+pack_size = "420 g tin"
+
+[[products]]
+id = "coconut-milk-cooking"
+name = "Coconut milk"
+category = "Grains, pulses & tins"
+subcategory = "Tinned coconut"
+description = "Rich liquid pressed from coconut flesh, in a can, for cooking."
+aliases = ["canned coconut milk", "cooking coconut milk"]
+uses = ["curries", "laksa", "soups", "desserts"]
+attributes = { form = "tinned" }
+pack_size = "400 ml tin"
+
+[[products]]
+id = "rice-vermicelli"
+name = "Rice vermicelli"
+category = "Grains, pulses & tins"
+subcategory = "Noodles"
+description = "Thin dried noodles made from rice flour."
+aliases = ["rice noodles", "vermicelli noodles", "bee hoon"]
+uses = ["rice paper rolls", "noodle salads", "Singapore noodles", "pho"]
+attributes = { form = "dried" }
+pack_size = "250 g"
+
+[[products]]
+id = "extra-virgin-olive-oil"
+name = "Extra virgin olive oil"
+category = "Cooking & baking"
+subcategory = "Oils"
+description = "Cold-extracted oil from olives with a fruity, peppery flavour."
+aliases = ["EVOO", "olive oil"]
+uses = ["salad dressings", "cooking", "roasting", "drizzling"]
+attributes = { form = "liquid" }
+pack_size = "750 ml"
+
+[[products]]
+id = "plain-flour"
+name = "Plain flour"
+category = "Cooking & baking"
+subcategory = "Flour"
+description = "Fine white wheat flour for general cooking and baking."
+aliases = ["all-purpose flour", "white flour"]
+uses = ["sauces", "pastry", "biscuits", "coating meat"]
+attributes = { form = "powder" }
+pack_size = "1 kg"
+
+[[products]]
+id = "self-raising-flour"
+name = "Self-raising flour"
+category = "Cooking & baking"
+subcategory = "Flour"
+description = "Wheat flour with raising agents already mixed in."
+aliases = ["self rising flour", "SR flour"]
+uses = ["scones", "cakes", "pancakes", "muffins"]
+attributes = { form = "powder" }
+pack_size = "1 kg"
+
+[[products]]
+id = "white-sugar"
+name = "White sugar"
+category = "Cooking & baking"
+subcategory = "Sugar & sweeteners"
+description = "Granulated white cane sugar."
+aliases = ["granulated sugar", "cane sugar", "sugar"]
+uses = ["baking", "sweetening tea and coffee", "jam making"]
+attributes = { form = "granules" }
+pack_size = "2 kg"
+
+[[products]]
+id = "table-salt"
+name = "Table salt"
+category = "Cooking & baking"
+subcategory = "Salt & pepper"
+description = "Fine-grained salt for cooking and the table."
+aliases = ["salt", "cooking salt", "fine salt"]
+uses = ["seasoning", "cooking", "baking"]
+attributes = { form = "fine grains" }
+pack_size = "500 g"
+
+[[products]]
+id = "ground-black-pepper"
+name = "Ground black pepper"
+category = "Cooking & baking"
+subcategory = "Salt & pepper"
+description = "Black peppercorns ground to a fine powder, with a hot, sharp flavour."
+aliases = ["pepper", "black pepper"]
+uses = ["seasoning", "steak", "sauces"]
+attributes = { flavour = "hot" }
+pack_size = "50 g"
+
+[[products]]
+id = "baking-powder"
+name = "Baking powder"
+category = "Cooking & baking"
+subcategory = "Baking ingredients"
+description = "Raising agent that makes cakes and other baked goods rise."
+aliases = ["raising agent"]
+uses = ["cakes", "scones", "pancakes", "muffins"]
+attributes = { form = "powder" }
+pack_size = "125 g"
+
+[[products]]
+id = "canola-oil"
+name = "Canola oil"
+category = "Cooking & baking"
+subcategory = "Oils"
+description = "Neutral-flavoured vegetable oil for frying and baking."
+aliases = ["vegetable oil", "rapeseed oil", "cooking oil"]
+uses = ["frying", "baking", "stir-fries", "deep-frying"]
+attributes = { flavour = "neutral" }
+pack_size = "1 L"
+
+[[products]]
+id = "ground-cinnamon"
+name = "Ground cinnamon"
+category = "Cooking & baking"
+subcategory = "Herbs & spices"
+description = "Sweet, warm spice ground from cinnamon bark."
+aliases = ["cinnamon", "cinnamon powder"]
+uses = ["baking", "porridge", "cinnamon toast", "curries"]
+attributes = { flavour = "sweet and warm" }
+pack_size = "30 g"
+
+[[products]]
+id = "soy-sauce"
+name = "Soy sauce"
+category = "Sauces & seasonings"
+subcategory = "Asian sauces"
+description = "Dark, salty sauce brewed from soybeans and wheat."
+aliases = ["shoyu", "soya sauce"]
+uses = ["stir-fries", "marinades", "dipping", "fried rice"]
+attributes = { flavour = "salty" }
+pack_size = "250 ml"
+
+[[products]]
+id = "tomato-sauce"
+name = "Tomato sauce"
+category = "Sauces & seasonings"
+subcategory = "Table sauces"
+description = "Smooth, sweet tomato table sauce served with pies, sausages and chips."
+aliases = ["ketchup", "tomato ketchup"]
+uses = ["meat pies", "sausage sizzles", "hot chips", "burgers"]
+attributes = { flavour = "sweet and tangy" }
+pack_size = "500 ml"
+
+[[products]]
+id = "tomato-paste"
+name = "Tomato paste"
+category = "Sauces & seasonings"
+subcategory = "Cooking sauces"
+description = "Concentrated cooked tomatoes in a thick paste."
+aliases = ["tomato concentrate"]
+uses = ["bolognese", "stews", "pizza bases", "soups"]
+attributes = { texture = "thick" }
+pack_size = "140 g"
+
+[[products]]
+id = "thai-green-curry-paste"
+name = "Thai green curry paste"
+category = "Sauces & seasonings"
+subcategory = "Curry pastes"
+description = "Spicy paste of green chillies, lemongrass, galangal and herbs."
+aliases = ["green curry paste"]
+uses = ["Thai green curry", "soups", "marinades"]
+attributes = { flavour = "spicy" }
+pack_size = "195 g jar"
+
+[[products]]
+id = "garam-masala"
+name = "Garam masala"
+category = "Sauces & seasonings"
+subcategory = "Herbs & spices"
+description = "Warm, ground Indian spice blend."
+aliases = ["Indian spice mix", "masala"]
+uses = ["curries", "dal", "marinades", "butter chicken"]
+attributes = { form = "powder" }
+pack_size = "40 g"
+
+[[products]]
+id = "tahini"
+name = "Tahini"
+category = "Sauces & seasonings"
+subcategory = "Pastes"
+description = "Smooth paste of ground sesame seeds."
+aliases = ["sesame paste", "tahina"]
+uses = ["hummus", "dressings", "baba ghanoush", "baking"]
+attributes = { texture = "smooth" }
+pack_size = "375 g jar"
+
+[[products]]
+id = "sweet-chilli-sauce"
+name = "Sweet chilli sauce"
+category = "Sauces & seasonings"
+subcategory = "Asian sauces"
+description = "Sweet, mildly hot dipping sauce with flecks of chilli."
+aliases = ["sweet chili sauce", "chilli dipping sauce"]
+uses = ["spring rolls", "dumplings", "chicken wings", "wedges"]
+attributes = { flavour = "sweet and mildly hot" }
+pack_size = "285 ml"
+
+[[products]]
+id = "rolled-oats"
+name = "Rolled oats"
+category = "Breakfast & spreads"
+subcategory = "Cereal & oats"
+description = "Whole oat grains, steamed and flattened."
+aliases = ["oats", "porridge oats", "traditional oats"]
+uses = ["porridge", "overnight oats", "muesli", "baking"]
+attributes = { form = "flakes" }
+pack_size = "1 kg"
+
+[[products]]
+id = "smooth-peanut-butter"
+name = "Smooth peanut butter"
+category = "Breakfast & spreads"
+subcategory = "Spreads"
+description = "Smooth spread made from ground roasted peanuts."
+aliases = ["peanut butter", "PB"]
+uses = ["toast", "sandwiches", "smoothies", "satay sauce"]
+attributes = { texture = "smooth" }
+pack_size = "375 g jar"
+
+[[products]]
+id = "honey"
+name = "Honey"
+category = "Breakfast & spreads"
+subcategory = "Spreads"
+description = "Thick, sweet golden syrup made by bees."
+aliases = ["pure honey", "runny honey"]
+uses = ["toast", "tea", "porridge", "marinades"]
+attributes = { flavour = "sweet" }
+pack_size = "500 g jar"
+
+[[products]]
+id = "wheat-biscuit-cereal"
+name = "Wheat biscuit cereal"
+category = "Breakfast & spreads"
+subcategory = "Cereal & oats"
+description = "Breakfast cereal of pressed wholegrain wheat biscuits, eaten with milk."
+aliases = ["wheat biscuits", "wholegrain wheat biscuits", "breakfast biscuits"]
+uses = ["breakfast"]
+attributes = { form = "biscuits" }
+pack_size = "1.2 kg"
+
+[[products]]
+id = "corn-flakes"
+name = "Corn flakes"
+category = "Breakfast & spreads"
+subcategory = "Cereal & oats"
+description = "Crisp toasted flakes of corn, eaten with milk."
+aliases = ["cornflakes"]
+uses = ["breakfast", "crumb coating"]
+attributes = { texture = "crisp" }
+pack_size = "725 g"
+
+[[products]]
+id = "strawberry-jam"
+name = "Strawberry jam"
+category = "Breakfast & spreads"
+subcategory = "Spreads"
+description = "Sweet spread of strawberries cooked with sugar."
+aliases = ["jam", "strawberry conserve"]
+uses = ["toast", "scones with cream", "sponge cakes", "jam drops"]
+attributes = { flavour = "sweet" }
+pack_size = "500 g jar"
+
+[[products]]
+id = "yeast-extract-spread"
+name = "Yeast extract spread"
+category = "Breakfast & spreads"
+subcategory = "Spreads"
+description = "Dark, salty spread made from yeast extract, spread thinly on toast."
+aliases = ["yeast spread", "savoury spread"]
+uses = ["toast", "crumpets", "cheese sandwiches"]
+attributes = { flavour = "salty" }
+pack_size = "220 g jar"
+
+[[products]]
+id = "ground-coffee"
+name = "Ground coffee"
+category = "Drinks"
+subcategory = "Coffee"
+description = "Roasted coffee beans ground for plungers, drip filters and espresso machines."
+aliases = ["coffee", "espresso coffee", "plunger coffee"]
+uses = ["plunger coffee", "espresso", "drip filter"]
+attributes = { form = "ground" }
+pack_size = "250 g"
+
+[[products]]
+id = "black-tea-bags"
+name = "Black tea bags"
+category = "Drinks"
+subcategory = "Tea"
+description = "Black tea in individual bags."
+aliases = ["tea", "tea bags", "cuppa"]
+uses = ["cup of tea", "iced tea"]
+attributes = { form = "tea bags" }
+pack_size = "100 pack"
+
+[[products]]
+id = "sparkling-water"
+name = "Sparkling water"
+category = "Drinks"
+subcategory = "Water"
+description = "Carbonated water in cans."
+aliases = ["soda water", "fizzy water", "carbonated water"]
+uses = ["drinking", "mixers"]
+attributes = { form = "cans" }
+pack_size = "10 × 375 ml"
+
+[[products]]
+id = "orange-juice-no-added-sugar"
+name = "Orange juice, no added sugar"
+category = "Drinks"
+subcategory = "Juice"
+description = "Chilled juice squeezed from oranges, labelled no added sugar."
+aliases = ["OJ", "orange juice"]
+uses = ["breakfast", "smoothies"]
+attributes = { form = "chilled" }
+pack_size = "2 L"
+
+[[products]]
+id = "spring-water"
+name = "Spring water"
+category = "Drinks"
+subcategory = "Water"
+description = "Still bottled water sourced from a spring."
+aliases = ["bottled water", "still water"]
+uses = ["drinking", "lunchboxes", "gym bag"]
+attributes = { form = "bottles" }
+pack_size = "24 × 600 ml"
+
+[[products]]
+id = "coconut-water"
+name = "Coconut water"
+category = "Drinks"
+subcategory = "Juice & coconut water"
+description = "Clear, lightly sweet water from young coconuts."
+aliases = ["coconut juice"]
+uses = ["drinking", "smoothies", "after exercise"]
+attributes = { flavour = "lightly sweet" }
+pack_size = "1 L"
+
+[[products]]
+id = "apple-juice"
+name = "Apple juice"
+category = "Drinks"
+subcategory = "Juice"
+description = "Juice pressed from apples."
+aliases = ["pure apple juice"]
+uses = ["lunchboxes", "breakfast"]
+attributes = { flavour = "sweet" }
+pack_size = "2 L"
+
+[[products]]
+id = "sugar-free-cola"
+name = "Sugar-free cola"
+category = "Drinks"
+subcategory = "Soft drinks"
+description = "Cola soft drink sweetened with intense sweeteners."
+aliases = ["diet cola", "zero sugar cola", "diet soft drink"]
+uses = ["drinking", "mixers"]
+attributes = { form = "cans" }
+pack_size = "10 × 375 ml"
+
+[[products]]
+id = "iced-coffee"
+name = "Iced coffee"
+category = "Drinks"
+subcategory = "Flavoured milk"
+description = "Chilled, ready-to-drink milk drink flavoured with coffee."
+aliases = ["coffee milk", "iced coffee milk", "flavoured milk"]
+uses = ["drinking", "on the go"]
+attributes = { form = "chilled carton" }
+pack_size = "500 ml"
+
+[[products]]
+id = "lemon-cordial"
+name = "Lemon cordial"
+category = "Drinks"
+subcategory = "Cordial"
+description = "Concentrated lemon-flavoured syrup, diluted with water to drink."
+aliases = ["cordial", "lemon squash"]
+uses = ["drinks", "kids' parties", "punch"]
+attributes = { form = "concentrate" }
+pack_size = "1 L"
+
+[[products]]
+id = "rice-crackers"
+name = "Rice crackers"
+category = "Snacks & dips"
+subcategory = "Crackers"
+description = "Light, crunchy crackers made from rice."
+aliases = ["crackers"]
+uses = ["lunchboxes", "cheese platters", "snacking"]
+attributes = { texture = "crunchy" }
+pack_size = "100 g"
+
+[[products]]
+id = "salted-almonds"
+name = "Salted almonds"
+category = "Snacks & dips"
+subcategory = "Nuts"
+description = "Roasted almonds with salt."
+aliases = ["almonds", "roasted almonds"]
+uses = ["snacking", "platters"]
+attributes = { flavour = "salty" }
+pack_size = "250 g"
+
+[[products]]
+id = "dark-chocolate-70"
+name = "Dark chocolate 70%"
+category = "Snacks & dips"
+subcategory = "Chocolate"
+description = "Dark chocolate block with 70% cocoa solids and a bittersweet taste."
+aliases = ["dark choc", "dark chocolate"]
+uses = ["snacking", "baking", "desserts"]
+attributes = { flavour = "bittersweet" }
+pack_size = "100 g"
+
+[[products]]
+id = "muesli-bars"
+name = "Muesli bars"
+category = "Snacks & dips"
+subcategory = "Bars"
+description = "Chewy bars of oats, grains and dried fruit."
+aliases = ["cereal bars", "snack bars", "granola bars"]
+uses = ["lunchboxes", "school snacks", "on the go"]
+attributes = { texture = "chewy" }
+pack_size = "6 pack"
+
+[[products]]
+id = "popcorn-kernels"
+name = "Popcorn kernels"
+category = "Snacks & dips"
+subcategory = "Popcorn"
+description = "Dried corn kernels that pop when heated."
+aliases = ["popping corn"]
+uses = ["movie nights", "stovetop popcorn"]
+attributes = { form = "kernels" }
+pack_size = "500 g"
+
+[[products]]
+id = "plain-potato-chips"
+name = "Plain potato chips"
+category = "Snacks & dips"
+subcategory = "Chips"
+description = "Thin, crunchy, lightly salted potato chips."
+aliases = ["crisps", "salted chips", "potato crisps"]
+uses = ["parties", "lunchboxes", "snacking"]
+attributes = { texture = "crunchy", flavour = "salted" }
+pack_size = "175 g"
+
+[[products]]
+id = "corn-chips"
+name = "Corn chips"
+category = "Snacks & dips"
+subcategory = "Chips"
+description = "Crunchy triangular chips made from corn."
+aliases = ["tortilla chips", "nacho chips"]
+uses = ["nachos", "dips", "salsa"]
+attributes = { texture = "crunchy" }
+pack_size = "200 g"
+
+[[products]]
+id = "milk-chocolate"
+name = "Milk chocolate"
+category = "Snacks & dips"
+subcategory = "Chocolate"
+description = "Creamy milk chocolate block."
+aliases = ["chocolate", "milk choc", "chocolate block"]
+uses = ["snacking", "desserts", "gifts"]
+attributes = { flavour = "sweet and creamy" }
+pack_size = "180 g"
+
+[[products]]
+id = "chocolate-cream-biscuits"
+name = "Chocolate-coated cream biscuits"
+category = "Snacks & dips"
+subcategory = "Biscuits"
+description = "Chocolate biscuits sandwiching a cream filling, coated in chocolate."
+aliases = ["chocolate biscuits", "choc biscuits", "cream biscuits"]
+uses = ["morning tea", "snacking", "dunking in tea"]
+attributes = { flavour = "chocolate" }
+pack_size = "200 g"
+
+[[products]]
+id = "roasted-cashews"
+name = "Roasted cashews"
+category = "Snacks & dips"
+subcategory = "Nuts"
+description = "Whole cashew nuts, roasted."
+aliases = ["cashew nuts", "cashews"]
+uses = ["snacking", "stir-fries", "curries"]
+attributes = { texture = "crunchy" }
+pack_size = "300 g"
+
+[[products]]
+id = "hummus"
+name = "Hummus"
+category = "Snacks & dips"
+subcategory = "Dips"
+description = "Creamy dip of chickpeas blended with tahini, lemon and garlic."
+aliases = ["houmous", "hommus", "chickpea dip"]
+uses = ["dipping", "wraps", "platters", "sandwiches"]
+attributes = { texture = "creamy" }
+pack_size = "200 g tub"
+
+[[products]]
+id = "fruit-cups-in-juice"
+name = "Fruit cups in juice"
+category = "Snacks & dips"
+subcategory = "Fruit snacks"
+description = "Diced fruit in single-serve cups of fruit juice."
+aliases = ["fruit snack cups", "diced fruit cups"]
+uses = ["lunchboxes", "snacks"]
+attributes = { form = "single-serve cups" }
+pack_size = "4 × 120 g"
+
+[[products]]
+id = "dishwashing-liquid"
+name = "Dishwashing liquid"
+category = "Household"
+subcategory = "Dishwashing"
+description = "Concentrated detergent squeezed into sink water to clean plates, pots and pans."
+aliases = ["washing-up liquid", "dish soap", "detergent"]
+uses = ["washing up in the sink", "cleaning pots and pans"]
+attributes = { form = "liquid" }
+pack_size = "500 ml"
+
+[[products]]
+id = "dishwasher-tablets"
+name = "Dishwasher tablets"
+category = "Household"
+subcategory = "Dishwashing"
+description = "Pre-measured detergent tablets for automatic dishwashers."
+aliases = ["dishwasher tabs", "dishwasher pods"]
+uses = ["running the dishwasher"]
+attributes = { form = "tablets" }
+pack_size = "30 pack"
+
+[[products]]
+id = "laundry-liquid"
+name = "Laundry liquid"
+category = "Household"
+subcategory = "Laundry"
+description = "Liquid detergent for washing clothes in a washing machine."
+aliases = ["washing liquid", "laundry detergent"]
+uses = ["washing clothes", "front and top loaders"]
+attributes = { form = "liquid" }
+pack_size = "2 L"
+
+[[products]]
+id = "toilet-paper"
+name = "Toilet paper"
+category = "Household"
+subcategory = "Toilet paper & tissues"
+description = "Soft rolls of toilet tissue."
+aliases = ["toilet rolls", "toilet tissue", "loo paper"]
+uses = ["bathroom"]
+attributes = { form = "rolls" }
+pack_size = "12 rolls"
+
+[[products]]
+id = "paper-towels"
+name = "Paper towels"
+category = "Household"
+subcategory = "Kitchen paper"
+description = "Absorbent paper towel on a roll for wiping up spills."
+aliases = ["paper towel", "kitchen towel", "kitchen paper"]
+uses = ["wiping spills", "draining fried food", "cleaning"]
+attributes = { form = "rolls" }
+pack_size = "2 rolls"
+
+[[products]]
+id = "bin-liners"
+name = "Bin liners"
+category = "Household"
+subcategory = "Bin bags"
+description = "Plastic bags that line kitchen rubbish bins."
+aliases = ["garbage bags", "rubbish bags", "bin bags", "trash bags"]
+uses = ["kitchen bin", "rubbish"]
+attributes = { form = "bags" }
+pack_size = "30 pack"
+
+[[products]]
+id = "laundry-powder"
+name = "Laundry powder"
+category = "Household"
+subcategory = "Laundry"
+description = "Powdered detergent for washing clothes in a washing machine."
+aliases = ["washing powder", "laundry detergent powder"]
+uses = ["washing clothes", "soaking"]
+attributes = { form = "powder" }
+pack_size = "2 kg"
+
+[[products]]
+id = "multipurpose-cleaner"
+name = "Multipurpose cleaner"
+category = "Household"
+subcategory = "Cleaning"
+description = "Spray cleaner for wiping benches, tables and other hard surfaces."
+aliases = ["all-purpose spray", "surface spray", "kitchen spray"]
+uses = ["kitchen benches", "bathrooms", "stovetops"]
+attributes = { form = "spray" }
+pack_size = "500 ml"
+
+[[products]]
+id = "kitchen-sponges"
+name = "Kitchen sponges"
+category = "Household"
+subcategory = "Cleaning"
+description = "Sponges with a soft side and an abrasive scourer side."
+aliases = ["scourers", "scrubbing sponges", "sponge scourers"]
+uses = ["scrubbing pots", "washing up", "wiping benches"]
+attributes = { form = "sponge" }
+pack_size = "5 pack"
+
+[[products]]
+id = "cling-wrap"
+name = "Cling wrap"
+category = "Household"
+subcategory = "Kitchen wraps"
+description = "Thin plastic film that clings to bowls and food."
+aliases = ["plastic wrap", "cling film", "food wrap"]
+uses = ["covering leftovers", "wrapping sandwiches"]
+attributes = { form = "roll" }
+pack_size = "60 m roll"
+
+[[products]]
+id = "aluminium-foil"
+name = "Aluminium foil"
+category = "Household"
+subcategory = "Kitchen wraps"
+description = "Thin aluminium sheet on a roll that withstands oven heat."
+aliases = ["alfoil", "tin foil", "foil", "aluminum foil"]
+uses = ["barbecues", "roasting", "covering dishes", "wrapping leftovers"]
+attributes = { form = "roll" }
+pack_size = "20 m roll"
+
+[[products]]
+id = "baking-paper"
+name = "Baking paper"
+category = "Household"
+subcategory = "Kitchen wraps"
+description = "Silicone-coated paper on a roll that food does not stick to in the oven."
+aliases = ["parchment paper", "baking parchment"]
+uses = ["lining baking trays", "lining cake tins", "baking fish in parcels"]
+attributes = { form = "roll" }
+pack_size = "30 m roll"
+
+[[products]]
+id = "toothpaste"
+name = "Toothpaste"
+category = "Personal care"
+subcategory = "Dental care"
+description = "Paste for brushing teeth."
+aliases = ["tooth paste"]
+uses = ["brushing teeth"]
+attributes = { form = "paste" }
+pack_size = "110 g"
+
+[[products]]
+id = "shampoo"
+name = "Shampoo"
+category = "Personal care"
+subcategory = "Hair care"
+description = "Liquid cleanser for washing hair."
+aliases = ["hair wash"]
+uses = ["washing hair"]
+attributes = { form = "liquid" }
+pack_size = "400 ml"
+
+[[products]]
+id = "sunscreen-spf50"
+name = "Sunscreen SPF 50+"
+category = "Personal care"
+subcategory = "Sun care"
+description = "Sunscreen lotion rated SPF 50+."
+aliases = ["sunblock", "sun cream", "suncream"]
+uses = ["beach days", "outdoor sport", "school"]
+attributes = { form = "lotion" }
+pack_size = "200 ml"
+
+[[products]]
+id = "hair-conditioner"
+name = "Hair conditioner"
+category = "Personal care"
+subcategory = "Hair care"
+description = "Creamy rinse-out treatment applied after washing to detangle hair."
+aliases = ["conditioner"]
+uses = ["detangling", "after shampoo"]
+attributes = { form = "cream" }
+pack_size = "400 ml"
+
+[[products]]
+id = "bar-soap"
+name = "Bar soap"
+category = "Personal care"
+subcategory = "Body wash & soap"
+description = "Solid soap bar for washing hands and body."
+aliases = ["soap", "soap bar", "cake of soap"]
+uses = ["hand washing", "showering"]
+attributes = { form = "bar" }
+pack_size = "4 pack"
+
+[[products]]
+id = "sanitary-pads"
+name = "Sanitary pads"
+category = "Personal care"
+subcategory = "Feminine care"
+description = "Disposable adhesive pads worn in underwear during a period."
+aliases = ["pads", "period pads", "sanitary napkins"]
+uses = ["menstruation", "periods"]
+attributes = { form = "pads" }
+pack_size = "14 pack"
+
+[[products]]
+id = "roll-on-deodorant"
+name = "Roll-on deodorant"
+category = "Personal care"
+subcategory = "Deodorant"
+description = "Liquid deodorant applied to underarms with a roller ball."
+aliases = ["roll on", "deodorant"]
+uses = ["underarms", "daily use"]
+attributes = { form = "roll-on" }
+pack_size = "50 ml"
+
+[[products]]
+id = "dental-floss"
+name = "Dental floss"
+category = "Personal care"
+subcategory = "Dental care"
+description = "Thin thread for cleaning between teeth."
+aliases = ["floss"]
+uses = ["cleaning between teeth"]
+attributes = { form = "thread" }
+pack_size = "50 m"
+
+[[products]]
+id = "disposable-nappies"
+name = "Disposable nappies"
+category = "Baby"
+subcategory = "Nappies"
+description = "Single-use absorbent nappies for babies and toddlers."
+aliases = ["diapers", "nappy"]
+uses = ["nappy changes", "overnight"]
+attributes = { form = "disposable" }
+pack_size = "50 pack"
+
+[[products]]
+id = "baby-wipes"
+name = "Baby wipes"
+category = "Baby"
+subcategory = "Wipes"
+description = "Soft, moist disposable cloths for cleaning babies at nappy changes."
+aliases = ["wet wipes", "wipes"]
+uses = ["nappy changes", "sticky hands and faces"]
+attributes = { form = "moist wipes" }
+pack_size = "80 pack"
+
+[[products]]
+id = "baby-wash"
+name = "Baby wash"
+category = "Baby"
+subcategory = "Bath & skin"
+description = "Liquid body wash made for bathing babies."
+aliases = ["baby bath", "baby body wash"]
+uses = ["bath time"]
+attributes = { form = "liquid" }
+pack_size = "500 ml"
+
+[[products]]
+id = "fruit-puree-pouches"
+name = "Fruit purée pouches"
+category = "Baby"
+subcategory = "Baby food"
+description = "Smooth fruit purée in squeezable pouches for babies and toddlers."
+aliases = ["baby food pouches", "squeeze pouches", "fruit puree"]
+uses = ["baby food", "toddler snacks"]
+attributes = { texture = "smooth" }
+pack_size = "120 g pouch"
+
+[[products]]
+id = "dry-dog-food"
+name = "Dry dog food"
+category = "Pets"
+subcategory = "Dog"
+description = "Dry kibble for adult dogs."
+aliases = ["dog biscuits", "kibble", "dog food"]
+uses = ["daily feeding"]
+attributes = { form = "kibble" }
+pack_size = "3 kg"
+
+[[products]]
+id = "wet-cat-food"
+name = "Wet cat food"
+category = "Pets"
+subcategory = "Cat"
+description = "Meaty pieces in gravy or jelly for cats, in single-serve pouches."
+aliases = ["cat food", "cat pouches"]
+uses = ["daily feeding"]
+attributes = { form = "pouches" }
+pack_size = "12 × 85 g"
+
+[[products]]
+id = "cat-litter"
+name = "Cat litter"
+category = "Pets"
+subcategory = "Cat"
+description = "Absorbent granules for a cat's litter tray."
+aliases = ["kitty litter"]
+uses = ["litter tray"]
+attributes = { form = "granules" }
+pack_size = "10 L"
+
+[[products]]
+id = "dog-treats"
+name = "Dog treats"
+category = "Pets"
+subcategory = "Dog"
+description = "Chewy treats for rewarding dogs."
+aliases = ["dog chews", "dog snacks"]
+uses = ["training", "rewards"]
+attributes = { texture = "chewy" }
+pack_size = "200 g"
