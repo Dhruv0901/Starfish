@@ -50,6 +50,40 @@ The app asks for the code on the first live search and keeps it on the device; t
 and no key. There is still no rate limit (Step 6 guardrails), so the Anthropic workspace spend limit is
 the cost ceiling. Demo builds call no server.
 
+## Local retrieval (Step 3.1)
+
+Search over an illustrative 150-product catalogue (`data/catalogue.toml`) that runs entirely on this
+machine: PostgreSQL full-text search, pgvector cosine search with `sentence-transformers/all-MiniLM-L6-v2`
+(pinned revision, CPU) and Reciprocal Rank Fusion. It makes no Claude calls and is not wired into
+`POST /recommendations`, the app or Render. Results and analysis: [docs/step-3.1-retrieval.md](docs/step-3.1-retrieval.md).
+
+Needs Docker Desktop running and about 1 GB for the optional packages. The first seed downloads the
+model (about 90 MB) into `~/.cache/huggingface`; later runs load it from there without the network. From
+a clean checkout, in PowerShell at the repo root:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt -r requirements-retrieval.txt pytest==9.2.0
+$env:PYTHONPATH = "src"
+$pw = .venv\Scripts\python -c "import secrets; print(secrets.token_urlsafe(18))"
+Add-Content .env "`nSTARFISH_DB_PASSWORD=$pw`nSTARFISH_DATABASE_URL=postgresql://starfish:$pw@127.0.0.1:5433/starfish_dev"
+docker compose up -d --wait
+.venv\Scripts\python -m shopping_assistant.retrieval seed
+.venv\Scripts\python -m shopping_assistant.retrieval search "the paper I put on a tray so my biscuits don't stick" --debug
+.venv\Scripts\python -m shopping_assistant.retrieval_bench --passes 5
+```
+
+- `seed` applies pending `migrations/*.sql`, then makes the database match the catalogue in one
+  transaction. A rerun with unchanged data embeds nothing. Editing a product re-embeds only that product.
+  Changing `MODEL_ID`, `MODEL_REVISION` or `TEXT_FORMAT` in `retrieval.py` re-embeds everything.
+- `search` takes `--top-n` (1 to 10, default 6), `--mode keyword|semantic|hybrid` (default hybrid) and
+  `--debug` (each method's rank and score, the fused score, and timings for each stage).
+- `retrieval_bench` runs `data/retrieval-benchmark.toml` through all three modes. It prints a Markdown
+  summary and writes the full report to `traces/retrieval-bench.json` (`--out` to change).
+- Opt-in database checks (drop and recreate a separate `starfish_test` database, never the dev data):
+  `$env:STARFISH_DB_TESTS = "1"; .venv\Scripts\python -m pytest tests/test_retrieval_db.py`.
+- Stop with `docker compose down`. `docker compose down -v` also deletes the database volume.
+
 ## Mobile app (`mobile/`)
 
 Expo SDK 58, React Native 0.88, TypeScript, npm lockfile. Two views: the shopping list and a
@@ -180,10 +214,16 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
 | src/shopping_assistant/provider.py | Provider protocol, canned mock, Anthropic adapter |
 | src/shopping_assistant/validation.py | Strict JSON, schema and rule checks |
 | src/shopping_assistant/trace.py | Metadata JSONL |
+| src/shopping_assistant/retrieval.py | Step 3.1 seed, migrations, keyword/semantic/hybrid search and CLI |
+| src/shopping_assistant/retrieval_bench.py | Step 3.1 benchmark: Hit@6, MRR@6, stage latencies |
+| data/ | Illustrative seed catalogue and the fixed retrieval benchmark cases |
+| migrations/, compose.yaml | Retrieval schema and the local PostgreSQL + pgvector database |
+| requirements-retrieval.txt | Optional pinned retrieval dependencies (not used by Render) |
+| docs/ | Step 3.1 results |
 | prompts/ | Runtime system prompt sent to the model |
 | schemas/ | Request, model-output and public-response contracts |
 | examples/ | Mock request/output and sample envelopes |
-| tests/ | Offline tests (network blocked; the server test allows loopback only) |
+| tests/ | Offline tests (network blocked; the server test allows loopback only); `test_retrieval_db.py` is opt-in |
 | mobile/App.tsx | List and search views |
 | mobile/src/ | Demo catalogue, search adapter, list rules and storage |
 | mobile/__tests__/ | Jest tests, including the acceptance journey through the UI |

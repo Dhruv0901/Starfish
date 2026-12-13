@@ -1,0 +1,21 @@
+# Local development database for Step 3.1 retrieval: PostgreSQL 18 with pgvector. Not used by Render.
+# Reads STARFISH_DB_PASSWORD from the repo's .env (see README, Local retrieval). Data lives in a Docker volume.
+name: starfish
+services:
+  db:
+    image: pgvector/pgvector:0.8.2-pg18
+    environment:
+      POSTGRES_USER: starfish
+      POSTGRES_DB: starfish_dev
+      POSTGRES_PASSWORD: ${STARFISH_DB_PASSWORD:?set STARFISH_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5433:5432" # loopback only; 5433 leaves 5432 to any local PostgreSQL
+    volumes:
+      - starfish-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U starfish -d starfish_dev"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  starfish-db:
