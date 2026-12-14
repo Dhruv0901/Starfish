@@ -38,8 +38,8 @@ For live mode, create `.env` with `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` (opt
 
 `POST /recommendations` takes the request JSON (`{"prompt": "Milk for my coffee", "top_n": 6}`) and
 returns the same public envelope as the CLI. Status is 200 for ok, 400 for `INVALID_INPUT`, 401 for
-`UNAUTHORIZED`, 502 for upstream/model output errors, 422 for a refusal and 500 otherwise; the body is
-always the envelope. `GET /healthz` returns `{"status": "ok", "mode": ...}` and never calls Claude.
+`UNAUTHORIZED`, 429 for `RATE_LIMITED`, 502 for upstream/model output errors, 422 for a refusal and
+500 otherwise; the body is always the envelope. `GET /healthz` returns `{"status": "ok", "mode": ...}` and never calls Claude.
 The server is plain HTTP and keeps the Anthropic key in its own environment; deploy it behind HTTPS.
 `--trace-file /dev/stdout` sends the trace lines (metadata only, no shopping text) to the host's logs.
 
@@ -47,8 +47,10 @@ The server is plain HTTP and keeps the Anthropic key in its own environment; dep
 a matching `X-Starfish-Tester-Code` header. A missing or wrong code gets 401 before the harness runs, so
 it makes no Claude call (`attempt_count: 0` in the trace). Live mode refuses to start without a code.
 The app asks for the code on the first live search and keeps it on the device; the APK contains no code
-and no key. There is still no rate limit (Step 6 guardrails), so the Anthropic workspace spend limit is
-the cost ceiling. Demo builds call no server.
+and no key. Searches with a valid code share one limit of 30 a minute across all testers (429
+`RATE_LIMITED`, retryable); wrong codes do not count against it. The server also caps itself at 32
+connections and gives each request body 15 s in total. The Anthropic workspace spend limit stays the
+final cost ceiling. Demo builds call no server.
 
 ## Local retrieval (Step 3.1)
 
