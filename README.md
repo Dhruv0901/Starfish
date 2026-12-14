@@ -84,6 +84,39 @@ docker compose up -d --wait
   `$env:STARFISH_DB_TESTS = "1"; .venv\Scripts\python -m pytest tests/test_retrieval_db.py`.
 - Stop with `docker compose down`. `docker compose down -v` also deletes the database volume.
 
+### Australian branded search (Step 3.2)
+
+Real Coles products linked to the concepts above: one branded product per brand, line and variant, and one
+listing per Coles pack. The starter batch `data/au-listings.toml` has 11 products, 12 listings and 4 concepts.
+Search is local only, with no Claude calls, and is not wired into `POST /recommendations`. Results and gaps:
+[docs/step-3.2-au-retrieval.md](docs/step-3.2-au-retrieval.md). After the Step 3.1 setup above, in PowerShell
+at the repo root:
+
+```powershell
+$env:PYTHONPATH = "src"
+.venv\Scripts\python -m shopping_assistant.retrieval seed
+.venv\Scripts\python -m shopping_assistant.retrieval import-au --file data/au-listings.toml
+.venv\Scripts\python -m shopping_assistant.retrieval search "Vegemite" --scope au --debug
+.venv\Scripts\python -m shopping_assistant.retrieval search "that black spread for toast with less salt" --scope au --mode hybrid
+.venv\Scripts\python -m shopping_assistant.retrieval_au_bench --passes 5
+.venv\Scripts\python -m pytest tests/test_retrieval_au.py
+$env:STARFISH_DB_TESTS = "1"; .venv\Scripts\python -m pytest tests/test_retrieval_db.py tests/test_retrieval_au_db.py
+```
+
+- `seed` applies `migrations/002_au_catalogue.sql` to an existing database in place, with no volume reset.
+  It keeps branded data, refuses to remove a concept that a branded product links to, and re-embeds only
+  branded products whose inherited concept text changed.
+- `import-au` validates the whole file first, then upserts it in one transaction. A partial file only updates;
+  it never deletes. Reimporting unchanged data writes and embeds nothing. If any record conflicts or is
+  malformed, nothing is written. To add products, write another file in the same shape and import it.
+- `search --scope au` takes the same `--mode`, `--top-n` and `--debug` options. Each result has rank, product
+  ID, concept ID, stored name, brand, variant and the matching Coles listings with packs. `status` is `exact`,
+  `candidates`, `concept_only`, `no_matching_listing`, `no_confirmed_match` or `no_match`. Without `--scope`,
+  search covers the Step 3.1 concepts as before.
+- `retrieval_au_bench` runs `data/au-benchmark.toml` (dev cases, held-out paraphrases and absent requests)
+  through all three modes with the fast path off, then times the default search. The report goes to
+  `traces/au-bench.json`.
+
 ## Mobile app (`mobile/`)
 
 Expo SDK 58, React Native 0.88, TypeScript, npm lockfile. Two views: the shopping list and a
@@ -216,14 +249,16 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
 | src/shopping_assistant/trace.py | Metadata JSONL |
 | src/shopping_assistant/retrieval.py | Step 3.1 seed, migrations, keyword/semantic/hybrid search and CLI |
 | src/shopping_assistant/retrieval_bench.py | Step 3.1 benchmark: Hit@6, MRR@6, stage latencies |
-| data/ | Illustrative seed catalogue and the fixed retrieval benchmark cases |
+| src/shopping_assistant/retrieval_au.py | Step 3.2 Australian branded import and search |
+| src/shopping_assistant/retrieval_au_bench.py | Step 3.2 branded benchmark: exact-variant Top-1, Hit@6, MRR@6, absent requests |
+| data/ | Illustrative seed catalogue, the Coles starter batch and the fixed retrieval benchmark cases |
 | migrations/, compose.yaml | Retrieval schema and the local PostgreSQL + pgvector database |
 | requirements-retrieval.txt | Optional pinned retrieval dependencies (not used by Render) |
-| docs/ | Step 3.1 results |
+| docs/ | Step 3.1 and 3.2 results |
 | prompts/ | Runtime system prompt sent to the model |
 | schemas/ | Request, model-output and public-response contracts |
 | examples/ | Mock request/output and sample envelopes |
-| tests/ | Offline tests (network blocked; the server test allows loopback only); `test_retrieval_db.py` is opt-in |
+| tests/ | Offline tests (network blocked; the server test allows loopback only); `test_retrieval_db.py` and `test_retrieval_au_db.py` are opt-in locally and run in CI's `database` job |
 | mobile/App.tsx | List and search views |
 | mobile/src/ | Demo catalogue, search adapter, list rules and storage |
 | mobile/__tests__/ | Jest tests, including the acceptance journey through the UI |

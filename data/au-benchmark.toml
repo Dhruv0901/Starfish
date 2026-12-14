@@ -1,0 +1,319 @@
+# Step 3.2 branded benchmark over the starter batch (data/au-listings.toml). Written before any tuning.
+# The Step 3.1 concept benchmark (data/retrieval-benchmark.toml) is separate and unchanged; there
+# "Vegemite" is still an out-of-catalogue search.
+#
+# expected  acceptable branded product IDs: any in the top six is a hit (Hit@6, MRR@6)
+# exact     the one correct variant for an unambiguous request (exact-variant Top-1)
+# listing   Coles item ID that the first result must offer, and the only pack it offers
+#
+# [[cases]]    answerable requests used while building
+# [[holdout]]  unseen paraphrases, run only for the final evaluation; never tune on them
+# [[absent]]   requests the starter batch cannot satisfy: any branded result counts as a wrong match
+
+[[cases]]
+query = "Vegemite"
+kind = "name"
+expected = ["vegemite-spread", "vegemite-40-salt-reduced", "vegemite-gluten-free"]
+
+[[cases]]
+query = "that black spread for toast with less salt"
+kind = "indirect"
+expected = ["vegemite-40-salt-reduced"]
+exact = "vegemite-40-salt-reduced"
+
+[[cases]]
+query = "gluten free Vegemite 235g"
+kind = "size"
+expected = ["vegemite-gluten-free"]
+exact = "vegemite-gluten-free"
+listing = "3447643"
+
+[[cases]]
+query = "Arnotts Tim Tam double coat"
+kind = "variant"
+expected = ["tim-tam-double-coat"]
+exact = "tim-tam-double-coat"
+
+[[cases]]
+query = "Tim Tam"
+kind = "name"
+expected = ["tim-tam-original", "tim-tam-double-coat", "tim-tam-caramel"]
+
+[[cases]]
+query = "weetbix 1200 g"
+kind = "size"
+expected = ["weet-bix"]
+exact = "weet-bix"
+listing = "9393015"
+
+[[cases]]
+query = "something oat based that froths for a flat white"
+kind = "indirect"
+expected = ["minor-figures-barista-oat-milk", "oatly-barista-edition", "coles-barista-oat-milk"]
+
+[[cases]]
+query = "Vegemite Spread 380g"
+kind = "size"
+expected = ["vegemite-spread"]
+exact = "vegemite-spread"
+listing = "5998852"
+
+[[cases]]
+query = "Tim Tam caramel"
+kind = "variant"
+expected = ["tim-tam-caramel"]
+exact = "tim-tam-caramel"
+
+[[cases]]
+query = "original Tim Tams"
+kind = "variant"
+expected = ["tim-tam-original"]
+exact = "tim-tam-original"
+
+[[cases]]
+query = "Weet-Bix multigrain"
+kind = "variant"
+expected = ["weet-bix-multi-grain"]
+exact = "weet-bix-multi-grain"
+
+[[cases]]
+query = "Sanitarium Weet-Bix 575g"
+kind = "size"
+expected = ["weet-bix", "weet-bix-multi-grain"]
+
+[[cases]]
+query = "Oatly barista"
+kind = "name"
+expected = ["oatly-barista-edition"]
+exact = "oatly-barista-edition"
+
+[[cases]]
+query = "Minor Figures"
+kind = "direct-only"
+expected = ["minor-figures-barista-oat-milk"]
+exact = "minor-figures-barista-oat-milk"
+
+[[cases]]
+query = "Coles barista oat milk 1L"
+kind = "size"
+expected = ["coles-barista-oat-milk"]
+exact = "coles-barista-oat-milk"
+listing = "4387300"
+
+[[cases]]
+query = "oat milk"
+kind = "concept"
+expected = ["minor-figures-barista-oat-milk", "oatly-barista-edition", "coles-barista-oat-milk"]
+
+[[cases]]
+query = "barista oat milk"
+kind = "concept"
+expected = ["minor-figures-barista-oat-milk", "oatly-barista-edition", "coles-barista-oat-milk"]
+
+[[cases]]
+query = "chocolate biscuits"
+kind = "concept"
+expected = ["tim-tam-original", "tim-tam-double-coat", "tim-tam-caramel"]
+
+[[cases]]
+query = "Tim Tams with caramel filling"
+kind = "variant"
+expected = ["tim-tam-caramel"]
+exact = "tim-tam-caramel"
+
+[[cases]]
+query = "double coated Tim Tam"
+kind = "alternative"
+expected = ["tim-tam-double-coat"]
+exact = "tim-tam-double-coat"
+
+[[cases]]
+query = "Weetbix"
+kind = "name"
+expected = ["weet-bix", "weet-bix-multi-grain"]
+
+[[cases]]
+query = "salt reduced vegemite"
+kind = "alternative"
+expected = ["vegemite-40-salt-reduced"]
+exact = "vegemite-40-salt-reduced"
+
+[[cases]]
+query = "Vegemite without gluten"
+kind = "alternative"
+expected = ["vegemite-gluten-free"]
+exact = "vegemite-gluten-free"
+
+[[cases]]
+query = "Arnott's Tim Tam Original 200g"
+kind = "size"
+expected = ["tim-tam-original"]
+exact = "tim-tam-original"
+listing = "329607"
+
+[[cases]]
+query = "multigrain weetbix for brekkie"
+kind = "australian"
+expected = ["weet-bix-multi-grain"]
+exact = "weet-bix-multi-grain"
+
+[[cases]]
+query = "bikkies to dunk in a cuppa"
+kind = "australian"
+expected = ["tim-tam-original", "tim-tam-double-coat", "tim-tam-caramel"]
+
+[[cases]]
+query = "brekkie biscuits made of wheat"
+kind = "australian"
+expected = ["weet-bix", "weet-bix-multi-grain"]
+
+[[cases]]
+query = "plant milk that foams for my cappuccino"
+kind = "indirect"
+expected = ["minor-figures-barista-oat-milk", "oatly-barista-edition", "coles-barista-oat-milk"]
+
+[[cases]]
+query = "Oatly"
+kind = "direct-only"
+expected = ["oatly-barista-edition"]
+exact = "oatly-barista-edition"
+
+[[cases]]
+query = "salty yeast spread with no gluten"
+kind = "indirect"
+expected = ["vegemite-gluten-free"]
+exact = "vegemite-gluten-free"
+
+[[cases]]
+query = "chocolate biscuits with a thicker coating"
+kind = "indirect"
+expected = ["tim-tam-double-coat"]
+exact = "tim-tam-double-coat"
+
+[[cases]]
+query = "the Coles own brand oat milk"
+kind = "alternative"
+expected = ["coles-barista-oat-milk"]
+exact = "coles-barista-oat-milk"
+
+[[cases]]
+query = "tim tam double coat 200 g"
+kind = "size"
+expected = ["tim-tam-double-coat"]
+exact = "tim-tam-double-coat"
+listing = "7029292"
+
+[[cases]]
+query = "caramel tim tams 175g"
+kind = "size"
+expected = ["tim-tam-caramel"]
+exact = "tim-tam-caramel"
+listing = "8655375"
+
+[[holdout]]
+query = "the reduced salt version of Vegemite"
+kind = "alternative"
+expected = ["vegemite-40-salt-reduced"]
+exact = "vegemite-40-salt-reduced"
+
+[[holdout]]
+query = "Vegemite but gluten-free"
+kind = "alternative"
+expected = ["vegemite-gluten-free"]
+exact = "vegemite-gluten-free"
+
+[[holdout]]
+query = "Timtams with two layers of chocolate"
+kind = "indirect"
+expected = ["tim-tam-double-coat"]
+exact = "tim-tam-double-coat"
+
+[[holdout]]
+query = "wheat bix in the big 1.2 kilo box"
+kind = "australian"
+expected = ["weet-bix"]
+exact = "weet-bix"
+listing = "9393015"
+
+[[holdout]]
+query = "oat milk for latte art"
+kind = "indirect"
+expected = ["minor-figures-barista-oat-milk", "oatly-barista-edition", "coles-barista-oat-milk"]
+
+[[holdout]]
+query = "multi grain weet bix"
+kind = "variant"
+expected = ["weet-bix-multi-grain"]
+exact = "weet-bix-multi-grain"
+
+[[holdout]]
+query = "caramel chocolate biscuits"
+kind = "indirect"
+expected = ["tim-tam-caramel"]
+exact = "tim-tam-caramel"
+
+[[holdout]]
+query = "Oatly barista oat drink 1 litre"
+kind = "size"
+expected = ["oatly-barista-edition"]
+exact = "oatly-barista-edition"
+listing = "3488980"
+
+[[holdout]]
+query = "Vegemite jar for my toast"
+kind = "name"
+expected = ["vegemite-spread", "vegemite-40-salt-reduced", "vegemite-gluten-free"]
+
+[[holdout]]
+query = "Coles brand barista milk"
+kind = "alternative"
+expected = ["coles-barista-oat-milk"]
+exact = "coles-barista-oat-milk"
+
+[[absent]]
+query = "Vegemite 40% Salt Reduced 999 g"
+kind = "size"
+
+[[absent]]
+query = "printer paper"
+kind = "not stocked"
+
+[[absent]]
+query = "milk for coffee without dairy"
+kind = "claim"
+
+[[absent]]
+query = "baking paper"
+kind = "concept only"
+
+[[absent]]
+query = "Tim Tam Dark Mint"
+kind = "variant"
+
+[[absent]]
+query = "Weet-Bix 2kg"
+kind = "size"
+
+[[absent]]
+query = "lactose free milk for my latte"
+kind = "claim"
+
+[[absent]]
+query = "gluten free Tim Tam"
+kind = "claim"
+
+[[absent]]
+query = "AA batteries"
+kind = "not stocked"
+
+[[absent]]
+query = "Coles full cream milk"
+kind = "not stocked"
+
+[[absent]]
+query = "Arnott's Shapes"
+kind = "line"
+
+[[absent]]
+query = "Oatly chocolate milk"
+kind = "conflicting"

@@ -2,6 +2,8 @@
 
 python -m shopping_assistant.retrieval seed
 python -m shopping_assistant.retrieval search "QUERY" [--top-n 6] [--mode hybrid|keyword|semantic] [--debug]
+python -m shopping_assistant.retrieval import-au --file data/au-listings.toml       (Step 3.2, retrieval_au.py)
+python -m shopping_assistant.retrieval search "QUERY" --scope au [...]              (Step 3.2 branded search)
 
 Needs requirements-retrieval.txt, the Docker database (compose.yaml) and STARFISH_DATABASE_URL.
 Makes no Claude calls. psycopg and sentence-transformers are imported only when used, so the offline
@@ -35,6 +37,9 @@ TS_CONFIG = "english"  # the one text-search config for documents and queries
 CANDIDATES = 20  # per method, before fusion
 RRF_K = 60
 MODES = ("keyword", "semantic", "hybrid")
+# seed and import-au take every table in this one order, so they wait for each other instead of deadlocking.
+LOCK_ALL = ("LOCK TABLE products, product_embeddings, embedding_version, branded_products, listings, branded_embeddings"
+            " IN EXCLUSIVE MODE")
 
 _REQUIRED = ("id", "name", "category", "subcategory", "description", "aliases", "uses", "pack_size")
 _ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -113,12 +118,13 @@ def _vector(v) -> str:
     return "[" + ",".join(map(repr, v)) + "]"
 
 
-def rrf(ranked: dict[str, list[str]], k: int = RRF_K) -> list[tuple[str, float]]:
+def rrf(ranked: dict[str, list[str] | dict[str, int]], k: int = RRF_K) -> list[tuple[str, float]]:
     """Reciprocal Rank Fusion: each ID scores the sum of 1 / (k + rank) over the lists it is in (ranks
-    start at 1). Highest score first; equal scores in ID order, so the output is deterministic."""
+    start at 1). A list ranks its IDs in order; a dict gives each ID's rank, so tied IDs can share one.
+    Highest score first; equal scores in ID order, so the output is deterministic."""
     scores: dict[str, float] = {}
     for ids in ranked.values():
-        for rank, pid in enumerate(ids, start=1):
+        for pid, rank in (ids.items() if isinstance(ids, dict) else zip(ids, range(1, len(ids) + 1))):
             scores[pid] = scores.get(pid, 0.0) + 1 / (k + rank)
     return sorted(scores.items(), key=lambda item: (-item[1], item[0]))
 
@@ -185,12 +191,20 @@ def seed(conn, products: list[dict], embed=encode) -> dict:
     """Make the database match `products` in one transaction, embedding only new or changed product text.
 
     A different model, revision or text format discards every stored vector and re-embeds all products.
-    Products and new vectors are validated before the first write; any failure rolls everything back."""
+    Products and new vectors are validated before the first write; any failure rolls everything back.
+    Step 3.2 branded products are kept: a concept they link to cannot be removed, and only the branded vectors
+    whose inherited concept text (or version) changed are re-embedded."""
+    from .retrieval_au import refresh_branded  # lazy: retrieval_au imports this module
+
     validate_products(products)
     texts = {p["id"]: product_text(p) for p in products}
     version = (MODEL_ID, MODEL_REVISION, TEXT_FORMAT, DIMS)
     with conn.transaction():
-        conn.execute("LOCK TABLE products, product_embeddings, embedding_version IN EXCLUSIVE MODE")
+        conn.execute(LOCK_ALL)
+        linked = [cid for (cid,) in conn.execute("SELECT DISTINCT concept_id FROM branded_products "
+                                                 "WHERE concept_id <> ALL(%s) ORDER BY 1", (list(texts),))]
+        if linked:
+            raise ValueError(f"cannot remove concepts that branded products link to: {linked}")
         stored = conn.execute("SELECT model_id, model_revision, text_format, dims FROM embedding_version").fetchone()
         rebuild = stored is not None and tuple(stored) != version
         hashes = {} if rebuild else dict(conn.execute("SELECT product_id, input_hash FROM product_embeddings").fetchall())
@@ -207,7 +221,9 @@ def seed(conn, products: list[dict], embed=encode) -> dict:
             if stale:
                 cur.executemany(_UPSERT_EMBEDDING,
                                 [(pid, text_hash(texts[pid]), _vector(v)) for pid, v in zip(stale, vectors)])
-    return {"products": len(products), "embedded": len(stale), "deleted": deleted, "rebuilt": rebuild}
+        branded = refresh_branded(conn, embed)
+    return {"products": len(products), "embedded": len(stale), "deleted": deleted, "rebuilt": rebuild,
+            "branded_embedded": branded}
 
 
 # OR of the query's lexemes: plainto_tsquery alone ANDs them, so a sentence-long query would match nothing.
@@ -230,15 +246,19 @@ LIMIT %(limit)s
 """
 
 
-def search(conn, query: str, top_n: int = 6, mode: str = "hybrid", debug: bool = False) -> dict:
-    """Rank catalogue products for `query`. Results are candidates: a high rank does not prove relevance,
-    and nothing here can honour an exclusion such as "without dairy"."""
+def check_search_args(query: str, top_n: int, mode: str) -> None:
     if not _nonblank(query) or len(query) > 2000 or "\x00" in query:  # PostgreSQL text cannot hold NUL
         raise ValueError("query must be 1 to 2000 characters, without NUL")
     if type(top_n) is not int or not 1 <= top_n <= 10:
         raise ValueError("top_n must be an integer from 1 to 10")
     if mode not in MODES:
         raise ValueError(f"mode must be one of {', '.join(MODES)}")
+
+
+def search(conn, query: str, top_n: int = 6, mode: str = "hybrid", debug: bool = False) -> dict:
+    """Rank catalogue products for `query`. Results are candidates: a high rank does not prove relevance,
+    and nothing here can honour an exclusion such as "without dairy"."""
+    check_search_args(query, top_n, mode)
 
     started = time.perf_counter()
     limit = CANDIDATES if mode == "hybrid" else top_n
@@ -285,16 +305,27 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m shopping_assistant.retrieval")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("seed", help="apply pending migrations, then load data/catalogue.toml")
+    batch = commands.add_parser("import-au", help="apply pending migrations, then upsert a batch of Australian "
+                                                  "branded products and listings")
+    batch.add_argument("--file", type=Path, required=True, help="a batch like data/au-listings.toml")
     find = commands.add_parser("search", help="search the seeded catalogue")
     find.add_argument("query")
+    find.add_argument("--scope", choices=("concepts", "au"), default="concepts",
+                      help="concepts: the Step 3.1 catalogue (default); au: Australian branded products")
     find.add_argument("--top-n", type=int, default=6, help="1 to 10, default 6")
     find.add_argument("--mode", choices=MODES, default="hybrid")
     find.add_argument("--debug", action="store_true", help="each method's rank and score, fused score, timings")
     args = parser.parse_args(argv)
+    from .retrieval_au import import_batch, search_au  # lazy: retrieval_au imports this module
     try:
         with connect() as conn:
             if args.command == "seed":
                 out = {"migrations_applied": migrate(conn), **seed(conn, load_catalogue())}
+            elif args.command == "import-au":
+                products = tomllib.loads(args.file.read_text(encoding="utf-8")).get("products")
+                out = {"migrations_applied": migrate(conn), **import_batch(conn, products)}
+            elif args.scope == "au":
+                out = search_au(conn, args.query, args.top_n, args.mode, args.debug)
             else:
                 out = search(conn, args.query, args.top_n, args.mode, args.debug)
     except ValueError as exc:
