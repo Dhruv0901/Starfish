@@ -341,3 +341,41 @@ def test_upgrade_from_002_with_observed_rows(catalogue, tmp_path, monkeypatch):
         before = snapshot(c)
         assert r.migrate(c) == ["003_au_evidence.sql"] and not r.migrate(c)
         assert snapshot(c) == before
+
+
+def test_other_process_invalidates_cached_listings(conn):
+    """Warm a reader here, then commit a pack-only change in a separate Python interpreter."""
+    import subprocess
+    import sys
+
+    from shopping_assistant.retrieval_au import import_batch, search_au
+
+    def quantities():
+        result = search_au(conn, "Weet-Bix", mode="keyword")
+        return [s["pack"]["quantity"] for r in result["results"] if r["product_id"] == "weet-bix"
+                for s in r["listings"]]
+
+    assert conn.info.dbname == "starfish_test_au"
+    import_batch(conn, RAW)
+    assert quantities() == [575, 1200]
+    child = """
+import tomllib
+from shopping_assistant.retrieval import connect
+from shopping_assistant.retrieval_au import LISTINGS_PATH, import_batch
+products = tomllib.loads(LISTINGS_PATH.read_text(encoding="utf-8"))["products"]
+pack = next(p for p in products if p["id"] == "weet-bix")
+pack["listings"][0]["pack"] = "576g"
+with connect() as db:
+    assert db.info.dbname == "starfish_test_au"
+    result = import_batch(db, [pack], embed=lambda texts: [])
+    assert result["listings_written"] == 1 and result["embedded"] == 0
+"""
+    # Use the named disposable test database. Do not send the dev connection to the child.
+    from psycopg.conninfo import make_conninfo
+    url = make_conninfo(os.environ["STARFISH_DATABASE_URL"], dbname=conn.info.dbname)
+    try:
+        subprocess.run([sys.executable, "-c", child], env={**os.environ, "STARFISH_DATABASE_URL": url}, check=True)
+        assert quantities() == [576, 1200]
+    finally:
+        import_batch(conn, RAW)
+    assert quantities() == [575, 1200]

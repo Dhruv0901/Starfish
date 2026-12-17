@@ -176,3 +176,21 @@ def test_regular_listing_cannot_absorb_a_separately_labelled_variant():
 def test_location_clue_does_not_force_a_different_food():
     assert parse_query("mango chunks from the frozen fruit section")["required"] == {"mango", "chunk"}
     assert choose("plain vanilla ice cream for spiders")[1] == ["ice"]
+
+
+@pytest.mark.parametrize("query, eligible", [
+    ("Tim Tams apart from double coat", {"tim-tam-original", "tim-tam-caramel"}),
+    ("Tim Tams, don't want caramel", {"tim-tam-original", "tim-tam-double-coat"}),
+    ("Vegemite in 235 gram jars", {"vegemite-gluten-free", "vegemite-40-salt-reduced"}),
+    ("Sample Daily Care shampoo, don't need conditioner", {"wash"}),
+    ("Which brands of full cream milk come in 1 litre bottles, not lactose free?", {"regular"}),
+    ("Which brands of full cream milk come in 5 litre bottles?", set()),
+    ("Coles home brand jasmine rice", {"jasmine"}),
+    ("Sample shampoo in raspberry, don't need conditioner", set()),
+])
+def test_conversational_fillers_keep_material_clues(query, eligible):
+    assert set(choose(query)[1]) == eligible
+
+
+def test_preparation_is_a_use_clue():
+    assert parse_query("cheese I can grate myself")["uses"] == ["grate"]

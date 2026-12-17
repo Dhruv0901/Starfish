@@ -19,7 +19,8 @@ _MULTI = re.compile(r"\d\s*[- ]?[x×]\s*\d|\d\s*(?:ml|l|kg|g|litres?|packs?)\s*[
 _NUMBERS = {"half": "0.5", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
             "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "dozen": "12"}
 _SPOKEN = re.compile(r"\b(" + "|".join(_NUMBERS) + r")(?: a)?[ -]+(?=(?:" + "|".join(UNITS) + r"|x)\b)")
-_NEG = r"anything\s+but|(?:anything\s+)?other\s+than|skip|leave\s+out|except(?:\s+for)?|without|excluding|exclude|minus|avoid|not|no"
+_NEG = (r"apart\s+from|dont(?:\s+(?:need|want|include))?|anything\s+but|(?:anything\s+)?other\s+than|skip|"
+        r"leave\s+out|except(?:\s+for)?|without|excluding|exclude|minus|avoid|not|no")
 _LABEL = r"(?:dairy|gluten|lactose|sugar)"
 _BOUNDARY = re.compile(rf"\b(?:{_NEG}|but|with|instead|please)\b|[,;.!?](?!\d)")
 _NEGATIVE = re.compile(rf"(?:{_NEG})$")
@@ -28,7 +29,7 @@ _FILLER = set("a an the that those these my me this any some something by of ple
               "like could you made in on to up based it is filling flavour flavoured variety thanks anything "
               "do just little already tube labelled labeled chuck grab stuff use from aisle middle "
               "have has where wheres which what whats does its could some give show tell bring add into section "
-              "either whichever kind sort type size range will fine only usual single any matching after another about".split())
+              "either whichever kind sort type size range will fine only usual single matching after another about option come".split())
 _GENERIC = set("original classic natural standard regular white light plain cheese chocolate care clean daily "
                "fresh smooth creamy premium organic".split())
 _ALIASES = {"coated": "coat", "coating": "coat", "choc": "chocolate", "brekkie": "breakfast",
@@ -39,6 +40,7 @@ _ALIASES = {"coated": "coat", "coating": "coat", "choc": "chocolate", "brekkie":
             "houmous": "hummus", "washing": "wash", "dishes": "dish", "squeezy": "squeeze",
             "freezer": "frozen", "pieces": "chunk", "piece": "chunk", "snags": "sausage",
             "snag": "sausage", "barbie": "barbecue", "grated": "shredded", "mozz": "mozzarella",
+            "sandwiched": "sandwich", "sandwiching": "sandwich", "untangle": "detangle",
             "aussie": "australian", "bits": "chunk", "cut": "chopped"}
 
 
@@ -105,15 +107,20 @@ def _clauses(text):
 def _material(text):
     # Preserve modifiers after "with" even when the preceding clause described an intended use.
     text = re.sub(r"\bthat (?:comes?|goes?) in\b", " ", text)
-    text = re.sub(r"\bcut into\b", "", text)
+    text = re.sub(r"\bcut (?:up )?into\b", "", text)
+    text = re.sub(r"\bhome[ -]brand\b", "own brand", text)
+    # The shopper will do the preparation. It is a use, not a form of the product.
+    text = re.sub(r"\b(?:i can|i want to|to) (\w+) myself\b", r"for \1", text)
+    text = re.sub(r"\b(?:people|we|aussies) (?:put|use|spread|serve|pour) (?:on|in|over)\b", "for", text)
     # Store location and "plain vanilla" describe a section and a flavour, respectively.
-    text = re.sub(r"\bfrom (?:the )?(?:frozen )?(?:fruit|veg|dairy|bakery) (?:section|aisle)\b", "", text)
+    text = re.sub(r"\bfrom (?:the )?(?:frozen )?(?:fruit|veg|dairy|bakery|freezer) (?:section|aisle)\b", "", text)
     text = re.sub(r"\bplain (?=vanilla\b)", "", text)
     text = re.sub(r"\bper[ -]?cent\b", "%", text)
     # Shape metaphors in descriptive clauses are soft clues, never standalone synonyms.
-    if re.search(r"\b(?:little|small|big) \w+ (?:bricks|blocks|discs|squares)\b", text):
+    if re.search(r"\b(?:little|small|big) (?:\w+ )?(?:bricks|blocks|discs|squares)\b", text):
         text = re.sub(r"\b(?:bricks|blocks|discs|squares)\b", "", text)
     text = re.sub(r"\bafter (\w+) to (\w+)(?: your| my)? (\w+)", r"\2 \3 for after \1", text)
+    text = re.sub(r"\b(?:something )?to wash (?:my |your )?hair\b", "hair wash for", text)
     text = re.sub(r"\bcondition(?:ing)? hair\b", "hair conditioner", text)
     text = re.sub(r"\byou (?:pour|put|spread|serve|add)\b", "for ", text)
     core, _, use = text.replace(" to ", " for ", 1).partition(" for ")
@@ -122,9 +129,10 @@ def _material(text):
     clue = bool(re.search(r"\b(?:two|2|thick(?:er)?)\s+(?:layers?|coats?|coating)\b", core))
     core = re.sub(r"\b(?:two|2|thick(?:er)?)\s+(?:layers?|coats?|coating)\b", "double coat", core)
     core = re.sub(r"\b(?:washing[- ]up|washing) liquid\b(?=.*\bdishes\b)", "dishwashing liquid", core)
+    core = re.sub(r"\brinse[ -]out cream\b", "creamy rinse out", core)
     core = re.sub(r"\b(?:multi[- ]grain)\b", "multigrain", core)
     core = re.sub(r"\b(?:layer of|layered)\b", "", core)
-    words = {normal(w) for w in tokens(core) if w not in _FILLER}
+    words = {normal(w) for w in tokens(core) if w not in _FILLER and stem(w) not in _FILLER}
     return words, use, clue, core
 
 
@@ -134,6 +142,7 @@ def parse_query(query: str) -> dict:
     folded = re.sub(r"\btwin[- ]pack\b", "2 pack", folded)
     folded = re.sub(r"\b(?:gf|df|lf)\b", lambda m: {"gf": "gluten free", "df": "dairy free",
                                                 "lf": "lactose free"}[m[0]], folded)
+    folded = re.sub(r"\bwith in (?:the )?(?:bath|shower|kitchen)\b", "", folded)
     folded = re.sub(r"\b(?:you (?:have|eat|drink)|to go) with\b", "for", folded)
     positive, negative, sizes, denied_sizes = [], [], [], []
     uses, spans, cores = [], [], []
@@ -263,7 +272,7 @@ def resolve(q, index, hits):
     matched = max(types, key=lambda t: (len(t), t), default=None)
     typed = types.get(matched) if matched and (named or matched not in _GENERIC and len(matched) >= 5) else None
     if typed and not named and (q["choices"] or any(
-            matched in profile.types and index.products[pid]["concept"] != typed
+            (matched in profile.types or stem(matched) in profile.types) and index.products[pid]["concept"] != typed
             for pid, profile in index.profiles.items())):
         typed = None
     if typed and q["claims"] and not any(claim.replace(" ", "") in matched for claim in q["claims"]):
@@ -277,7 +286,7 @@ def _unsupported(q, profile, direct):
     # Titles and identity fields substantiate modifiers. Concept text may explain a description,
     # but it cannot grant a label claim or erase an unknown word in a named request.
     missing = q["required"] - profile.own - profile.types
-    if not direct:
+    if not direct or len(q["required"] & profile.descriptive) >= 2:
         missing -= profile.descriptive
     if not profile.variant or "original" in profile.variant:
         missing -= {"regular", "standard"}
