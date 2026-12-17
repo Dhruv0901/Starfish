@@ -308,6 +308,7 @@ def main(argv=None) -> int:
     batch = commands.add_parser("import-au", help="apply pending migrations, then upsert a batch of Australian "
                                                   "branded products and listings")
     batch.add_argument("--file", type=Path, required=True, help="a batch like data/au-listings.toml")
+    batch.add_argument("--dry-run", action="store_true", help="report changes against a migrated database without writing")
     find = commands.add_parser("search", help="search the seeded catalogue")
     find.add_argument("query")
     find.add_argument("--scope", choices=("concepts", "au"), default="concepts",
@@ -316,14 +317,17 @@ def main(argv=None) -> int:
     find.add_argument("--mode", choices=MODES, default="hybrid")
     find.add_argument("--debug", action="store_true", help="each method's rank and score, fused score, timings")
     args = parser.parse_args(argv)
-    from .retrieval_au import import_batch, search_au  # lazy: retrieval_au imports this module
+    from .retrieval_au import import_batch, preflight, search_au  # lazy: retrieval_au imports this module
     try:
         with connect() as conn:
             if args.command == "seed":
                 out = {"migrations_applied": migrate(conn), **seed(conn, load_catalogue())}
             elif args.command == "import-au":
                 products = tomllib.loads(args.file.read_text(encoding="utf-8")).get("products")
-                out = {"migrations_applied": migrate(conn), **import_batch(conn, products)}
+                if args.dry_run:
+                    out = preflight(conn, products)
+                else:
+                    out = {"migrations_applied": migrate(conn), **import_batch(conn, products)}
             elif args.scope == "au":
                 out = search_au(conn, args.query, args.top_n, args.mode, args.debug)
             else:
@@ -334,7 +338,7 @@ def main(argv=None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(out, indent=2))
-    return 0
+    return 0 if out.get("ok", True) else 1
 
 
 if __name__ == "__main__":
