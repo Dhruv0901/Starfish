@@ -32,7 +32,7 @@ def conn():
         admin.execute("DROP DATABASE IF EXISTS starfish_test WITH (FORCE)")
         admin.execute("CREATE DATABASE starfish_test")
     with psycopg.connect(make_conninfo(url, dbname="starfish_test"), autocommit=True) as c:
-        assert migrate(c) == ["001_catalogue.sql", "002_au_catalogue.sql"] and migrate(c) == []  # in order, then a no-op
+        assert migrate(c) == ["001_catalogue.sql", "002_au_catalogue.sql", "003_au_evidence.sql"] and migrate(c) == []  # in order, then a no-op
         yield c
 
 

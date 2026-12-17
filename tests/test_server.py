@@ -202,10 +202,20 @@ def test_connections_over_the_thread_cap_are_closed_without_a_handler(serve):
 
 
 def test_trace_splits_server_time_from_claude_time_and_flags_cold_start(serve, tmp_path):
-    post = serve()
-    post(REQUEST_BODY)
-    post(REQUEST_BODY)
+    port = serve().port
+    request = (
+        "POST /recommendations HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n"
+        "Content-Type: application/json\r\n"
+        f"Content-Length: {len(REQUEST_BODY)}\r\n\r\n"
+    ).encode("ascii") + REQUEST_BODY
+    # The handler appends the trace after sending the body and before closing the connection.
+    # Wait for each close so the first trace is complete before starting the second request.
+    for _ in range(2):
+        with _raw_request(port, request) as sock:
+            assert _read_until_closed(sock).startswith(b"HTTP/1.0 200")
+
     first, second = [json.loads(line) for line in (tmp_path / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert first["server_total_ms"] >= first["provider_call_ms"] >= 0
-    assert first["http_write_ok"] is True
+    for record in (first, second):
+        assert record["server_total_ms"] >= record["provider_call_ms"] >= 0
+        assert record["http_write_ok"] is True
     assert (first["cold_start"], second["cold_start"]) == (True, False)

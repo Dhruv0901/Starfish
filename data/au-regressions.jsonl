@@ -1,0 +1,16 @@
+{"query": "Tim Tams without caramel", "expected": ["tim-tam-double-coat", "tim-tam-original"], "forbidden": ["tim-tam-caramel"], "statuses": ["candidates"], "require_all": true}
+{"query": "Tim Tams anything but caramel", "expected": ["tim-tam-double-coat", "tim-tam-original"], "forbidden": ["tim-tam-caramel"], "statuses": ["candidates"], "require_all": true}
+{"query": "Tim Tams except caramel", "expected": ["tim-tam-double-coat", "tim-tam-original"], "forbidden": ["tim-tam-caramel"], "statuses": ["candidates"], "require_all": true}
+{"query": "Tim Tam Double Coat, not Original", "expected": ["tim-tam-double-coat"], "forbidden": ["tim-tam-original"], "statuses": ["candidates", "exact"], "exact": "tim-tam-double-coat"}
+{"query": "Tim Tam caramel 175g", "expected": ["tim-tam-caramel"], "forbidden": [], "statuses": ["exact"], "exact": "tim-tam-caramel", "listing": "8655375"}
+{"query": "Vegemite, not the gluten-free one", "expected": ["vegemite-spread", "vegemite-40-salt-reduced"], "forbidden": ["vegemite-gluten-free"], "statuses": ["candidates"], "require_all": true}
+{"query": "Weet-Bix", "expected": ["weet-bix", "weet-bix-multi-grain"], "forbidden": [], "statuses": ["candidates"], "require_all": true, "groups": {"weet-bix": ["2001784", "9393015"]}}
+{"query": "Weet-Bix 1.2 kg", "expected": ["weet-bix"], "forbidden": [], "statuses": ["candidates", "exact"], "exact": "weet-bix", "listing": "9393015"}
+{"query": "Weet Bix 1,200g", "expected": ["weet-bix"], "forbidden": [], "statuses": ["candidates", "exact"], "exact": "weet-bix", "listing": "9393015"}
+{"query": "Tim Tam Raspberry 175g", "expected": [], "forbidden": [], "statuses": ["no_match", "no_confirmed_match", "no_matching_listing", "concept_only"]}
+{"query": "Oatly Organic 1L", "expected": [], "forbidden": [], "statuses": ["no_match", "no_confirmed_match", "no_matching_listing", "concept_only"]}
+{"query": "Oatly Light 1L", "expected": [], "forbidden": [], "statuses": ["no_match", "no_confirmed_match", "no_matching_listing", "concept_only"]}
+{"query": "Oatly Original 1L", "expected": [], "forbidden": [], "statuses": ["no_match", "no_confirmed_match", "no_matching_listing", "concept_only"]}
+{"query": "Oatly 2 x 1L", "expected": [], "forbidden": [], "statuses": ["no_match", "no_confirmed_match", "no_matching_listing", "concept_only"]}
+{"query": "Vegemite reduced salt 380g", "expected": [], "forbidden": [], "statuses": ["no_match", "no_confirmed_match", "no_matching_listing", "concept_only"]}
+{"query": "Vegemite 40% Salt Reduced 999g", "expected": [], "forbidden": [], "statuses": ["no_match", "no_confirmed_match", "no_matching_listing", "concept_only"]}

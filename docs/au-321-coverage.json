@@ -1,0 +1,426 @@
+{
+  "version": 1,
+  "waves": [
+    {
+      "wave": "w1",
+      "workers": 4,
+      "mode": "parallel",
+      "scope": "Australian manufacturer observations only",
+      "submitted": 116,
+      "candidates": 60,
+      "decisions": {
+        "accepted": 114,
+        "needs-review": 2
+      },
+      "added": 59,
+      "by_worker": {
+        "A": 14,
+        "B": 15,
+        "C": 15,
+        "D": 15
+      },
+      "new_concepts": 59,
+      "elapsed_seconds": 479.3,
+      "per_hour": 443.15,
+      "accepted_per_row": 0.5086,
+      "remaining_workers": [],
+      "unreviewed": 0
+    },
+    {
+      "wave": "w2",
+      "workers": 4,
+      "mode": "parallel",
+      "scope": "Australian manufacturer observations only",
+      "submitted": 120,
+      "candidates": 120,
+      "decisions": {
+        "accepted": 118,
+        "needs-review": 2
+      },
+      "added": 118,
+      "by_worker": {
+        "A": 29,
+        "B": 30,
+        "C": 30,
+        "D": 29
+      },
+      "new_concepts": 44,
+      "elapsed_seconds": 841.3,
+      "per_hour": 504.93,
+      "accepted_per_row": 0.9833,
+      "remaining_workers": [],
+      "unreviewed": 0
+    },
+    {
+      "wave": "w3",
+      "workers": 4,
+      "mode": "parallel",
+      "scope": "Australian manufacturer observations only",
+      "submitted": 120,
+      "candidates": 120,
+      "decisions": {
+        "accepted": 120
+      },
+      "added": 120,
+      "by_worker": {
+        "A": 30,
+        "B": 30,
+        "C": 30,
+        "D": 30
+      },
+      "new_concepts": 2,
+      "elapsed_seconds": 388.7,
+      "per_hour": 1111.4,
+      "accepted_per_row": 1.0,
+      "remaining_workers": [],
+      "unreviewed": 0
+    },
+    {
+      "wave": "w4",
+      "workers": 4,
+      "mode": "parallel",
+      "scope": "Australian manufacturer observations only",
+      "submitted": 120,
+      "candidates": 120,
+      "decisions": {
+        "accepted": 118,
+        "needs-review": 2
+      },
+      "added": 118,
+      "by_worker": {
+        "A": 30,
+        "B": 29,
+        "C": 30,
+        "D": 29
+      },
+      "new_concepts": 12,
+      "elapsed_seconds": 38572.5,
+      "per_hour": 11.01,
+      "accepted_per_row": 0.9833,
+      "remaining_workers": [],
+      "unreviewed": 0
+    },
+    {
+      "wave": "w5",
+      "workers": 4,
+      "mode": "parallel",
+      "scope": "Australian manufacturer observations only",
+      "submitted": 65,
+      "candidates": 65,
+      "decisions": {
+        "accepted": 61,
+        "rejected": 4
+      },
+      "added": 61,
+      "by_worker": {
+        "A": 7,
+        "B": 20,
+        "C": 16,
+        "D": 18
+      },
+      "new_concepts": 0,
+      "elapsed_seconds": 19826.4,
+      "per_hour": 11.08,
+      "accepted_per_row": 0.9385,
+      "remaining_workers": [],
+      "unreviewed": 0
+    }
+  ],
+  "retailer": {
+    "variants": 52,
+    "listings": 53,
+    "concepts": 28,
+    "total_concepts": 150,
+    "own_brand": 9,
+    "rechecked": 4,
+    "by_category": {
+      "Baby": {
+        "covered": 0,
+        "total": 4,
+        "variants": 0
+      },
+      "Bakery": {
+        "covered": 0,
+        "total": 10,
+        "variants": 0
+      },
+      "Breakfast & spreads": {
+        "covered": 5,
+        "total": 7,
+        "variants": 10
+      },
+      "Cooking & baking": {
+        "covered": 0,
+        "total": 9,
+        "variants": 0
+      },
+      "Dairy & alternatives": {
+        "covered": 7,
+        "total": 14,
+        "variants": 14
+      },
+      "Drinks": {
+        "covered": 0,
+        "total": 10,
+        "variants": 0
+      },
+      "Fresh produce": {
+        "covered": 0,
+        "total": 20,
+        "variants": 0
+      },
+      "Frozen": {
+        "covered": 5,
+        "total": 10,
+        "variants": 8
+      },
+      "Grains, pulses & tins": {
+        "covered": 2,
+        "total": 13,
+        "variants": 3
+      },
+      "Household": {
+        "covered": 3,
+        "total": 12,
+        "variants": 6
+      },
+      "Meat, deli & seafood": {
+        "covered": 0,
+        "total": 10,
+        "variants": 0
+      },
+      "Personal care": {
+        "covered": 3,
+        "total": 8,
+        "variants": 6
+      },
+      "Pets": {
+        "covered": 0,
+        "total": 4,
+        "variants": 0
+      },
+      "Sauces & seasonings": {
+        "covered": 1,
+        "total": 7,
+        "variants": 1
+      },
+      "Snacks & dips": {
+        "covered": 2,
+        "total": 12,
+        "variants": 4
+      }
+    }
+  },
+  "by_category": {
+    "Baby": {
+      "covered": 0,
+      "total": 4,
+      "variants": 0,
+      "manufacturer_only": 18,
+      "all_variants": 18,
+      "all_covered": 4
+    },
+    "Bakery": {
+      "covered": 0,
+      "total": 10,
+      "variants": 0,
+      "manufacturer_only": 25,
+      "all_variants": 25,
+      "all_covered": 10
+    },
+    "Breakfast & spreads": {
+      "covered": 5,
+      "total": 7,
+      "variants": 10,
+      "manufacturer_only": 19,
+      "all_variants": 29,
+      "all_covered": 7
+    },
+    "Cooking & baking": {
+      "covered": 0,
+      "total": 9,
+      "variants": 0,
+      "manufacturer_only": 29,
+      "all_variants": 29,
+      "all_covered": 9
+    },
+    "Dairy & alternatives": {
+      "covered": 7,
+      "total": 14,
+      "variants": 14,
+      "manufacturer_only": 36,
+      "all_variants": 50,
+      "all_covered": 14
+    },
+    "Drinks": {
+      "covered": 0,
+      "total": 10,
+      "variants": 0,
+      "manufacturer_only": 54,
+      "all_variants": 54,
+      "all_covered": 10
+    },
+    "Fresh produce": {
+      "covered": 0,
+      "total": 20,
+      "variants": 0,
+      "manufacturer_only": 26,
+      "all_variants": 26,
+      "all_covered": 16
+    },
+    "Frozen": {
+      "covered": 5,
+      "total": 10,
+      "variants": 8,
+      "manufacturer_only": 18,
+      "all_variants": 26,
+      "all_covered": 10
+    },
+    "Grains, pulses & tins": {
+      "covered": 2,
+      "total": 13,
+      "variants": 3,
+      "manufacturer_only": 44,
+      "all_variants": 47,
+      "all_covered": 13
+    },
+    "Household": {
+      "covered": 3,
+      "total": 12,
+      "variants": 6,
+      "manufacturer_only": 55,
+      "all_variants": 61,
+      "all_covered": 12
+    },
+    "Meat, deli & seafood": {
+      "covered": 0,
+      "total": 10,
+      "variants": 0,
+      "manufacturer_only": 23,
+      "all_variants": 23,
+      "all_covered": 9
+    },
+    "Personal care": {
+      "covered": 3,
+      "total": 8,
+      "variants": 6,
+      "manufacturer_only": 28,
+      "all_variants": 34,
+      "all_covered": 8
+    },
+    "Pets": {
+      "covered": 0,
+      "total": 4,
+      "variants": 0,
+      "manufacturer_only": 20,
+      "all_variants": 20,
+      "all_covered": 4
+    },
+    "Sauces & seasonings": {
+      "covered": 1,
+      "total": 7,
+      "variants": 1,
+      "manufacturer_only": 32,
+      "all_variants": 33,
+      "all_covered": 7
+    },
+    "Snacks & dips": {
+      "covered": 2,
+      "total": 12,
+      "variants": 4,
+      "manufacturer_only": 49,
+      "all_variants": 53,
+      "all_covered": 12
+    }
+  },
+  "without_pack": 34,
+  "manufacturer_only": 476,
+  "observed_variants": 528,
+  "total_concepts_covered": 145,
+  "missing_concepts": [
+    "coriander",
+    "fresh-ginger",
+    "pork-loin-chops",
+    "red-capsicum",
+    "zucchini"
+  ],
+  "to_500": 0,
+  "to_750": 222,
+  "wall_seconds": 60131.9,
+  "new_per_hour": 28.5,
+  "private_observations": 541,
+  "accepted_per_row": 0.8799,
+  "synthetic_index_only": [
+    {
+      "synthetic_variants": 100,
+      "index_build_ms": 16.275,
+      "full_load_ms": {
+        "median": 1.461,
+        "p95": 1.876,
+        "samples": 30
+      },
+      "version_check_ms": {
+        "median": 0.045,
+        "p95": 0.117,
+        "samples": 30
+      }
+    },
+    {
+      "synthetic_variants": 500,
+      "index_build_ms": 46.973,
+      "full_load_ms": {
+        "median": 4.653,
+        "p95": 5.959,
+        "samples": 30
+      },
+      "version_check_ms": {
+        "median": 0.044,
+        "p95": 0.118,
+        "samples": 30
+      }
+    },
+    {
+      "synthetic_variants": 750,
+      "index_build_ms": 69.069,
+      "full_load_ms": {
+        "median": 6.378,
+        "p95": 14.188,
+        "samples": 30
+      },
+      "version_check_ms": {
+        "median": 0.045,
+        "p95": 0.102,
+        "samples": 30
+      }
+    }
+  ],
+  "test_results": {
+    "offline": {
+      "pass": 261,
+      "skip": 39,
+      "fail": 0
+    },
+    "database_enabled": {
+      "pass": 300,
+      "skip": 0,
+      "fail": 0
+    }
+  },
+  "concept_comparison": {
+    "cases": 40,
+    "out_of_catalogue": 8,
+    "per_case_unchanged": true,
+    "out_of_catalogue_unchanged": true
+  },
+  "fresh_queries": {
+    "synthetic": true,
+    "submitted": 100,
+    "overlaps_removed": 4,
+    "scored": 96,
+    "indirect": 22,
+    "australian": 33,
+    "size": 38,
+    "exclusion": 31,
+    "absent": 23
+  }
+}

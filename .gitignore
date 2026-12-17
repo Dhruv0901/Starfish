@@ -16,3 +16,6 @@ CLAUDE.local.md
 AGENTS.md
 # stray venv launchers from a venv created at the repo root
 Scripts/*.exe
+
+# Private AU evidence, evaluation labels and traces
+/.starfish-local/

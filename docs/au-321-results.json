@@ -1,0 +1,3555 @@
+{
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "processor": "",
+    "logical_cpus": 9,
+    "torch_threads": 2,
+    "python": "3.12.16",
+    "torch": "2.15.0+cpu",
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.27.1",
+    "psycopg": "3.3.10",
+    "postgresql": "16.2",
+    "pgvector": "0.6.2",
+    "model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "text_format": "product-text-v1",
+    "branded_version": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41/branded-text-v1"
+  },
+  "benchmark": {
+    "base": "cce6f65610751b7656c17d55a88fb56f27ed2937",
+    "base_sha256": "932398a380d7e699f17cad1a408a4a283fd0950644b9e1ddf8114cf11c649e6e",
+    "implementation_sha256": "9d99e30de7f76eedad1350e2a4285ac43cc49a7d31cce3cc325194c74b9ff436",
+    "passes": 5,
+    "top_n": 6
+  },
+  "s0": {
+    "catalogue_sha256": "f51e2748ee7b4ec48cebdaf2c9184ec2861760007490c18cc3bdd37adaefb094",
+    "labels_sha256": "f9e3b3b20360748db77c3e396cd11ff481cb0efcd6e2a3f6a1fdbb4346da4fda",
+    "methods": {
+      "default": {
+        "base": {
+          "quality": {
+            "requests": 72,
+            "passed": 52,
+            "top1": 34,
+            "top1_of": 35,
+            "hits": 49,
+            "answerable": 53,
+            "mrr_at_6": 0.9151,
+            "exact_claims": 32,
+            "false_exact": 9,
+            "false_positives": 8,
+            "absent": 19,
+            "absent_exact": 5,
+            "exclusions": 5,
+            "violations": 5,
+            "bad_extras": 22,
+            "pack_ok": 12,
+            "pack_of": 12,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.174,
+                "p95": 6.062,
+                "samples": 90
+              },
+              "fusion_ms": {
+                "median": 0.76,
+                "p95": 1.443,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.526,
+                "p95": 0.724,
+                "samples": 360
+              },
+              "keyword_db_ms": {
+                "median": 0.301,
+                "p95": 0.498,
+                "samples": 360
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 90
+              },
+              "semantic_db_ms": {
+                "median": 0.63,
+                "p95": 0.837,
+                "samples": 90
+              },
+              "total_ms": {
+                "median": 2.954,
+                "p95": 8.967,
+                "samples": 360
+              }
+            },
+            "direct": {
+              "fusion_ms": {
+                "median": 1.272,
+                "p95": 1.489,
+                "samples": 270
+              },
+              "index_ms": {
+                "median": 0.526,
+                "p95": 0.728,
+                "samples": 270
+              },
+              "keyword_db_ms": {
+                "median": 0.283,
+                "p95": 0.472,
+                "samples": 270
+              },
+              "total_ms": {
+                "median": 2.843,
+                "p95": 3.378,
+                "samples": 270
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 5.174,
+                "p95": 6.062,
+                "samples": 90
+              },
+              "fusion_ms": {
+                "median": 0.663,
+                "p95": 0.751,
+                "samples": 90
+              },
+              "index_ms": {
+                "median": 0.53,
+                "p95": 0.707,
+                "samples": 90
+              },
+              "keyword_db_ms": {
+                "median": 0.374,
+                "p95": 0.585,
+                "samples": 90
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 90
+              },
+              "semantic_db_ms": {
+                "median": 0.63,
+                "p95": 0.837,
+                "samples": 90
+              },
+              "total_ms": {
+                "median": 8.378,
+                "p95": 9.432,
+                "samples": 90
+              }
+            }
+          },
+          "model_startup_ms": 5330.71,
+          "first_ms": 34.636,
+          "holdout": {
+            "requests": 10,
+            "passed": 8,
+            "top1": 7,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 0.95,
+            "exact_claims": 3,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 4,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "revised": {
+          "quality": {
+            "requests": 72,
+            "passed": 72,
+            "top1": 35,
+            "top1_of": 35,
+            "hits": 53,
+            "answerable": 53,
+            "mrr_at_6": 1.0,
+            "exact_claims": 21,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 19,
+            "absent_exact": 0,
+            "exclusions": 5,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 12,
+            "pack_of": 12,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.151,
+                "p95": 8.804,
+                "samples": 130
+              },
+              "filter_ms": {
+                "median": 0.011,
+                "p95": 0.022,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 0.019,
+                "p95": 0.046,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.084,
+                "p95": 0.26,
+                "samples": 360
+              },
+              "keyword_db_ms": {
+                "median": 0.255,
+                "p95": 0.667,
+                "samples": 360
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 130
+              },
+              "parse_ms": {
+                "median": 0.068,
+                "p95": 0.122,
+                "samples": 360
+              },
+              "semantic_db_ms": {
+                "median": 0.702,
+                "p95": 2.607,
+                "samples": 130
+              },
+              "total_ms": {
+                "median": 0.615,
+                "p95": 8.9,
+                "samples": 360
+              }
+            },
+            "direct": {
+              "filter_ms": {
+                "median": 0.01,
+                "p95": 0.017,
+                "samples": 230
+              },
+              "fusion_ms": {
+                "median": 0.015,
+                "p95": 0.028,
+                "samples": 230
+              },
+              "index_ms": {
+                "median": 0.079,
+                "p95": 0.393,
+                "samples": 230
+              },
+              "keyword_db_ms": {
+                "median": 0.226,
+                "p95": 0.744,
+                "samples": 230
+              },
+              "parse_ms": {
+                "median": 0.065,
+                "p95": 0.104,
+                "samples": 230
+              },
+              "total_ms": {
+                "median": 0.452,
+                "p95": 1.776,
+                "samples": 230
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 5.151,
+                "p95": 8.804,
+                "samples": 130
+              },
+              "filter_ms": {
+                "median": 0.013,
+                "p95": 0.024,
+                "samples": 130
+              },
+              "fusion_ms": {
+                "median": 0.031,
+                "p95": 0.047,
+                "samples": 130
+              },
+              "index_ms": {
+                "median": 0.087,
+                "p95": 0.237,
+                "samples": 130
+              },
+              "keyword_db_ms": {
+                "median": 0.315,
+                "p95": 0.667,
+                "samples": 130
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 130
+              },
+              "parse_ms": {
+                "median": 0.074,
+                "p95": 0.153,
+                "samples": 130
+              },
+              "semantic_db_ms": {
+                "median": 0.702,
+                "p95": 2.607,
+                "samples": 130
+              },
+              "total_ms": {
+                "median": 6.872,
+                "p95": 11.691,
+                "samples": 130
+              }
+            }
+          },
+          "model_startup_ms": 6207.06,
+          "first_ms": 21.041,
+          "holdout": {
+            "requests": 10,
+            "passed": 10,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 4,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "paired": {
+          "gained": 20,
+          "lost": 0
+        }
+      },
+      "keyword": {
+        "base": {
+          "quality": {
+            "requests": 72,
+            "passed": 52,
+            "top1": 34,
+            "top1_of": 35,
+            "hits": 49,
+            "answerable": 53,
+            "mrr_at_6": 0.9009,
+            "exact_claims": 32,
+            "false_exact": 9,
+            "false_positives": 8,
+            "absent": 19,
+            "absent_exact": 5,
+            "exclusions": 5,
+            "violations": 5,
+            "bad_extras": 22,
+            "pack_ok": 12,
+            "pack_of": 12,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "fusion_ms": {
+                "median": 0.776,
+                "p95": 1.499,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.526,
+                "p95": 0.786,
+                "samples": 360
+              },
+              "keyword_db_ms": {
+                "median": 0.291,
+                "p95": 0.488,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 2.756,
+                "p95": 3.352,
+                "samples": 360
+              }
+            },
+            "keyword": {
+              "fusion_ms": {
+                "median": 0.776,
+                "p95": 1.499,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.526,
+                "p95": 0.786,
+                "samples": 360
+              },
+              "keyword_db_ms": {
+                "median": 0.291,
+                "p95": 0.488,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 2.756,
+                "p95": 3.352,
+                "samples": 360
+              }
+            }
+          },
+          "model_startup_ms": 5330.71,
+          "first_ms": 2.346,
+          "holdout": {
+            "requests": 10,
+            "passed": 8,
+            "top1": 7,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 0.95,
+            "exact_claims": 3,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 4,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "revised": {
+          "quality": {
+            "requests": 72,
+            "passed": 72,
+            "top1": 35,
+            "top1_of": 35,
+            "hits": 53,
+            "answerable": 53,
+            "mrr_at_6": 1.0,
+            "exact_claims": 21,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 19,
+            "absent_exact": 0,
+            "exclusions": 5,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 12,
+            "pack_of": 12,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "filter_ms": {
+                "median": 0.01,
+                "p95": 0.019,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 0.015,
+                "p95": 0.032,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.058,
+                "p95": 0.342,
+                "samples": 360
+              },
+              "keyword_db_ms": {
+                "median": 0.225,
+                "p95": 0.649,
+                "samples": 360
+              },
+              "parse_ms": {
+                "median": 0.059,
+                "p95": 0.123,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 0.41,
+                "p95": 1.304,
+                "samples": 360
+              }
+            },
+            "keyword": {
+              "filter_ms": {
+                "median": 0.01,
+                "p95": 0.019,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 0.015,
+                "p95": 0.032,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.058,
+                "p95": 0.342,
+                "samples": 360
+              },
+              "keyword_db_ms": {
+                "median": 0.225,
+                "p95": 0.649,
+                "samples": 360
+              },
+              "parse_ms": {
+                "median": 0.059,
+                "p95": 0.123,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 0.41,
+                "p95": 1.304,
+                "samples": 360
+              }
+            }
+          },
+          "model_startup_ms": 6207.06,
+          "first_ms": 0.427,
+          "holdout": {
+            "requests": 10,
+            "passed": 10,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 4,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "paired": {
+          "gained": 20,
+          "lost": 0
+        }
+      },
+      "semantic": {
+        "base": {
+          "quality": {
+            "requests": 72,
+            "passed": 51,
+            "top1": 35,
+            "top1_of": 35,
+            "hits": 48,
+            "answerable": 53,
+            "mrr_at_6": 0.9057,
+            "exact_claims": 32,
+            "false_exact": 9,
+            "false_positives": 8,
+            "absent": 19,
+            "absent_exact": 5,
+            "exclusions": 5,
+            "violations": 5,
+            "bad_extras": 22,
+            "pack_ok": 12,
+            "pack_of": 12,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.348,
+                "p95": 7.256,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 0.921,
+                "p95": 1.736,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.706,
+                "p95": 1.012,
+                "samples": 360
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 360
+              },
+              "semantic_db_ms": {
+                "median": 0.718,
+                "p95": 1.005,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 8.903,
+                "p95": 12.198,
+                "samples": 360
+              }
+            },
+            "semantic": {
+              "encode_ms": {
+                "median": 5.348,
+                "p95": 7.256,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 0.921,
+                "p95": 1.736,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.706,
+                "p95": 1.012,
+                "samples": 360
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 360
+              },
+              "semantic_db_ms": {
+                "median": 0.718,
+                "p95": 1.005,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 8.903,
+                "p95": 12.198,
+                "samples": 360
+              }
+            }
+          },
+          "model_startup_ms": 5330.71,
+          "first_ms": 12.741,
+          "holdout": {
+            "requests": 10,
+            "passed": 8,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 3,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 4,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "revised": {
+          "quality": {
+            "requests": 72,
+            "passed": 72,
+            "top1": 35,
+            "top1_of": 35,
+            "hits": 53,
+            "answerable": 53,
+            "mrr_at_6": 1.0,
+            "exact_claims": 21,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 19,
+            "absent_exact": 0,
+            "exclusions": 5,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 12,
+            "pack_of": 12,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.338,
+                "p95": 7.605,
+                "samples": 360
+              },
+              "filter_ms": {
+                "median": 0.015,
+                "p95": 0.025,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 0.026,
+                "p95": 0.073,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.077,
+                "p95": 0.179,
+                "samples": 360
+              },
+              "model_load_ms": {
+                "median": 0.0,
+                "p95": 0.001,
+                "samples": 360
+              },
+              "parse_ms": {
+                "median": 0.076,
+                "p95": 0.147,
+                "samples": 360
+              },
+              "semantic_db_ms": {
+                "median": 0.639,
+                "p95": 0.865,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 6.374,
+                "p95": 8.785,
+                "samples": 360
+              }
+            },
+            "semantic": {
+              "encode_ms": {
+                "median": 5.338,
+                "p95": 7.605,
+                "samples": 360
+              },
+              "filter_ms": {
+                "median": 0.015,
+                "p95": 0.025,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 0.026,
+                "p95": 0.073,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.077,
+                "p95": 0.179,
+                "samples": 360
+              },
+              "model_load_ms": {
+                "median": 0.0,
+                "p95": 0.001,
+                "samples": 360
+              },
+              "parse_ms": {
+                "median": 0.076,
+                "p95": 0.147,
+                "samples": 360
+              },
+              "semantic_db_ms": {
+                "median": 0.639,
+                "p95": 0.865,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 6.374,
+                "p95": 8.785,
+                "samples": 360
+              }
+            }
+          },
+          "model_startup_ms": 6207.06,
+          "first_ms": 6.783,
+          "holdout": {
+            "requests": 10,
+            "passed": 10,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 4,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "paired": {
+          "gained": 21,
+          "lost": 0
+        }
+      },
+      "hybrid": {
+        "base": {
+          "quality": {
+            "requests": 72,
+            "passed": 52,
+            "top1": 35,
+            "top1_of": 35,
+            "hits": 49,
+            "answerable": 53,
+            "mrr_at_6": 0.9245,
+            "exact_claims": 32,
+            "false_exact": 9,
+            "false_positives": 8,
+            "absent": 19,
+            "absent_exact": 5,
+            "exclusions": 5,
+            "violations": 5,
+            "bad_extras": 22,
+            "pack_ok": 12,
+            "pack_of": 12,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.486,
+                "p95": 7.819,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 1.038,
+                "p95": 1.827,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.617,
+                "p95": 1.289,
+                "samples": 360
+              },
+              "keyword_db_ms": {
+                "median": 0.344,
+                "p95": 0.619,
+                "samples": 360
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 360
+              },
+              "semantic_db_ms": {
+                "median": 0.669,
+                "p95": 1.157,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 9.508,
+                "p95": 13.748,
+                "samples": 360
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 5.486,
+                "p95": 7.819,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 1.038,
+                "p95": 1.827,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.617,
+                "p95": 1.289,
+                "samples": 360
+              },
+              "keyword_db_ms": {
+                "median": 0.344,
+                "p95": 0.619,
+                "samples": 360
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 360
+              },
+              "semantic_db_ms": {
+                "median": 0.669,
+                "p95": 1.157,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 9.508,
+                "p95": 13.748,
+                "samples": 360
+              }
+            }
+          },
+          "model_startup_ms": 5330.71,
+          "first_ms": 7.223,
+          "holdout": {
+            "requests": 10,
+            "passed": 8,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 3,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 4,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "revised": {
+          "quality": {
+            "requests": 72,
+            "passed": 72,
+            "top1": 35,
+            "top1_of": 35,
+            "hits": 53,
+            "answerable": 53,
+            "mrr_at_6": 1.0,
+            "exact_claims": 21,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 19,
+            "absent_exact": 0,
+            "exclusions": 5,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 12,
+            "pack_of": 12,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.7,
+                "p95": 8.889,
+                "samples": 360
+              },
+              "filter_ms": {
+                "median": 0.015,
+                "p95": 0.025,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 0.027,
+                "p95": 0.051,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.064,
+                "p95": 0.174,
+                "samples": 360
+              },
+              "keyword_db_ms": {
+                "median": 0.264,
+                "p95": 0.541,
+                "samples": 360
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 360
+              },
+              "parse_ms": {
+                "median": 0.078,
+                "p95": 0.161,
+                "samples": 360
+              },
+              "semantic_db_ms": {
+                "median": 0.619,
+                "p95": 0.917,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 7.122,
+                "p95": 10.743,
+                "samples": 360
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 5.7,
+                "p95": 8.889,
+                "samples": 360
+              },
+              "filter_ms": {
+                "median": 0.015,
+                "p95": 0.025,
+                "samples": 360
+              },
+              "fusion_ms": {
+                "median": 0.027,
+                "p95": 0.051,
+                "samples": 360
+              },
+              "index_ms": {
+                "median": 0.064,
+                "p95": 0.174,
+                "samples": 360
+              },
+              "keyword_db_ms": {
+                "median": 0.264,
+                "p95": 0.541,
+                "samples": 360
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 360
+              },
+              "parse_ms": {
+                "median": 0.078,
+                "p95": 0.161,
+                "samples": 360
+              },
+              "semantic_db_ms": {
+                "median": 0.619,
+                "p95": 0.917,
+                "samples": 360
+              },
+              "total_ms": {
+                "median": 7.122,
+                "p95": 10.743,
+                "samples": 360
+              }
+            }
+          },
+          "model_startup_ms": 6207.06,
+          "first_ms": 5.686,
+          "holdout": {
+            "requests": 10,
+            "passed": 10,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 4,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "paired": {
+          "gained": 20,
+          "lost": 0
+        }
+      }
+    }
+  },
+  "s1": {
+    "catalogue_sha256": "c7a4315c5260af2de53931782bf76e8f6c0f8ae7ec87ec451208927083472429",
+    "labels_sha256": "7a6e02b64e6ba73914d283d7a5629497eb80193c6fb2fb5bd9fa3ff8335dc39d",
+    "methods": {
+      "default": {
+        "base": {
+          "quality": {
+            "requests": 81,
+            "passed": 52,
+            "top1": 39,
+            "top1_of": 40,
+            "hits": 57,
+            "answerable": 62,
+            "mrr_at_6": 0.9113,
+            "exact_claims": 40,
+            "false_exact": 12,
+            "false_positives": 10,
+            "absent": 18,
+            "absent_exact": 6,
+            "exclusions": 6,
+            "violations": 6,
+            "bad_extras": 33,
+            "pack_ok": 16,
+            "pack_of": 16,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.344,
+                "p95": 7.667,
+                "samples": 95
+              },
+              "fusion_ms": {
+                "median": 1.271,
+                "p95": 1.492,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 1.092,
+                "p95": 1.306,
+                "samples": 405
+              },
+              "keyword_db_ms": {
+                "median": 0.45,
+                "p95": 0.686,
+                "samples": 405
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 95
+              },
+              "semantic_db_ms": {
+                "median": 0.821,
+                "p95": 1.074,
+                "samples": 95
+              },
+              "total_ms": {
+                "median": 4.201,
+                "p95": 10.513,
+                "samples": 405
+              }
+            },
+            "direct": {
+              "fusion_ms": {
+                "median": 1.306,
+                "p95": 1.508,
+                "samples": 310
+              },
+              "index_ms": {
+                "median": 1.089,
+                "p95": 1.381,
+                "samples": 310
+              },
+              "keyword_db_ms": {
+                "median": 0.427,
+                "p95": 0.639,
+                "samples": 310
+              },
+              "total_ms": {
+                "median": 3.949,
+                "p95": 4.798,
+                "samples": 310
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 5.344,
+                "p95": 7.667,
+                "samples": 95
+              },
+              "fusion_ms": {
+                "median": 0.701,
+                "p95": 0.84,
+                "samples": 95
+              },
+              "index_ms": {
+                "median": 1.093,
+                "p95": 1.259,
+                "samples": 95
+              },
+              "keyword_db_ms": {
+                "median": 0.519,
+                "p95": 0.726,
+                "samples": 95
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 95
+              },
+              "semantic_db_ms": {
+                "median": 0.821,
+                "p95": 1.074,
+                "samples": 95
+              },
+              "total_ms": {
+                "median": 10.021,
+                "p95": 12.011,
+                "samples": 95
+              }
+            }
+          },
+          "model_startup_ms": 4781.96,
+          "first_ms": 25.89,
+          "holdout": {
+            "requests": 10,
+            "passed": 6,
+            "top1": 7,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 0.95,
+            "exact_claims": 3,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 8,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "revised": {
+          "quality": {
+            "requests": 81,
+            "passed": 81,
+            "top1": 40,
+            "top1_of": 40,
+            "hits": 62,
+            "answerable": 62,
+            "mrr_at_6": 1.0,
+            "exact_claims": 26,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 18,
+            "absent_exact": 0,
+            "exclusions": 6,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 16,
+            "pack_of": 16,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.758,
+                "p95": 10.505,
+                "samples": 140
+              },
+              "filter_ms": {
+                "median": 0.012,
+                "p95": 0.038,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 0.022,
+                "p95": 0.08,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.085,
+                "p95": 0.191,
+                "samples": 405
+              },
+              "keyword_db_ms": {
+                "median": 0.317,
+                "p95": 0.6,
+                "samples": 405
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 140
+              },
+              "parse_ms": {
+                "median": 0.07,
+                "p95": 0.129,
+                "samples": 405
+              },
+              "semantic_db_ms": {
+                "median": 0.729,
+                "p95": 1.007,
+                "samples": 140
+              },
+              "total_ms": {
+                "median": 0.669,
+                "p95": 10.02,
+                "samples": 405
+              }
+            },
+            "direct": {
+              "filter_ms": {
+                "median": 0.01,
+                "p95": 0.023,
+                "samples": 265
+              },
+              "fusion_ms": {
+                "median": 0.016,
+                "p95": 0.042,
+                "samples": 265
+              },
+              "index_ms": {
+                "median": 0.083,
+                "p95": 0.189,
+                "samples": 265
+              },
+              "keyword_db_ms": {
+                "median": 0.293,
+                "p95": 0.567,
+                "samples": 265
+              },
+              "parse_ms": {
+                "median": 0.069,
+                "p95": 0.151,
+                "samples": 265
+              },
+              "total_ms": {
+                "median": 0.545,
+                "p95": 0.973,
+                "samples": 265
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 5.758,
+                "p95": 10.505,
+                "samples": 140
+              },
+              "filter_ms": {
+                "median": 0.016,
+                "p95": 0.041,
+                "samples": 140
+              },
+              "fusion_ms": {
+                "median": 0.046,
+                "p95": 0.12,
+                "samples": 140
+              },
+              "index_ms": {
+                "median": 0.09,
+                "p95": 0.197,
+                "samples": 140
+              },
+              "keyword_db_ms": {
+                "median": 0.37,
+                "p95": 0.643,
+                "samples": 140
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 140
+              },
+              "parse_ms": {
+                "median": 0.071,
+                "p95": 0.112,
+                "samples": 140
+              },
+              "semantic_db_ms": {
+                "median": 0.729,
+                "p95": 1.007,
+                "samples": 140
+              },
+              "total_ms": {
+                "median": 7.485,
+                "p95": 12.487,
+                "samples": 140
+              }
+            }
+          },
+          "model_startup_ms": 4718.14,
+          "first_ms": 33.208,
+          "holdout": {
+            "requests": 10,
+            "passed": 10,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 4,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "paired": {
+          "gained": 29,
+          "lost": 0
+        }
+      },
+      "keyword": {
+        "base": {
+          "quality": {
+            "requests": 81,
+            "passed": 52,
+            "top1": 39,
+            "top1_of": 40,
+            "hits": 57,
+            "answerable": 62,
+            "mrr_at_6": 0.8992,
+            "exact_claims": 40,
+            "false_exact": 12,
+            "false_positives": 10,
+            "absent": 18,
+            "absent_exact": 6,
+            "exclusions": 6,
+            "violations": 6,
+            "bad_extras": 32,
+            "pack_ok": 16,
+            "pack_of": 16,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "fusion_ms": {
+                "median": 1.277,
+                "p95": 1.715,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.982,
+                "p95": 1.494,
+                "samples": 405
+              },
+              "keyword_db_ms": {
+                "median": 0.387,
+                "p95": 0.732,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 3.919,
+                "p95": 5.219,
+                "samples": 405
+              }
+            },
+            "keyword": {
+              "fusion_ms": {
+                "median": 1.277,
+                "p95": 1.715,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.982,
+                "p95": 1.494,
+                "samples": 405
+              },
+              "keyword_db_ms": {
+                "median": 0.387,
+                "p95": 0.732,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 3.919,
+                "p95": 5.219,
+                "samples": 405
+              }
+            }
+          },
+          "model_startup_ms": 4781.96,
+          "first_ms": 3.096,
+          "holdout": {
+            "requests": 10,
+            "passed": 6,
+            "top1": 7,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 0.95,
+            "exact_claims": 3,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 8,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "revised": {
+          "quality": {
+            "requests": 81,
+            "passed": 81,
+            "top1": 40,
+            "top1_of": 40,
+            "hits": 62,
+            "answerable": 62,
+            "mrr_at_6": 1.0,
+            "exact_claims": 26,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 18,
+            "absent_exact": 0,
+            "exclusions": 6,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 16,
+            "pack_of": 16,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "filter_ms": {
+                "median": 0.011,
+                "p95": 0.031,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 0.018,
+                "p95": 0.059,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.064,
+                "p95": 0.194,
+                "samples": 405
+              },
+              "keyword_db_ms": {
+                "median": 0.278,
+                "p95": 0.565,
+                "samples": 405
+              },
+              "parse_ms": {
+                "median": 0.063,
+                "p95": 0.144,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 0.498,
+                "p95": 0.96,
+                "samples": 405
+              }
+            },
+            "keyword": {
+              "filter_ms": {
+                "median": 0.011,
+                "p95": 0.031,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 0.018,
+                "p95": 0.059,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.064,
+                "p95": 0.194,
+                "samples": 405
+              },
+              "keyword_db_ms": {
+                "median": 0.278,
+                "p95": 0.565,
+                "samples": 405
+              },
+              "parse_ms": {
+                "median": 0.063,
+                "p95": 0.144,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 0.498,
+                "p95": 0.96,
+                "samples": 405
+              }
+            }
+          },
+          "model_startup_ms": 4718.14,
+          "first_ms": 0.723,
+          "holdout": {
+            "requests": 10,
+            "passed": 10,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 4,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "paired": {
+          "gained": 29,
+          "lost": 0
+        }
+      },
+      "semantic": {
+        "base": {
+          "quality": {
+            "requests": 81,
+            "passed": 51,
+            "top1": 40,
+            "top1_of": 40,
+            "hits": 56,
+            "answerable": 62,
+            "mrr_at_6": 0.9032,
+            "exact_claims": 40,
+            "false_exact": 12,
+            "false_positives": 10,
+            "absent": 18,
+            "absent_exact": 6,
+            "exclusions": 6,
+            "violations": 6,
+            "bad_extras": 32,
+            "pack_ok": 16,
+            "pack_of": 16,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.708,
+                "p95": 9.458,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 1.343,
+                "p95": 1.797,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.993,
+                "p95": 1.484,
+                "samples": 405
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 405
+              },
+              "semantic_db_ms": {
+                "median": 0.716,
+                "p95": 1.209,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 10.327,
+                "p95": 15.478,
+                "samples": 405
+              }
+            },
+            "semantic": {
+              "encode_ms": {
+                "median": 5.708,
+                "p95": 9.458,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 1.343,
+                "p95": 1.797,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.993,
+                "p95": 1.484,
+                "samples": 405
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 405
+              },
+              "semantic_db_ms": {
+                "median": 0.716,
+                "p95": 1.209,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 10.327,
+                "p95": 15.478,
+                "samples": 405
+              }
+            }
+          },
+          "model_startup_ms": 4781.96,
+          "first_ms": 44.374,
+          "holdout": {
+            "requests": 10,
+            "passed": 6,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 3,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 7,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "revised": {
+          "quality": {
+            "requests": 81,
+            "passed": 81,
+            "top1": 40,
+            "top1_of": 40,
+            "hits": 62,
+            "answerable": 62,
+            "mrr_at_6": 1.0,
+            "exact_claims": 26,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 18,
+            "absent_exact": 0,
+            "exclusions": 6,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 16,
+            "pack_of": 16,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 6.884,
+                "p95": 9.603,
+                "samples": 405
+              },
+              "filter_ms": {
+                "median": 0.017,
+                "p95": 0.035,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 0.035,
+                "p95": 0.1,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.072,
+                "p95": 0.18,
+                "samples": 405
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 405
+              },
+              "parse_ms": {
+                "median": 0.084,
+                "p95": 0.184,
+                "samples": 405
+              },
+              "semantic_db_ms": {
+                "median": 0.682,
+                "p95": 0.959,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 8.136,
+                "p95": 10.901,
+                "samples": 405
+              }
+            },
+            "semantic": {
+              "encode_ms": {
+                "median": 6.884,
+                "p95": 9.603,
+                "samples": 405
+              },
+              "filter_ms": {
+                "median": 0.017,
+                "p95": 0.035,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 0.035,
+                "p95": 0.1,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.072,
+                "p95": 0.18,
+                "samples": 405
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 405
+              },
+              "parse_ms": {
+                "median": 0.084,
+                "p95": 0.184,
+                "samples": 405
+              },
+              "semantic_db_ms": {
+                "median": 0.682,
+                "p95": 0.959,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 8.136,
+                "p95": 10.901,
+                "samples": 405
+              }
+            }
+          },
+          "model_startup_ms": 4718.14,
+          "first_ms": 11.49,
+          "holdout": {
+            "requests": 10,
+            "passed": 10,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 4,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "paired": {
+          "gained": 30,
+          "lost": 0
+        }
+      },
+      "hybrid": {
+        "base": {
+          "quality": {
+            "requests": 81,
+            "passed": 52,
+            "top1": 40,
+            "top1_of": 40,
+            "hits": 57,
+            "answerable": 62,
+            "mrr_at_6": 0.9194,
+            "exact_claims": 40,
+            "false_exact": 12,
+            "false_positives": 10,
+            "absent": 18,
+            "absent_exact": 6,
+            "exclusions": 6,
+            "violations": 6,
+            "bad_extras": 33,
+            "pack_ok": 16,
+            "pack_of": 16,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.666,
+                "p95": 9.033,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 1.358,
+                "p95": 1.951,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.991,
+                "p95": 1.515,
+                "samples": 405
+              },
+              "keyword_db_ms": {
+                "median": 0.41,
+                "p95": 0.721,
+                "samples": 405
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 405
+              },
+              "semantic_db_ms": {
+                "median": 0.708,
+                "p95": 1.106,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 10.897,
+                "p95": 15.211,
+                "samples": 405
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 5.666,
+                "p95": 9.033,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 1.358,
+                "p95": 1.951,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.991,
+                "p95": 1.515,
+                "samples": 405
+              },
+              "keyword_db_ms": {
+                "median": 0.41,
+                "p95": 0.721,
+                "samples": 405
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 405
+              },
+              "semantic_db_ms": {
+                "median": 0.708,
+                "p95": 1.106,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 10.897,
+                "p95": 15.211,
+                "samples": 405
+              }
+            }
+          },
+          "model_startup_ms": 4781.96,
+          "first_ms": 10.633,
+          "holdout": {
+            "requests": 10,
+            "passed": 6,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 3,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 8,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "revised": {
+          "quality": {
+            "requests": 81,
+            "passed": 81,
+            "top1": 40,
+            "top1_of": 40,
+            "hits": 62,
+            "answerable": 62,
+            "mrr_at_6": 1.0,
+            "exact_claims": 26,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 18,
+            "absent_exact": 0,
+            "exclusions": 6,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 16,
+            "pack_of": 16,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 5.482,
+                "p95": 7.472,
+                "samples": 405
+              },
+              "filter_ms": {
+                "median": 0.016,
+                "p95": 0.034,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 0.036,
+                "p95": 0.102,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.098,
+                "p95": 0.213,
+                "samples": 405
+              },
+              "keyword_db_ms": {
+                "median": 0.368,
+                "p95": 0.633,
+                "samples": 405
+              },
+              "model_load_ms": {
+                "median": 0.0,
+                "p95": 0.001,
+                "samples": 405
+              },
+              "parse_ms": {
+                "median": 0.078,
+                "p95": 0.145,
+                "samples": 405
+              },
+              "semantic_db_ms": {
+                "median": 0.742,
+                "p95": 1.064,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 7.237,
+                "p95": 9.464,
+                "samples": 405
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 5.482,
+                "p95": 7.472,
+                "samples": 405
+              },
+              "filter_ms": {
+                "median": 0.016,
+                "p95": 0.034,
+                "samples": 405
+              },
+              "fusion_ms": {
+                "median": 0.036,
+                "p95": 0.102,
+                "samples": 405
+              },
+              "index_ms": {
+                "median": 0.098,
+                "p95": 0.213,
+                "samples": 405
+              },
+              "keyword_db_ms": {
+                "median": 0.368,
+                "p95": 0.633,
+                "samples": 405
+              },
+              "model_load_ms": {
+                "median": 0.0,
+                "p95": 0.001,
+                "samples": 405
+              },
+              "parse_ms": {
+                "median": 0.078,
+                "p95": 0.145,
+                "samples": 405
+              },
+              "semantic_db_ms": {
+                "median": 0.742,
+                "p95": 1.064,
+                "samples": 405
+              },
+              "total_ms": {
+                "median": 7.237,
+                "p95": 9.464,
+                "samples": 405
+              }
+            }
+          },
+          "model_startup_ms": 4718.14,
+          "first_ms": 7.586,
+          "holdout": {
+            "requests": 10,
+            "passed": 10,
+            "top1": 8,
+            "top1_of": 8,
+            "hits": 10,
+            "answerable": 10,
+            "mrr_at_6": 1.0,
+            "exact_claims": 4,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 0,
+            "absent_exact": 0,
+            "exclusions": 0,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 2,
+            "pack_of": 2,
+            "duplicates": 0
+          }
+        },
+        "paired": {
+          "gained": 29,
+          "lost": 0
+        }
+      }
+    }
+  },
+  "fresh": {
+    "catalogue_sha256": "c7a4315c5260af2de53931782bf76e8f6c0f8ae7ec87ec451208927083472429",
+    "labels_sha256": "7a6e02b64e6ba73914d283d7a5629497eb80193c6fb2fb5bd9fa3ff8335dc39d",
+    "methods": {
+      "default": {
+        "base": {
+          "quality": {
+            "requests": 96,
+            "passed": 49,
+            "top1": 42,
+            "top1_of": 51,
+            "hits": 63,
+            "answerable": 73,
+            "mrr_at_6": 0.8333,
+            "exact_claims": 13,
+            "false_exact": 1,
+            "false_positives": 19,
+            "absent": 23,
+            "absent_exact": 1,
+            "exclusions": 31,
+            "violations": 17,
+            "bad_extras": 45,
+            "pack_ok": 26,
+            "pack_of": 29,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 6.124,
+                "p95": 7.944,
+                "samples": 280
+              },
+              "fusion_ms": {
+                "median": 0.724,
+                "p95": 1.431,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 1.022,
+                "p95": 1.244,
+                "samples": 480
+              },
+              "keyword_db_ms": {
+                "median": 0.605,
+                "p95": 1.02,
+                "samples": 480
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 280
+              },
+              "semantic_db_ms": {
+                "median": 0.794,
+                "p95": 0.98,
+                "samples": 280
+              },
+              "total_ms": {
+                "median": 9.918,
+                "p95": 12.713,
+                "samples": 480
+              }
+            },
+            "direct": {
+              "fusion_ms": {
+                "median": 1.314,
+                "p95": 1.619,
+                "samples": 200
+              },
+              "index_ms": {
+                "median": 1.04,
+                "p95": 1.273,
+                "samples": 200
+              },
+              "keyword_db_ms": {
+                "median": 0.56,
+                "p95": 0.823,
+                "samples": 200
+              },
+              "total_ms": {
+                "median": 4.175,
+                "p95": 4.948,
+                "samples": 200
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 6.124,
+                "p95": 7.944,
+                "samples": 280
+              },
+              "fusion_ms": {
+                "median": 0.699,
+                "p95": 0.808,
+                "samples": 280
+              },
+              "index_ms": {
+                "median": 1.006,
+                "p95": 1.221,
+                "samples": 280
+              },
+              "keyword_db_ms": {
+                "median": 0.645,
+                "p95": 1.057,
+                "samples": 280
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 280
+              },
+              "semantic_db_ms": {
+                "median": 0.794,
+                "p95": 0.98,
+                "samples": 280
+              },
+              "total_ms": {
+                "median": 10.855,
+                "p95": 14.153,
+                "samples": 280
+              }
+            }
+          },
+          "model_startup_ms": 4781.96,
+          "first_ms": 4.28
+        },
+        "revised": {
+          "quality": {
+            "requests": 96,
+            "passed": 83,
+            "top1": 50,
+            "top1_of": 51,
+            "hits": 60,
+            "answerable": 73,
+            "mrr_at_6": 0.8219,
+            "exact_claims": 13,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 23,
+            "absent_exact": 0,
+            "exclusions": 31,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 28,
+            "pack_of": 29,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 6.341,
+                "p95": 10.611,
+                "samples": 330
+              },
+              "filter_ms": {
+                "median": 0.017,
+                "p95": 0.057,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.045,
+                "p95": 0.075,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.096,
+                "p95": 0.281,
+                "samples": 480
+              },
+              "keyword_db_ms": {
+                "median": 0.498,
+                "p95": 0.929,
+                "samples": 480
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 330
+              },
+              "parse_ms": {
+                "median": 0.104,
+                "p95": 0.198,
+                "samples": 480
+              },
+              "semantic_db_ms": {
+                "median": 0.725,
+                "p95": 1.395,
+                "samples": 330
+              },
+              "total_ms": {
+                "median": 7.636,
+                "p95": 12.127,
+                "samples": 480
+              }
+            },
+            "direct": {
+              "filter_ms": {
+                "median": 0.009,
+                "p95": 0.022,
+                "samples": 150
+              },
+              "fusion_ms": {
+                "median": 0.02,
+                "p95": 0.03,
+                "samples": 150
+              },
+              "index_ms": {
+                "median": 0.092,
+                "p95": 0.345,
+                "samples": 150
+              },
+              "keyword_db_ms": {
+                "median": 0.437,
+                "p95": 0.805,
+                "samples": 150
+              },
+              "parse_ms": {
+                "median": 0.102,
+                "p95": 0.201,
+                "samples": 150
+              },
+              "total_ms": {
+                "median": 0.768,
+                "p95": 1.295,
+                "samples": 150
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 6.341,
+                "p95": 10.611,
+                "samples": 330
+              },
+              "filter_ms": {
+                "median": 0.02,
+                "p95": 0.061,
+                "samples": 330
+              },
+              "fusion_ms": {
+                "median": 0.05,
+                "p95": 0.088,
+                "samples": 330
+              },
+              "index_ms": {
+                "median": 0.098,
+                "p95": 0.256,
+                "samples": 330
+              },
+              "keyword_db_ms": {
+                "median": 0.529,
+                "p95": 1.009,
+                "samples": 330
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 330
+              },
+              "parse_ms": {
+                "median": 0.105,
+                "p95": 0.198,
+                "samples": 330
+              },
+              "semantic_db_ms": {
+                "median": 0.725,
+                "p95": 1.395,
+                "samples": 330
+              },
+              "total_ms": {
+                "median": 8.306,
+                "p95": 13.821,
+                "samples": 330
+              }
+            }
+          },
+          "model_startup_ms": 4718.14,
+          "first_ms": 0.569
+        },
+        "paired": {
+          "gained": 38,
+          "lost": 4
+        }
+      },
+      "keyword": {
+        "base": {
+          "quality": {
+            "requests": 96,
+            "passed": 54,
+            "top1": 43,
+            "top1_of": 51,
+            "hits": 63,
+            "answerable": 73,
+            "mrr_at_6": 0.8299,
+            "exact_claims": 13,
+            "false_exact": 1,
+            "false_positives": 16,
+            "absent": 23,
+            "absent_exact": 1,
+            "exclusions": 31,
+            "violations": 17,
+            "bad_extras": 39,
+            "pack_ok": 26,
+            "pack_of": 29,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "fusion_ms": {
+                "median": 0.782,
+                "p95": 1.611,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 1.083,
+                "p95": 1.489,
+                "samples": 480
+              },
+              "keyword_db_ms": {
+                "median": 0.66,
+                "p95": 1.142,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 4.115,
+                "p95": 5.301,
+                "samples": 480
+              }
+            },
+            "keyword": {
+              "fusion_ms": {
+                "median": 0.782,
+                "p95": 1.611,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 1.083,
+                "p95": 1.489,
+                "samples": 480
+              },
+              "keyword_db_ms": {
+                "median": 0.66,
+                "p95": 1.142,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 4.115,
+                "p95": 5.301,
+                "samples": 480
+              }
+            }
+          },
+          "model_startup_ms": 4781.96,
+          "first_ms": 3.737
+        },
+        "revised": {
+          "quality": {
+            "requests": 96,
+            "passed": 83,
+            "top1": 50,
+            "top1_of": 51,
+            "hits": 60,
+            "answerable": 73,
+            "mrr_at_6": 0.8219,
+            "exact_claims": 13,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 23,
+            "absent_exact": 0,
+            "exclusions": 31,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 28,
+            "pack_of": 29,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "filter_ms": {
+                "median": 0.013,
+                "p95": 0.046,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.026,
+                "p95": 0.063,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.071,
+                "p95": 0.196,
+                "samples": 480
+              },
+              "keyword_db_ms": {
+                "median": 0.405,
+                "p95": 0.799,
+                "samples": 480
+              },
+              "parse_ms": {
+                "median": 0.091,
+                "p95": 0.202,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 0.7,
+                "p95": 1.241,
+                "samples": 480
+              }
+            },
+            "keyword": {
+              "filter_ms": {
+                "median": 0.013,
+                "p95": 0.046,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.026,
+                "p95": 0.063,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.071,
+                "p95": 0.196,
+                "samples": 480
+              },
+              "keyword_db_ms": {
+                "median": 0.405,
+                "p95": 0.799,
+                "samples": 480
+              },
+              "parse_ms": {
+                "median": 0.091,
+                "p95": 0.202,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 0.7,
+                "p95": 1.241,
+                "samples": 480
+              }
+            }
+          },
+          "model_startup_ms": 4718.14,
+          "first_ms": 0.504
+        },
+        "paired": {
+          "gained": 34,
+          "lost": 5
+        }
+      },
+      "semantic": {
+        "base": {
+          "quality": {
+            "requests": 96,
+            "passed": 49,
+            "top1": 41,
+            "top1_of": 51,
+            "hits": 63,
+            "answerable": 73,
+            "mrr_at_6": 0.8219,
+            "exact_claims": 13,
+            "false_exact": 1,
+            "false_positives": 19,
+            "absent": 23,
+            "absent_exact": 1,
+            "exclusions": 31,
+            "violations": 17,
+            "bad_extras": 38,
+            "pack_ok": 26,
+            "pack_of": 29,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 6.844,
+                "p95": 10.53,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.84,
+                "p95": 1.729,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.978,
+                "p95": 1.361,
+                "samples": 480
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 480
+              },
+              "semantic_db_ms": {
+                "median": 0.712,
+                "p95": 0.991,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 11.303,
+                "p95": 15.832,
+                "samples": 480
+              }
+            },
+            "semantic": {
+              "encode_ms": {
+                "median": 6.844,
+                "p95": 10.53,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.84,
+                "p95": 1.729,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.978,
+                "p95": 1.361,
+                "samples": 480
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 480
+              },
+              "semantic_db_ms": {
+                "median": 0.712,
+                "p95": 0.991,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 11.303,
+                "p95": 15.832,
+                "samples": 480
+              }
+            }
+          },
+          "model_startup_ms": 4781.96,
+          "first_ms": 10.731
+        },
+        "revised": {
+          "quality": {
+            "requests": 96,
+            "passed": 83,
+            "top1": 50,
+            "top1_of": 51,
+            "hits": 60,
+            "answerable": 73,
+            "mrr_at_6": 0.8219,
+            "exact_claims": 13,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 23,
+            "absent_exact": 0,
+            "exclusions": 31,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 28,
+            "pack_of": 29,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 7.019,
+                "p95": 11.297,
+                "samples": 480
+              },
+              "filter_ms": {
+                "median": 0.016,
+                "p95": 0.058,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.044,
+                "p95": 0.108,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.074,
+                "p95": 0.194,
+                "samples": 480
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 480
+              },
+              "parse_ms": {
+                "median": 0.113,
+                "p95": 0.263,
+                "samples": 480
+              },
+              "semantic_db_ms": {
+                "median": 0.668,
+                "p95": 1.008,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 8.377,
+                "p95": 12.856,
+                "samples": 480
+              }
+            },
+            "semantic": {
+              "encode_ms": {
+                "median": 7.019,
+                "p95": 11.297,
+                "samples": 480
+              },
+              "filter_ms": {
+                "median": 0.016,
+                "p95": 0.058,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.044,
+                "p95": 0.108,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.074,
+                "p95": 0.194,
+                "samples": 480
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 480
+              },
+              "parse_ms": {
+                "median": 0.113,
+                "p95": 0.263,
+                "samples": 480
+              },
+              "semantic_db_ms": {
+                "median": 0.668,
+                "p95": 1.008,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 8.377,
+                "p95": 12.856,
+                "samples": 480
+              }
+            }
+          },
+          "model_startup_ms": 4718.14,
+          "first_ms": 10.636
+        },
+        "paired": {
+          "gained": 38,
+          "lost": 4
+        }
+      },
+      "hybrid": {
+        "base": {
+          "quality": {
+            "requests": 96,
+            "passed": 49,
+            "top1": 42,
+            "top1_of": 51,
+            "hits": 63,
+            "answerable": 73,
+            "mrr_at_6": 0.8333,
+            "exact_claims": 13,
+            "false_exact": 1,
+            "false_positives": 19,
+            "absent": 23,
+            "absent_exact": 1,
+            "exclusions": 31,
+            "violations": 17,
+            "bad_extras": 45,
+            "pack_ok": 26,
+            "pack_of": 29,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 6.76,
+                "p95": 11.399,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.931,
+                "p95": 1.94,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.998,
+                "p95": 1.54,
+                "samples": 480
+              },
+              "keyword_db_ms": {
+                "median": 0.561,
+                "p95": 0.984,
+                "samples": 480
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 480
+              },
+              "semantic_db_ms": {
+                "median": 0.688,
+                "p95": 1.051,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 11.939,
+                "p95": 17.842,
+                "samples": 480
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 6.76,
+                "p95": 11.399,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.931,
+                "p95": 1.94,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.998,
+                "p95": 1.54,
+                "samples": 480
+              },
+              "keyword_db_ms": {
+                "median": 0.561,
+                "p95": 0.984,
+                "samples": 480
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 480
+              },
+              "semantic_db_ms": {
+                "median": 0.688,
+                "p95": 1.051,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 11.939,
+                "p95": 17.842,
+                "samples": 480
+              }
+            }
+          },
+          "model_startup_ms": 4781.96,
+          "first_ms": 11.015
+        },
+        "revised": {
+          "quality": {
+            "requests": 96,
+            "passed": 83,
+            "top1": 50,
+            "top1_of": 51,
+            "hits": 60,
+            "answerable": 73,
+            "mrr_at_6": 0.8219,
+            "exact_claims": 13,
+            "false_exact": 0,
+            "false_positives": 0,
+            "absent": 23,
+            "absent_exact": 0,
+            "exclusions": 31,
+            "violations": 0,
+            "bad_extras": 0,
+            "pack_ok": 28,
+            "pack_of": 29,
+            "duplicates": 0
+          },
+          "timings_ms": {
+            "all": {
+              "encode_ms": {
+                "median": 6.463,
+                "p95": 10.742,
+                "samples": 480
+              },
+              "filter_ms": {
+                "median": 0.018,
+                "p95": 0.057,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.049,
+                "p95": 0.092,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.099,
+                "p95": 0.199,
+                "samples": 480
+              },
+              "keyword_db_ms": {
+                "median": 0.493,
+                "p95": 0.904,
+                "samples": 480
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 480
+              },
+              "parse_ms": {
+                "median": 0.11,
+                "p95": 0.202,
+                "samples": 480
+              },
+              "semantic_db_ms": {
+                "median": 0.727,
+                "p95": 0.997,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 8.354,
+                "p95": 12.918,
+                "samples": 480
+              }
+            },
+            "hybrid": {
+              "encode_ms": {
+                "median": 6.463,
+                "p95": 10.742,
+                "samples": 480
+              },
+              "filter_ms": {
+                "median": 0.018,
+                "p95": 0.057,
+                "samples": 480
+              },
+              "fusion_ms": {
+                "median": 0.049,
+                "p95": 0.092,
+                "samples": 480
+              },
+              "index_ms": {
+                "median": 0.099,
+                "p95": 0.199,
+                "samples": 480
+              },
+              "keyword_db_ms": {
+                "median": 0.493,
+                "p95": 0.904,
+                "samples": 480
+              },
+              "model_load_ms": {
+                "median": 0.001,
+                "p95": 0.001,
+                "samples": 480
+              },
+              "parse_ms": {
+                "median": 0.11,
+                "p95": 0.202,
+                "samples": 480
+              },
+              "semantic_db_ms": {
+                "median": 0.727,
+                "p95": 0.997,
+                "samples": 480
+              },
+              "total_ms": {
+                "median": 8.354,
+                "p95": 12.918,
+                "samples": 480
+              }
+            }
+          },
+          "model_startup_ms": 4718.14,
+          "first_ms": 7.813
+        },
+        "paired": {
+          "gained": 38,
+          "lost": 4
+        }
+      }
+    }
+  },
+  "s2": {
+    "catalogue_sha256": "c7a4315c5260af2de53931782bf76e8f6c0f8ae7ec87ec451208927083472429",
+    "labels_sha256": "019b0c044f9c4ca46fb0bae72c7b21b4d57979694596d43d216bd9a871083511",
+    "methods": {
+      "default": {
+        "quality": {
+          "requests": 81,
+          "passed": 81,
+          "top1": 40,
+          "top1_of": 40,
+          "hits": 62,
+          "answerable": 62,
+          "mrr_at_6": 1.0,
+          "exact_claims": 26,
+          "false_exact": 0,
+          "false_positives": 0,
+          "absent": 18,
+          "absent_exact": 0,
+          "exclusions": 6,
+          "violations": 0,
+          "bad_extras": 0,
+          "pack_ok": 16,
+          "pack_of": 16,
+          "duplicates": 0
+        },
+        "timings_ms": {
+          "all": {
+            "encode_ms": {
+              "median": 5.157,
+              "p95": 10.182,
+              "samples": 140
+            },
+            "filter_ms": {
+              "median": 0.011,
+              "p95": 0.025,
+              "samples": 405
+            },
+            "fusion_ms": {
+              "median": 0.02,
+              "p95": 0.062,
+              "samples": 405
+            },
+            "index_ms": {
+              "median": 0.078,
+              "p95": 0.165,
+              "samples": 405
+            },
+            "keyword_db_ms": {
+              "median": 0.233,
+              "p95": 0.479,
+              "samples": 405
+            },
+            "model_load_ms": {
+              "median": 0.001,
+              "p95": 0.001,
+              "samples": 140
+            },
+            "parse_ms": {
+              "median": 0.068,
+              "p95": 0.124,
+              "samples": 405
+            },
+            "semantic_db_ms": {
+              "median": 0.662,
+              "p95": 1.051,
+              "samples": 140
+            },
+            "total_ms": {
+              "median": 0.551,
+              "p95": 8.028,
+              "samples": 405
+            }
+          },
+          "direct": {
+            "filter_ms": {
+              "median": 0.01,
+              "p95": 0.018,
+              "samples": 265
+            },
+            "fusion_ms": {
+              "median": 0.016,
+              "p95": 0.026,
+              "samples": 265
+            },
+            "index_ms": {
+              "median": 0.071,
+              "p95": 0.178,
+              "samples": 265
+            },
+            "keyword_db_ms": {
+              "median": 0.211,
+              "p95": 0.404,
+              "samples": 265
+            },
+            "parse_ms": {
+              "median": 0.067,
+              "p95": 0.128,
+              "samples": 265
+            },
+            "total_ms": {
+              "median": 0.437,
+              "p95": 0.778,
+              "samples": 265
+            }
+          },
+          "hybrid": {
+            "encode_ms": {
+              "median": 5.157,
+              "p95": 10.182,
+              "samples": 140
+            },
+            "filter_ms": {
+              "median": 0.016,
+              "p95": 0.037,
+              "samples": 140
+            },
+            "fusion_ms": {
+              "median": 0.046,
+              "p95": 0.084,
+              "samples": 140
+            },
+            "index_ms": {
+              "median": 0.085,
+              "p95": 0.149,
+              "samples": 140
+            },
+            "keyword_db_ms": {
+              "median": 0.302,
+              "p95": 0.649,
+              "samples": 140
+            },
+            "model_load_ms": {
+              "median": 0.001,
+              "p95": 0.001,
+              "samples": 140
+            },
+            "parse_ms": {
+              "median": 0.07,
+              "p95": 0.116,
+              "samples": 140
+            },
+            "semantic_db_ms": {
+              "median": 0.662,
+              "p95": 1.051,
+              "samples": 140
+            },
+            "total_ms": {
+              "median": 6.651,
+              "p95": 11.856,
+              "samples": 140
+            }
+          }
+        },
+        "model_startup_ms": 4293.15,
+        "first_ms": 20.394,
+        "holdout": {
+          "requests": 10,
+          "passed": 10,
+          "top1": 8,
+          "top1_of": 8,
+          "hits": 10,
+          "answerable": 10,
+          "mrr_at_6": 1.0,
+          "exact_claims": 4,
+          "false_exact": 0,
+          "false_positives": 0,
+          "absent": 0,
+          "absent_exact": 0,
+          "exclusions": 0,
+          "violations": 0,
+          "bad_extras": 0,
+          "pack_ok": 2,
+          "pack_of": 2,
+          "duplicates": 0
+        }
+      },
+      "keyword": {
+        "quality": {
+          "requests": 81,
+          "passed": 81,
+          "top1": 40,
+          "top1_of": 40,
+          "hits": 62,
+          "answerable": 62,
+          "mrr_at_6": 1.0,
+          "exact_claims": 26,
+          "false_exact": 0,
+          "false_positives": 0,
+          "absent": 18,
+          "absent_exact": 0,
+          "exclusions": 6,
+          "violations": 0,
+          "bad_extras": 0,
+          "pack_ok": 16,
+          "pack_of": 16,
+          "duplicates": 0
+        },
+        "timings_ms": {
+          "all": {
+            "filter_ms": {
+              "median": 0.011,
+              "p95": 0.029,
+              "samples": 405
+            },
+            "fusion_ms": {
+              "median": 0.017,
+              "p95": 0.053,
+              "samples": 405
+            },
+            "index_ms": {
+              "median": 0.06,
+              "p95": 0.163,
+              "samples": 405
+            },
+            "keyword_db_ms": {
+              "median": 0.21,
+              "p95": 0.454,
+              "samples": 405
+            },
+            "parse_ms": {
+              "median": 0.062,
+              "p95": 0.143,
+              "samples": 405
+            },
+            "total_ms": {
+              "median": 0.427,
+              "p95": 0.84,
+              "samples": 405
+            }
+          },
+          "keyword": {
+            "filter_ms": {
+              "median": 0.011,
+              "p95": 0.029,
+              "samples": 405
+            },
+            "fusion_ms": {
+              "median": 0.017,
+              "p95": 0.053,
+              "samples": 405
+            },
+            "index_ms": {
+              "median": 0.06,
+              "p95": 0.163,
+              "samples": 405
+            },
+            "keyword_db_ms": {
+              "median": 0.21,
+              "p95": 0.454,
+              "samples": 405
+            },
+            "parse_ms": {
+              "median": 0.062,
+              "p95": 0.143,
+              "samples": 405
+            },
+            "total_ms": {
+              "median": 0.427,
+              "p95": 0.84,
+              "samples": 405
+            }
+          }
+        },
+        "model_startup_ms": 4293.15,
+        "first_ms": 3.634,
+        "holdout": {
+          "requests": 10,
+          "passed": 10,
+          "top1": 8,
+          "top1_of": 8,
+          "hits": 10,
+          "answerable": 10,
+          "mrr_at_6": 1.0,
+          "exact_claims": 4,
+          "false_exact": 0,
+          "false_positives": 0,
+          "absent": 0,
+          "absent_exact": 0,
+          "exclusions": 0,
+          "violations": 0,
+          "bad_extras": 0,
+          "pack_ok": 2,
+          "pack_of": 2,
+          "duplicates": 0
+        }
+      },
+      "semantic": {
+        "quality": {
+          "requests": 81,
+          "passed": 81,
+          "top1": 40,
+          "top1_of": 40,
+          "hits": 62,
+          "answerable": 62,
+          "mrr_at_6": 1.0,
+          "exact_claims": 26,
+          "false_exact": 0,
+          "false_positives": 0,
+          "absent": 18,
+          "absent_exact": 0,
+          "exclusions": 6,
+          "violations": 0,
+          "bad_extras": 0,
+          "pack_ok": 16,
+          "pack_of": 16,
+          "duplicates": 0
+        },
+        "timings_ms": {
+          "all": {
+            "encode_ms": {
+              "median": 5.013,
+              "p95": 7.145,
+              "samples": 405
+            },
+            "filter_ms": {
+              "median": 0.016,
+              "p95": 0.031,
+              "samples": 405
+            },
+            "fusion_ms": {
+              "median": 0.032,
+              "p95": 0.063,
+              "samples": 405
+            },
+            "index_ms": {
+              "median": 0.094,
+              "p95": 0.217,
+              "samples": 405
+            },
+            "model_load_ms": {
+              "median": 0.0,
+              "p95": 0.001,
+              "samples": 405
+            },
+            "parse_ms": {
+              "median": 0.077,
+              "p95": 0.13,
+              "samples": 405
+            },
+            "semantic_db_ms": {
+              "median": 0.67,
+              "p95": 1.24,
+              "samples": 405
+            },
+            "total_ms": {
+              "median": 6.212,
+              "p95": 9.278,
+              "samples": 405
+            }
+          },
+          "semantic": {
+            "encode_ms": {
+              "median": 5.013,
+              "p95": 7.145,
+              "samples": 405
+            },
+            "filter_ms": {
+              "median": 0.016,
+              "p95": 0.031,
+              "samples": 405
+            },
+            "fusion_ms": {
+              "median": 0.032,
+              "p95": 0.063,
+              "samples": 405
+            },
+            "index_ms": {
+              "median": 0.094,
+              "p95": 0.217,
+              "samples": 405
+            },
+            "model_load_ms": {
+              "median": 0.0,
+              "p95": 0.001,
+              "samples": 405
+            },
+            "parse_ms": {
+              "median": 0.077,
+              "p95": 0.13,
+              "samples": 405
+            },
+            "semantic_db_ms": {
+              "median": 0.67,
+              "p95": 1.24,
+              "samples": 405
+            },
+            "total_ms": {
+              "median": 6.212,
+              "p95": 9.278,
+              "samples": 405
+            }
+          }
+        },
+        "model_startup_ms": 4293.15,
+        "first_ms": 8.983,
+        "holdout": {
+          "requests": 10,
+          "passed": 10,
+          "top1": 8,
+          "top1_of": 8,
+          "hits": 10,
+          "answerable": 10,
+          "mrr_at_6": 1.0,
+          "exact_claims": 4,
+          "false_exact": 0,
+          "false_positives": 0,
+          "absent": 0,
+          "absent_exact": 0,
+          "exclusions": 0,
+          "violations": 0,
+          "bad_extras": 0,
+          "pack_ok": 2,
+          "pack_of": 2,
+          "duplicates": 0
+        }
+      },
+      "hybrid": {
+        "quality": {
+          "requests": 81,
+          "passed": 81,
+          "top1": 40,
+          "top1_of": 40,
+          "hits": 62,
+          "answerable": 62,
+          "mrr_at_6": 1.0,
+          "exact_claims": 26,
+          "false_exact": 0,
+          "false_positives": 0,
+          "absent": 18,
+          "absent_exact": 0,
+          "exclusions": 6,
+          "violations": 0,
+          "bad_extras": 0,
+          "pack_ok": 16,
+          "pack_of": 16,
+          "duplicates": 0
+        },
+        "timings_ms": {
+          "all": {
+            "encode_ms": {
+              "median": 5.282,
+              "p95": 7.789,
+              "samples": 405
+            },
+            "filter_ms": {
+              "median": 0.016,
+              "p95": 0.039,
+              "samples": 405
+            },
+            "fusion_ms": {
+              "median": 0.034,
+              "p95": 0.082,
+              "samples": 405
+            },
+            "index_ms": {
+              "median": 0.091,
+              "p95": 0.182,
+              "samples": 405
+            },
+            "keyword_db_ms": {
+              "median": 0.285,
+              "p95": 0.544,
+              "samples": 405
+            },
+            "model_load_ms": {
+              "median": 0.001,
+              "p95": 0.001,
+              "samples": 405
+            },
+            "parse_ms": {
+              "median": 0.078,
+              "p95": 0.161,
+              "samples": 405
+            },
+            "semantic_db_ms": {
+              "median": 0.674,
+              "p95": 1.065,
+              "samples": 405
+            },
+            "total_ms": {
+              "median": 6.882,
+              "p95": 9.771,
+              "samples": 405
+            }
+          },
+          "hybrid": {
+            "encode_ms": {
+              "median": 5.282,
+              "p95": 7.789,
+              "samples": 405
+            },
+            "filter_ms": {
+              "median": 0.016,
+              "p95": 0.039,
+              "samples": 405
+            },
+            "fusion_ms": {
+              "median": 0.034,
+              "p95": 0.082,
+              "samples": 405
+            },
+            "index_ms": {
+              "median": 0.091,
+              "p95": 0.182,
+              "samples": 405
+            },
+            "keyword_db_ms": {
+              "median": 0.285,
+              "p95": 0.544,
+              "samples": 405
+            },
+            "model_load_ms": {
+              "median": 0.001,
+              "p95": 0.001,
+              "samples": 405
+            },
+            "parse_ms": {
+              "median": 0.078,
+              "p95": 0.161,
+              "samples": 405
+            },
+            "semantic_db_ms": {
+              "median": 0.674,
+              "p95": 1.065,
+              "samples": 405
+            },
+            "total_ms": {
+              "median": 6.882,
+              "p95": 9.771,
+              "samples": 405
+            }
+          }
+        },
+        "model_startup_ms": 4293.15,
+        "first_ms": 6.16,
+        "holdout": {
+          "requests": 10,
+          "passed": 10,
+          "top1": 8,
+          "top1_of": 8,
+          "hits": 10,
+          "answerable": 10,
+          "mrr_at_6": 1.0,
+          "exact_claims": 4,
+          "false_exact": 0,
+          "false_positives": 0,
+          "absent": 0,
+          "absent_exact": 0,
+          "exclusions": 0,
+          "violations": 0,
+          "bad_extras": 0,
+          "pack_ok": 2,
+          "pack_of": 2,
+          "duplicates": 0
+        }
+      }
+    }
+  }
+}
