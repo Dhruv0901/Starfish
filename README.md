@@ -38,8 +38,8 @@ For live mode, create `.env` with `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` (opt
 
 `POST /recommendations` takes the request JSON (`{"prompt": "Milk for my coffee", "top_n": 6}`) and
 returns the same public envelope as the CLI. Status is 200 for ok, 400 for `INVALID_INPUT`, 401 for
-`UNAUTHORIZED`, 502 for upstream/model output errors, 422 for a refusal and 500 otherwise; the body is
-always the envelope. `GET /healthz` returns `{"status": "ok", "mode": ...}` and never calls Claude.
+`UNAUTHORIZED`, 429 for `RATE_LIMITED`, 502 for upstream/model output errors, 422 for a refusal and
+500 otherwise; the body is always the envelope. `GET /healthz` returns `{"status": "ok", "mode": ...}` and never calls Claude.
 The server is plain HTTP and keeps the Anthropic key in its own environment; deploy it behind HTTPS.
 `--trace-file /dev/stdout` sends the trace lines (metadata only, no shopping text) to the host's logs.
 
@@ -47,8 +47,10 @@ The server is plain HTTP and keeps the Anthropic key in its own environment; dep
 a matching `X-Starfish-Tester-Code` header. A missing or wrong code gets 401 before the harness runs, so
 it makes no Claude call (`attempt_count: 0` in the trace). Live mode refuses to start without a code.
 The app asks for the code on the first live search and keeps it on the device; the APK contains no code
-and no key. There is still no rate limit (Step 6 guardrails), so the Anthropic workspace spend limit is
-the cost ceiling. Demo builds call no server.
+and no key. Searches with a valid code share one limit of 30 a minute across all testers (429
+`RATE_LIMITED`, retryable); wrong codes do not count against it. The server also caps itself at 32
+connections and gives each request body 15 s in total. The Anthropic workspace spend limit stays the
+final cost ceiling. Demo builds call no server.
 
 ## Local retrieval (Step 3.1)
 
@@ -83,6 +85,43 @@ docker compose up -d --wait
 - Opt-in database checks (drop and recreate a separate `starfish_test` database, never the dev data):
   `$env:STARFISH_DB_TESTS = "1"; .venv\Scripts\python -m pytest tests/test_retrieval_db.py`.
 - Stop with `docker compose down`. `docker compose down -v` also deletes the database volume.
+
+### Australian branded search (Step 3.2.1)
+
+Real Coles products linked to the concepts above: one branded product per brand, line and variant, and one
+listing per Coles pack. The starter batch `data/au-listings.toml` has 11 products, 12 listings and 4 concepts.
+Search runs locally and makes no Claude calls. The live API and mobile app are independent.
+See the [Step 3.2.1 results](docs/step-3.2.1-retrieval.md), [snapshot instructions](docs/au-snapshots.md)
+and [historical Step 3.2 report](docs/step-3.2-au-retrieval.md). After the Step 3.1 setup, run these
+commands in PowerShell at the repo root on the starter database.
+
+```powershell
+$env:PYTHONPATH = "src"
+.venv\Scripts\python -m shopping_assistant.retrieval seed
+.venv\Scripts\python -m shopping_assistant.retrieval import-au --file data/au-listings.toml --dry-run
+.venv\Scripts\python -m shopping_assistant.retrieval import-au --file data/au-listings.toml
+.venv\Scripts\python -m shopping_assistant.retrieval search "Tim Tams without caramel" --scope au --debug
+.venv\Scripts\python -m shopping_assistant.retrieval search "Vegemite" --scope au --debug
+.venv\Scripts\python -m shopping_assistant.retrieval search "that black spread for toast with less salt" --scope au --mode hybrid
+.venv\Scripts\python -m shopping_assistant.retrieval_au_bench --snapshot s0 --passes 5
+.venv\Scripts\python -m pytest tests -k retrieval
+```
+
+- `seed` applies pending migrations through `003_au_evidence.sql` in place. It preserves branded rows,
+  archives replaced listing observations and refreshes vectors affected by inherited text edits.
+  Run it once before a dry run on an older database.
+- `import-au` validates the whole file first, then upserts it in one transaction. A partial file only updates;
+  it never deletes. Reimporting unchanged data writes and embeds nothing. If any record conflicts or is
+  malformed, nothing is written. To add products, write another file in the same shape and import it.
+- `search --scope au` takes the same `--mode`, `--top-n` and `--debug` options. Each result has rank, product
+  ID, concept ID, stored name, brand, variant and the matching Coles listings with packs. `status` is `exact`,
+  `candidates`, `concept_only`, `no_matching_listing`, `no_confirmed_match` or `no_match`. Without `--scope`,
+  search covers the Step 3.1 concepts as before.
+- `retrieval_au_bench` verifies the entire snapshot, scores normal search first and compares keyword,
+  semantic and full hybrid on the same queries. Results default to `.starfish-local/au-bench.json`.
+  Use separate local databases for expanded batches. Keep private evidence and traces in `.starfish-local/`.
+- [Snapshot instructions](docs/au-snapshots.md) include the opt-in database tests. Those fixtures
+  recreate three named test databases. Only enable them on a disposable development instance.
 
 ## Mobile app (`mobile/`)
 
@@ -216,14 +255,19 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
 | src/shopping_assistant/trace.py | Metadata JSONL |
 | src/shopping_assistant/retrieval.py | Step 3.1 seed, migrations, keyword/semantic/hybrid search and CLI |
 | src/shopping_assistant/retrieval_bench.py | Step 3.1 benchmark: Hit@6, MRR@6, stage latencies |
-| data/ | Illustrative seed catalogue and the fixed retrieval benchmark cases |
+| src/shopping_assistant/retrieval_au.py | Australian import, evidence checks, index and search |
+| src/shopping_assistant/retrieval_au_query.py | Query interpretation, hard constraints, ranking and confidence |
+| src/shopping_assistant/retrieval_au_stage.py, retrieval_au_research.py | Private retailer staging and independent manufacturer review |
+| Scripts/au_snapshot.py, Scripts/au_compare.py | Isolated database runs and paired aggregate reports |
+| src/shopping_assistant/retrieval_au_bench.py | Step 3.2 branded benchmark: exact-variant Top-1, Hit@6, MRR@6, absent requests |
+| data/ | Illustrative seed catalogue, the Coles starter batch and the fixed retrieval benchmark cases |
 | migrations/, compose.yaml | Retrieval schema and the local PostgreSQL + pgvector database |
 | requirements-retrieval.txt | Optional pinned retrieval dependencies (not used by Render) |
-| docs/ | Step 3.1 results |
+| docs/ | Step 3.1 through 3.2.1 results and setup |
 | prompts/ | Runtime system prompt sent to the model |
 | schemas/ | Request, model-output and public-response contracts |
 | examples/ | Mock request/output and sample envelopes |
-| tests/ | Offline tests (network blocked; the server test allows loopback only); `test_retrieval_db.py` is opt-in |
+| tests/ | Offline tests (network blocked; the server test allows loopback only); `test_retrieval_db.py` and `test_retrieval_au_db.py` are opt-in locally and run in CI's `database` job |
 | mobile/App.tsx | List and search views |
 | mobile/src/ | Demo catalogue, search adapter, list rules and storage |
 | mobile/__tests__/ | Jest tests, including the acceptance journey through the UI |

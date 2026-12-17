@@ -32,7 +32,7 @@ def conn():
         admin.execute("DROP DATABASE IF EXISTS starfish_test WITH (FORCE)")
         admin.execute("CREATE DATABASE starfish_test")
     with psycopg.connect(make_conninfo(url, dbname="starfish_test"), autocommit=True) as c:
-        assert migrate(c) == ["001_catalogue.sql"] and migrate(c) == []
+        assert migrate(c) == ["001_catalogue.sql", "002_au_catalogue.sql", "003_au_evidence.sql"] and migrate(c) == []  # in order, then a no-op
         yield c
 
 
@@ -49,7 +49,7 @@ def stored(conn):
 def test_seed_then_reseed_is_a_no_op(conn, catalogue):
     from shopping_assistant.retrieval import seed
 
-    assert seed(conn, catalogue) == {"products": 150, "embedded": 150, "deleted": 0, "rebuilt": False}
+    assert seed(conn, catalogue) == {"products": 150, "embedded": 150, "deleted": 0, "rebuilt": False, "branded_embedded": 0}
     count, distinct = conn.execute("SELECT count(*), count(DISTINCT id) FROM products").fetchone()
     assert count == distinct == 150
     vectors = conn.execute("SELECT count(*), min(vector_dims(embedding)), max(vector_dims(embedding)), "
@@ -58,7 +58,7 @@ def test_seed_then_reseed_is_a_no_op(conn, catalogue):
     assert 0.999 < vectors[3] <= vectors[4] < 1.001  # finite, non-zero, normalised
 
     before = stored(conn)
-    assert seed(conn, catalogue) == {"products": 150, "embedded": 0, "deleted": 0, "rebuilt": False}
+    assert seed(conn, catalogue) == {"products": 150, "embedded": 0, "deleted": 0, "rebuilt": False, "branded_embedded": 0}
     assert stored(conn) == before
 
 
@@ -78,10 +78,10 @@ def test_a_removed_product_is_deleted_with_its_vector(conn, catalogue):
     from shopping_assistant.retrieval import seed
 
     gone = catalogue[-1]["id"]
-    assert seed(conn, catalogue[:-1]) == {"products": 149, "embedded": 0, "deleted": 1, "rebuilt": False}
+    assert seed(conn, catalogue[:-1]) == {"products": 149, "embedded": 0, "deleted": 1, "rebuilt": False, "branded_embedded": 0}
     assert conn.execute("SELECT count(*) FROM products WHERE id = %s", (gone,)).fetchone()[0] == 0
     assert gone not in stored(conn) and len(stored(conn)) == 149
-    assert seed(conn, catalogue) == {"products": 150, "embedded": 1, "deleted": 0, "rebuilt": False}
+    assert seed(conn, catalogue) == {"products": 150, "embedded": 1, "deleted": 0, "rebuilt": False, "branded_embedded": 0}
 
 
 def test_bad_vectors_roll_back_the_whole_seed(conn, catalogue):
@@ -101,7 +101,7 @@ def test_a_new_text_format_rebuilds_every_vector(conn, catalogue):
     from shopping_assistant.retrieval import seed
 
     conn.execute("UPDATE embedding_version SET text_format = 'product-text-v0'")
-    assert seed(conn, catalogue) == {"products": 150, "embedded": 150, "deleted": 0, "rebuilt": True}
+    assert seed(conn, catalogue) == {"products": 150, "embedded": 150, "deleted": 0, "rebuilt": True, "branded_embedded": 0}
     assert seed(conn, catalogue)["embedded"] == 0
 
 

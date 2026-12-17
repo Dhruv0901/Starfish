@@ -1,0 +1,218 @@
+# Step 3.2 starter batch: Coles Australia listings for four Step 3.1 concepts.
+#
+# Import: python -m shopping_assistant.retrieval import-au --file data/au-listings.toml
+#
+# One [[products]] is one brand, line and variant; each [[products.listings]] is one Coles pack of it.
+# Titles are Coles' wording without the pack suffix; `pack` is the suffix as written. No prices, stock,
+# store data or marketing text. brand, line, variant and claims must each appear in one of the product's
+# own listing titles (the importer checks); aliases are curated search names. Product IDs are stable.
+#
+# Evidence: supplied_on = the date the title and pack were observed in the evidence supplied with the
+# Step 3.2 brief (2026-12-13); not rechecked by us unless rechecked_on is set. rechecked_on = the date
+# our own fetch of that Coles page loaded and showed the same title and pack. On 2026-12-13 four pages
+# loaded and matched; the other eight returned a bot-check page and stay supplied-only.
+#
+# Fixture contract (tests/test_retrieval_au.py): 12 listings, 11 variants, 4 concepts. Keep it when adding batches.
+
+[[products]]
+id = "vegemite-spread"
+concept = "yeast-extract-spread"
+brand = "Vegemite"
+name = "Vegemite Spread"
+aliases = []
+claims = []
+
+[[products.listings]]
+retailer = "coles"
+item_id = "5998852"
+title = "Vegemite Spread"
+pack = "380g"
+url = "https://www.coles.com.au/product/vegemite-spread-380g-5998852"
+supplied_on = 2026-12-13
+rechecked_on = 2026-12-13
+
+[[products]]
+id = "vegemite-40-salt-reduced"
+concept = "yeast-extract-spread"
+brand = "Vegemite"
+variant = "40% Salt Reduced"
+name = "Vegemite 40% Salt Reduced"
+aliases = []
+claims = []
+
+[[products.listings]]
+retailer = "coles"
+item_id = "3741980"
+title = "Vegemite 40% Salt Reduced"
+pack = "235g"
+url = "https://www.coles.com.au/product/vegemite-40percent-salt-reduced-235g-3741980"
+supplied_on = 2026-12-13
+rechecked_on = 2026-12-13
+
+[[products]]
+id = "vegemite-gluten-free"
+concept = "yeast-extract-spread"
+brand = "Vegemite"
+variant = "Gluten Free"
+name = "Vegemite Gluten Free Spread"
+aliases = []
+claims = ["gluten free"]
+
+[[products.listings]]
+retailer = "coles"
+item_id = "3447643"
+title = "Vegemite Gluten Free Spread"
+pack = "235g"
+url = "https://www.coles.com.au/product/vegemite-gluten-free-spread-235g-3447643"
+supplied_on = 2026-12-13
+rechecked_on = 2026-12-13
+
+[[products]]
+id = "tim-tam-original"
+concept = "chocolate-cream-biscuits"
+brand = "Arnott's"
+line = "Tim Tam"
+variant = "Original"
+name = "Arnott's Tim Tam Original"
+aliases = []
+claims = []
+
+[[products.listings]]
+retailer = "coles"
+item_id = "329607"
+title = "Arnott's Tim Tam Chocolate Biscuits Original"
+pack = "200g"
+url = "https://www.coles.com.au/product/arnott%27s-tim-tam-chocolate-biscuits-original-200g-329607"
+supplied_on = 2026-12-13
+
+[[products]]
+id = "tim-tam-double-coat"
+concept = "chocolate-cream-biscuits"
+brand = "Arnott's"
+line = "Tim Tam"
+variant = "Double Coat"
+name = "Arnott's Tim Tam Double Coat"
+aliases = []
+claims = []
+
+[[products.listings]]
+retailer = "coles"
+item_id = "7029292"
+title = "Arnott's Tim Tam Chocolate Biscuits Double Coat"
+pack = "200g"
+url = "https://www.coles.com.au/product/arnott%27s-tim-tam-chocolate-biscuits-double-coat-200g-7029292"
+supplied_on = 2026-12-13
+
+[[products]]
+id = "tim-tam-caramel"
+concept = "chocolate-cream-biscuits"
+brand = "Arnott's"
+line = "Tim Tam"
+variant = "Caramel"
+name = "Arnott's Tim Tam Caramel"
+aliases = []
+claims = []
+
+[[products.listings]]
+retailer = "coles"
+item_id = "8655375"
+title = "Arnott's Tim Tam Chocolate Biscuits Caramel"
+pack = "175g"
+url = "https://www.coles.com.au/product/arnott%27s-tim-tam-chocolate-biscuits-caramel-175g-8655375"
+supplied_on = 2026-12-13
+rechecked_on = 2026-12-13
+
+# The standard 575 g and 1.2 kg packs are one variant; Coles words their titles differently.
+[[products]]
+id = "weet-bix"
+concept = "wheat-biscuit-cereal"
+brand = "Sanitarium"
+line = "Weet-Bix"
+name = "Sanitarium Weet-Bix"
+aliases = []
+claims = []
+
+[[products.listings]]
+retailer = "coles"
+item_id = "2001784"
+title = "Sanitarium Weet-bix Breakfast Cereal"
+pack = "575g"
+url = "https://www.coles.com.au/product/sanitarium-weet-bix-breakfast-cereal-575g-2001784"
+supplied_on = 2026-12-13
+
+[[products.listings]]
+retailer = "coles"
+item_id = "9393015"
+title = "Sanitarium Weet-bix Cereal"
+pack = "1.2kg"
+url = "https://www.coles.com.au/product/sanitarium-weet-bix-cereal-1.2kg-9393015"
+supplied_on = 2026-12-13
+
+[[products]]
+id = "weet-bix-multi-grain"
+concept = "wheat-biscuit-cereal"
+brand = "Sanitarium"
+line = "Weet-Bix"
+variant = "Multi-grain"
+name = "Sanitarium Weet-Bix Multi-grain"
+aliases = []
+claims = []
+
+[[products.listings]]
+retailer = "coles"
+item_id = "429612"
+title = "Sanitarium Weet-bix Multi-grain Breakfast Cereal"
+pack = "575g"
+url = "https://www.coles.com.au/product/sanitarium-weet-bix-multi-grain-breakfast-cereal-575g-429612"
+supplied_on = 2026-12-13
+
+[[products]]
+id = "minor-figures-barista-oat-milk"
+concept = "barista-oat-milk"
+brand = "Minor Figures"
+name = "Minor Figures Barista Oat Milk"
+aliases = []
+claims = []
+
+[[products.listings]]
+retailer = "coles"
+item_id = "4309124"
+title = "Minor Figures Barista Oat Milk"
+pack = "1L"
+url = "https://www.coles.com.au/product/minor-figures-barista-oat-milk-1l-4309124"
+supplied_on = 2026-12-13
+
+[[products]]
+id = "oatly-barista-edition"
+concept = "barista-oat-milk"
+brand = "Oatly"
+variant = "Barista Edition"
+name = "Oatly Oat Milk Barista Edition"
+aliases = []
+claims = []
+
+[[products.listings]]
+retailer = "coles"
+item_id = "3488980"
+title = "Oatly Oat Milk Barista Edition"
+pack = "1L"
+url = "https://www.coles.com.au/product/oatly-oat-milk-barista-edition-1l-3488980"
+supplied_on = 2026-12-13
+
+# Own brand: `line` keeps the bare word "Coles" from identifying this product on its own.
+[[products]]
+id = "coles-barista-oat-milk"
+concept = "barista-oat-milk"
+brand = "Coles"
+line = "Barista Oat Milk"
+name = "Coles Barista Oat Milk"
+aliases = []
+claims = []
+
+[[products.listings]]
+retailer = "coles"
+item_id = "4387300"
+title = "Coles Barista Oat Milk"
+pack = "1L"
+url = "https://www.coles.com.au/product/coles-barista-oat-milk-1l-4387300"
+supplied_on = 2026-12-13
