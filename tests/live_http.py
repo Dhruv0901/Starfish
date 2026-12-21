@@ -72,8 +72,12 @@ class LiveServer:
         return status, envelope, records[-1]
 
     def traces(self):
-        return ([json.loads(line) for line in self.trace_path.read_text(encoding="utf-8").splitlines()]
-                if self.trace_path.exists() else [])
+        if not self.trace_path.exists():
+            return []
+        # The HTTP response can arrive mid-append. Only a newline commits a
+        # complete JSONL record. Malformed complete records still fail loudly.
+        complete, _, _ = self.trace_path.read_text(encoding="utf-8").rpartition("\n")
+        return [json.loads(line) for line in complete.splitlines()]
 
     def wait_for_traces(self, count):  # the handler writes its trace after the response
         deadline = time.monotonic() + 5

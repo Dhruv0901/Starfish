@@ -67,7 +67,50 @@ def test_the_loader_reports_what_it_loaded(conn, loaded):
     assert check(conn, [LISTINGS_PATH])[0]["products"] == {"insert": 0, "update": 0, "duplicate": 11}
     again = load(conn, "s0", [])
     assert again["migrations_applied"] == [] and again["snapshot"] == loaded["snapshot"]
+    assert again["seed"] is None and again["index_generation"] == loaded["index_generation"]
     assert all(b["products_written"] == b["listings_written"] == b["embedded"] == 0 for b in again["batches"])
+
+
+def test_stale_embedding_is_repaired_even_when_the_rows_match(conn, loaded):
+    from load_catalogue import load
+    with conn.transaction(force_rollback=True):
+        conn.execute("UPDATE branded_embeddings SET input_hash = repeat('0', 64) WHERE product_id = 'vegemite-spread'")
+        report = load(conn, "s0", [])
+        assert report["seed"]["branded_embedded"] == 1
+        assert load(conn, "s0", [])["seed"] is None
+
+
+def test_failed_load_is_never_visible_to_a_second_reader(conn, loaded, tmp_path, monkeypatch):
+    import psycopg
+    from psycopg.conninfo import make_conninfo
+    import load_catalogue
+    from shopping_assistant.retrieval_au import LISTINGS_PATH
+
+    batch = tmp_path / "synthetic.toml"
+    first = LISTINGS_PATH.read_text(encoding="utf-8").split("\n[[products]]\n")[1]
+    batch.write_text("[[products]]\n" + first.replace("Vegemite", "Fixture").replace("vegemite", "fixture")
+                     .replace("5998852", "999999999"), encoding="utf-8")
+    url = make_conninfo(conn.info.dsn, user="starfish_test_reader", password="reader-test")
+
+    def state(db):
+        return db.execute("SELECT (SELECT count(*) FROM branded_products), "
+                          "(SELECT count(*) FROM listings), generation FROM au_index_state").fetchone()
+
+    with psycopg.connect(url, autocommit=True) as reader:
+        before = state(reader)
+        with pytest.raises(ValueError, match="incorrect batch selection"):
+            load_catalogue.load(conn, "s0", [batch])
+        assert state(reader) == before
+
+        def fail_late(writer, *_):
+            assert state(writer)[0] == before[0] + 1
+            assert state(reader) == before
+            raise ValueError("forced verification failure")
+
+        monkeypatch.setattr(load_catalogue, "verify_snapshot", fail_late)
+        with pytest.raises(ValueError, match="forced verification failure"):
+            load_catalogue.load(conn, "s2", [batch])
+        assert state(reader) == state(conn) == before
 
 
 def test_a_differing_or_bad_batch_changes_nothing(conn, loaded, tmp_path, monkeypatch, capsys):

@@ -1,15 +1,42 @@
 # Step 3.3 · Catalogue search in the live API
 
-**21 December 2026 · Deploy the code with `STARFISH_RETRIEVAL_MODE=off`. Do not turn on `shadow` or `serve` on the
-current free Render plan.** The code is ready: every catalogue answer in both test sets was right, and 28% to 33% of
-those test requests needed no Claude call. The free plan is the problem. In a container limited to its 512 MB, the
-language model did not fit, so every search by description waited half a second and then went to Claude anyway.
+**22 December 2026 · Keep `STARFISH_RETRIEVAL_MODE=off`.** In the original 512 MB simulation, none of the eight
+description searches finished within 500 ms at 0.1 CPU. Verify the target runtime before trying `shadow` or `serve`.
 
 | Question | Status |
 | --- | --- |
-| Is the code ready? | Yes. All required checks pass locally, and `off` behaves as before. |
-| Is it deployed? | No. Nothing was pushed, merged, deployed or changed on Render. |
+| What changed in review? | Fallback filtering, pack parsing, atomic loading, build packaging and benchmark checks. |
+| Is it deployed? | No deployment or change to Render was made in this review. |
 | Are there production results? | None. Claude was a local stand-in throughout, and no paid call was made. |
+
+## Review checks
+
+The rerun used the live HTTP handler over loopback, PostgreSQL 16.2, pgvector 0.6.2, deterministic test vectors
+and a scripted provider. Each mode ran one warm-up pass and five timed passes. The scorer checks every response,
+including count-based packs. It reports unstable responses and errors separately, groups timings by the actual
+source and credits only successful zero-call catalogue responses. Quality counts each distinct prompt once.
+
+| Request set | Unique prompts | Answerable | Correct catalogue answers | Wrong catalogue answers | Calls avoided in five passes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S0 public | 173 | 84 | 50 | 0 | 250 / 865 |
+| S1 earlier Step 3.2.1 synthetic labels | 96 | 73 | 4 | 0 | 20 / 480 |
+
+All 270 timed catalogue responses came from direct lookup. There were no errors or changing responses in these
+runs. The private S1 labels predate this routing change (SHA-256
+`01d609270d9a3642285f8fbcafca8a5575f28316fb2e738529cf82149299475e`). They cover a different mix of requests
+from the 64 S1 prompts in the original report. The two coverage figures cannot measure the effect of catalogue
+growth. Only four distinct S1 prompts received a local answer. This run tests routing and scoring. It cannot
+establish semantic retrieval quality, real Claude accuracy, latency or production savings.
+
+The [public regression tests](../tests/test_step_3_3_review.py) exercise deliberately conflicting model suggestions
+separately from those scores. They cover explicit allergy and intolerance wording even during outages, several named
+product variants, multipacks, exclusions, and mixed answers that need reranking. Filtering uses text clues and a
+limited vocabulary. It cannot certify dietary suitability or infer ingredients that a suggestion omits.
+
+The [database tests](../tests/test_routing_db.py) include a second read-only connection during a forced late
+failure. It sees the previous snapshot during the write and after rollback. Repeating an identical load leaves
+the index generation unchanged. The loader checks the complete S0 or S1 fingerprint before migration, even
+on a dry run against an empty database. S2 is for explicitly supplied additional evidence.
 
 ## What changed
 
@@ -39,7 +66,10 @@ language model did not fit, so every search by description waited half a second 
 | Timtams with two layers of chocolate | Claude | Double Coat is found, but a description is not proof |
 | Something easy to pack for a vegetarian picnic | Claude | Open-ended |
 
-## Before and after
+## Original benchmark at `5020c5e` (21 December)
+
+These historical measurements used the pinned model and the original scorer. That scorer checked only the first
+response for each prompt and skipped count-based packs. Use the review checks above for the revised behaviour.
 
 Measured over real HTTP with a local stand-in for Claude that answers at once. "Before" is `off`, which makes the same one
 call per request as the previous release (checked on commit `09dc50c`).
@@ -68,8 +98,7 @@ still be as high as about 4% (95% upper bound, treating the requests as independ
 
 - The 101 requests in `data/routing-cases.jsonl` and 64 private S1 requests were written and frozen, with their file
   hashes, before the routing code existed. **The same author, Claude, wrote the labels and the code**, so they are not
-  independent. S0 also uses the 72 existing Step 3.2 requests. The earlier private S1 test set was not available and was
-  not reproduced.
+  independent. S0 also uses the 72 existing Step 3.2 requests. The earlier S1 labels were recovered after this run.
 - **The scoring script was corrected once after a run.** The first S0 run scored 48 of 49. It marked "Sanitarium Weet-Bix
   575g" wrong because the older label lists products but no packs, and the script then expected the 1.2 kg pack as well.
   The answer, both 575 g packs, was right. The script now expects the pack written in the request. No label or routing
@@ -78,7 +107,7 @@ still be as high as about 4% (95% upper bound, treating the requests as independ
 
 ### What it misses
 
-A miss costs one Claude call, never a wrong answer.
+A miss costs one Claude call. The original score did not evaluate the quality of those model suggestions.
 
 - From the new S0 set, 5 of 31 answerable requests went to Claude: "a packet of Tim Tam Original please", "Tim Tam dubble
   coat", "Vegimite Spread 380g", "Tim Tams no caramel 200g" and "What Tim Tam flavours are there".
@@ -144,12 +173,10 @@ Each row is one run, so treat the start-up times as rough.
 
 ## Recommendation
 
-1. Merge and deploy with retrieval `off`. Nothing changes for testers.
-2. Keep `shadow` and `serve` off on the free plan.
-3. Before `shadow`, choose one: a small follow-up that lets the live server run without the model, which should fit the
-   free plan; or a move to 2 GB. The follow-up is the better choice, because the model has not yet answered anything.
-
-A clean result on 70 answers does not guarantee future accuracy. Only `shadow` on real searches can show that.
+1. Keep retrieval `off` on the free plan.
+2. Compare direct lookup alone with hybrid search using identical held-out requests, the pinned model and the same
+   hardware before considering more memory. Direct-only operation is a proposed experiment.
+3. Verify model packaging, memory and the request budget on the intended runtime before any shadow trial.
 
 ## Your installed app
 
@@ -209,14 +236,16 @@ read -rsp "postgresql://starfish:PASSWORD@127.0.0.1:5433/starfish_s0: " STARFISH
 .venv/bin/python Scripts/routing_bench.py --snapshot s0 --labels data/routing-cases.jsonl --out .starfish-local/routing-s0.json
 ```
 
-For S1, use a separate database and add `--snapshot s1 --batch .starfish-local/step-3.3/pilot/approved.toml`; the benchmark
-also needs `--labels .starfish-local/step-3.3/s1-routing-cases.jsonl --no-existing`. The benchmark exits with 1 if any
-catalogue answer is wrong.
+For S1, use a separate database with `--snapshot s1 --batch .starfish-local/step-3.3/pilot/approved.toml`.
+Use `--labels .starfish-local/frozen/final-blind.jsonl --no-existing` for the 96 earlier requests or
+`--labels .starfish-local/step-3.3/s1-routing-cases.jsonl --no-existing` for the original 64. Keep the files and
+raw responses private. The benchmark exits with 1 on incorrect catalogue answers, failed responses, changes
+between passes or disagreement between the response and its trace.
 
 Tests: `python -m pytest -q` needs only `requirements.txt`. The database tests recreate their own `starfish_test*` databases,
 so run them only on a disposable local server, with `STARFISH_DB_TESTS=1`.
 
-| Checks on the final code | Passed | Failed | Skipped |
+| Original checks at `5020c5e` | Passed | Failed | Skipped |
 | --- | ---: | ---: | ---: |
 | Offline Python tests, base packages only, on Windows and on Linux | 406 | 0 | 46, the database tests below |
 | Database tests, PostgreSQL 18 and the pinned model | 46 | 0 | 0 |
@@ -315,7 +344,8 @@ plan is your decision and costs money; nothing here does it for you.
 On `starfish-api`:
 
 1. Settings → **Build Command**: `bash Scripts/render_build_retrieval.sh`. It installs CPU-only packages, puts the pinned
-   model in `.models/` and fails the build if the model cannot load offline.
+   model in `.models/` and fails the build if the model cannot load offline. The prefetch process temporarily
+   overrides inherited offline flags. A fresh Python process then verifies offline encoding with downloads disabled.
 2. Environment:
 
 | Variable | Value |

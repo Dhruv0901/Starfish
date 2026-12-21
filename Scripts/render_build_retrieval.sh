@@ -8,7 +8,9 @@ cd "$(dirname "$0")/.."
 pip install -r requirements.txt -r requirements-retrieval.txt --extra-index-url https://download.pytorch.org/whl/cpu
 # Inside the project folder, so the model ships with the build and no request ever downloads it.
 export HF_HOME=.models PYTHONPATH=src
-python -c "from shopping_assistant.retrieval import load_model; load_model()"
+# The service exports offline mode at runtime and may pass it into the build.
+# Permit a download in this process only, including on a clean build.
+HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 python -c "from shopping_assistant.retrieval import load_model; load_model()"
 # Fail the build, not a shopper's request, if the model cannot load without the network.
 HF_HUB_OFFLINE=1 python -c "
 from shopping_assistant import retrieval

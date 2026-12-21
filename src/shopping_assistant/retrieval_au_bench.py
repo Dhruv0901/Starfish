@@ -45,28 +45,39 @@ def load_cases(path=BENCHMARK_PATH, *, extra=(), blind=None):
     return sets
 
 
-def verify_snapshot(conn, name, batches):
-    """Check the complete database against the selected batches. Reject extra rows left by previous imports."""
-    files = [LISTINGS_PATH, *batches]
-    products = validate_batch([p for f in files for p in tomllib.loads(f.read_text(encoding="utf-8"))["products"]])
-    if ((name == "s0" and batches) or (name == "s1" and len(products) != 52)
-            or (name == "s2" and not batches)):
+def snapshot_rows(name, products, catalogue, has_extra):
+    """The complete, normalised snapshot. Shared by dry run, load and scoring."""
+    if ((name == "s0" and has_extra) or (name == "s1" and len(products) != 52)
+            or (name == "s2" and not has_extra)):
         raise ValueError(f"incorrect batch selection for {name}")
+    if missing := {p["concept"] for p in products} - {c["id"] for c in catalogue}:
+        raise ValueError(f"unknown concept IDs: {sorted(missing)}")
     branded = sorted((p["id"], p["concept"], p["brand"], p["line"], p["variant"], p["name"], p["aliases"], p["claims"])
                      for p in products)
     packs = sorted((s["retailer"], s["item_id"], p["id"], s["title"], s["quantity"], s["unit"], s["url"],
                     s["supplied_on"], s["rechecked_on"]) for p in products for s in p["listings"])
     concepts = sorted((p["id"], p["name"], p["category"], p["subcategory"], p["description"], p["aliases"],
-                       p["uses"], p.get("attributes", {}), p["pack_size"]) for p in load_catalogue())
-    expected = (concepts, branded, packs)
-    actual = [conn.execute(sql).fetchall() for sql in (
+                       p["uses"], p.get("attributes", {}), p["pack_size"]) for p in catalogue)
+    return concepts, branded, packs
+
+
+def stored_rows(conn):
+    return [conn.execute(sql).fetchall() for sql in (
         "SELECT id,name,category,subcategory,description,aliases,uses,attributes,pack_size FROM products ORDER BY id",
         "SELECT id,concept_id,brand,line,variant,name,aliases,claims FROM branded_products ORDER BY id",
         "SELECT retailer,retailer_item_id,product_id,title,pack_quantity,pack_unit,source_url,supplied_on,rechecked_on "
         "FROM listings ORDER BY 1,2")]
+
+
+def verify_snapshot(conn, name, batches):
+    """Check the complete database against the selected batches. Reject extra rows left by previous imports."""
+    files = [LISTINGS_PATH, *batches]
+    products = validate_batch([p for f in files for p in tomllib.loads(f.read_text(encoding="utf-8"))["products"]])
+    expected = snapshot_rows(name, products, load_catalogue(), bool(batches))
+    actual = stored_rows(conn)
     if any(sorted(a) != e for a, e in zip(actual, expected)):
         raise ValueError(f"database differs from {name}. Use a separate database for each frozen snapshot")
-    return {"name": name, "sha256": digest(expected), "variants": len(products), "listings": len(packs),
+    return {"name": name, "sha256": digest(expected), "variants": len(products), "listings": len(expected[2]),
             "covered_concepts": len({p["concept"] for p in products}),
             "files": [{"name": f.name, "sha256": hashlib.sha256(f.read_bytes()).hexdigest()} for f in [CATALOGUE_PATH, *files]]}, {
                 p["id"]: {s["item_id"] for s in p["listings"]} for p in products}

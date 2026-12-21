@@ -21,7 +21,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
-from live_http import CODE, FakeClaude, LiveServer  # noqa: E402
+from live_http import FakeClaude, LiveServer  # noqa: E402
 
 from shopping_assistant import retrieval  # noqa: E402
 from shopping_assistant.catalogue import make_router  # noqa: E402
@@ -52,6 +52,8 @@ def sizes(text):
 def verdict(case, products, stored):
     """None when a catalogue answer is right, else what is wrong with it."""
     ids = [stored["ids"].get(p["name"]) for p in products]
+    if not ids or len(ids) != len(set(ids)):
+        return "empty or duplicate products"
     allowed = set(case.get("ids", case.get("expected", [])))
     if not allowed:
         return "the catalogue has nothing for this request"
@@ -68,9 +70,47 @@ def verdict(case, products, stored):
         shown = sizes(p["description"])
         wanted = {stored["packs"][pid][item] for item in packs.get(pid, stored["packs"][pid])}
         wanted = wanted & named if named else wanted
-        if {s for s in shown if s[1] != "each"} != {s for s in wanted if s[1] != "each"}:
+        if shown != wanted:
             return f"wrong pack for {pid}: {sorted(shown)}"
     return None
+
+
+def assess(case, mode, samples, stored):
+    """Check every timed response. Return a stable source, any problems and any bad catalogue answers."""
+    issues, wrong, sources = set(), set(), set()
+    first = samples[0]["response"].get("data")
+    for sample in samples:
+        trace, response = sample["trace"], sample["response"]
+        data = response.get("data")
+        if not successful(sample):
+            issues.add(f"unsuccessful response (HTTP {sample['status']})")
+            continue
+        source = data["product_source"]
+        sources.add(source)
+        if data != first:
+            issues.add("answer changed between passes")
+        if (source not in ("catalogue", "model_suggestion") or trace["answer_source"] != source
+                or trace["attempt_count"] != int(source == "model_suggestion")
+                or (source == "catalogue" and mode != "serve")):
+            issues.add("source, mode or provider call count disagrees")
+        if source == "catalogue" and (why := verdict(case, data["products"], stored)):
+            wrong.add(why)
+    stable_source = next(iter(sources)) if len(sources) == 1 and not issues else None
+    return stable_source, issues, wrong
+
+
+def successful(sample):
+    return (sample["status"] == 200 and sample["trace"]["http_write_ok"]
+            and sample["response"].get("status") == "ok" and bool(sample["response"].get("data")))
+
+
+def call_counts(samples):
+    ok = [s for s in samples if successful(s)]
+    return {"http_ok": len(ok), "errors": len(samples) - len(ok), "of": len(samples),
+            "claude_calls": sum(s["trace"]["attempt_count"] or 0 for s in samples),
+            "one_call_baseline": len(ok),
+            "avoided_calls": sum(s["trace"]["attempt_count"] == 0 and s["trace"]["answer_source"] == "catalogue"
+                                 and s["response"]["data"]["product_source"] == "catalogue" for s in ok)}
 
 
 def ms(values):
@@ -119,6 +159,8 @@ def main(argv=None) -> int:
     parser.add_argument("--seed", type=int, default=33)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.passes < 1:
+        parser.error("--passes must be positive")
     if args.out.exists():
         parser.error(f"{args.out} exists. Choose a new file")
     with retrieval.connect() as conn:
@@ -141,7 +183,6 @@ def main(argv=None) -> int:
         servers[mode] = LiveServer(FakeClaude(), router, folder / f"{mode}.jsonl", searches_per_minute=10**9)
 
     rng, rows = random.Random(args.seed), {(c["query"], m): [] for c in cases for m in MODES}
-    first = {}
     for n in range(args.passes + 1):  # pass 0 warms the pool and is not timed
         order = [(c["query"], m) for c in cases for m in MODES]
         rng.shuffle(order)
@@ -150,8 +191,8 @@ def main(argv=None) -> int:
             status, envelope = servers[mode].send(json.dumps({"prompt": query, "top_n": TOP}).encode())
             wall = (time.perf_counter() - t) * 1000
             if n:
-                rows[query, mode].append({"wall_ms": wall, "status": status, "request_id": envelope["request_id"]})
-                first.setdefault((query, mode), envelope)
+                rows[query, mode].append({"wall_ms": wall, "status": status, "request_id": envelope["request_id"],
+                                          "response": envelope})
     expected = len(cases) * (args.passes + 1)
     traces = {m: {r["request_id"]: r for r in s.wait_for_traces(expected)} for m, s in servers.items()}
     if any(len(t) != expected for t in traces.values()):
@@ -164,48 +205,66 @@ def main(argv=None) -> int:
               "requests": len(cases), "sets": dict(Counter(c["set"] for c in cases)), "passes": args.passes, "seed": args.seed,
               "machine": {"platform": platform.platform(), "cpus": os.cpu_count(), "python": platform.python_version()},
               "budget_ms": round(servers["serve"].router.budget * 1000), "model_warm_up_s": warm, "modes": {}}
-    failures = []
+    failures, stable = [], {}
     for mode in MODES:
         by_case = {c["query"]: rows[c["query"], mode] for c in cases}
         timed = [s for samples in by_case.values() for s in samples]
         t = [s["trace"] for s in timed]
-        block = {"http_ok": sum(s["status"] == 200 for s in timed), "of": len(timed),
-                 "claude_calls": sum(r["attempt_count"] for r in t), "one_call_baseline": len(timed),
+        sources, wrong, served = {}, set(), set()
+        for case in cases:
+            q = case["query"]
+            source, issues, bad = assess(case, mode, by_case[q], stored)
+            if mode == "shadow" and any(a["response"]["data"] != b["response"]["data"]
+                                        for a, b in zip(by_case[q], rows[q, "off"])):
+                issues.add("shadow changed the off response")
+            if source and not issues:
+                sources[q] = source
+                stable[q, mode] = statistics.median(s["wall_ms"] for s in by_case[q])
+            if any(successful(s) and s["response"]["data"]["product_source"] == "catalogue" for s in by_case[q]):
+                served.add(q)
+            if bad:
+                wrong.add(q)
+            for why in sorted(issues | bad):
+                failures.append({"query": q, "set": case["set"], "mode": mode, "why": why})
+        block = {**call_counts(timed), "unstable_or_failed_requests": len(cases) - len(sources),
                  "calls_per_request_varied": sum(len({s["trace"]["attempt_count"] for s in v}) > 1 for v in by_case.values()),
-                 "wall_ms": ms([s["wall_ms"] for s in timed])}
+                 "wall_ms": ms([s["wall_ms"] for s in timed]),
+                 "server_total_ms": ms([r["server_total_ms"] for r in t]),
+                 "provider_call_ms": ms([r["provider_call_ms"] for r in t if r["provider_call_ms"] is not None])}
         if mode != "off":
-            block |= {"degraded": sum(r["retrieval_degraded"] for r in t),
+            block |= {"degraded": sum(bool(r["retrieval_degraded"]) for r in t),
                       "degraded_reasons": dict(Counter(r["route_reason"] for r in t if r["retrieval_degraded"])),
-                      "retrieval_ms": {str(k): ms([r["retrieval_ms"] for r in t if r["engine_route"] == k])
+                      "retrieval_ms": {str(k): ms([r["retrieval_ms"] for r in t
+                                                   if r["engine_route"] == k and r["retrieval_ms"] is not None])
                                        for k in sorted({r["engine_route"] for r in t}, key=str)},
                       "stages_ms": {k: ms([r[k] for r in t if r[k] is not None])
                                     for k in ("pool_ms", "sql_ms", "encode_ms", "fusion_ms", "format_ms")},
-                      "would_serve_requests": sum(v[0]["trace"]["would_serve"] for v in by_case.values())}
+                      "would_serve_requests": sum(all(s["trace"]["would_serve"] for s in v) for v in by_case.values())}
         if mode == "serve":
-            local = [c for c in cases if first[c["query"], mode]["data"]["product_source"] == "catalogue"]
-            wrong = [(c, why) for c in local if (why := verdict(c, first[c["query"], mode]["data"]["products"], stored))]
+            local = [c for c in cases if sources.get(c["query"]) == "catalogue"]
             answerable = [c for c in cases if c.get("ids", c.get("expected"))]
             absent = [c for c in cases if c not in answerable]
-            sources = {c["query"]: "catalogue" if c in local else "claude" for c in cases}
             block["quality"] = {
-                "catalogue_answers": len(local), "correct": len(local) - len(wrong), "wrong": len(wrong),
-                "wrong_on_absent": sum(c in absent for c, _ in wrong), "absent_requests": len(absent),
+                "catalogue_answers": len(served), "correct": len(served.intersection(sources) - wrong),
+                "wrong": len(wrong), "unstable_without_wrong_pack_or_product": len(served - sources.keys() - wrong),
+                "wrong_on_absent": sum(c["query"] in wrong for c in absent), "absent_requests": len(absent),
                 "coverage": f"{len(local)}/{len(cases)}", "answerable_and_served": f"{len([c for c in answerable if c in local])}/{len(answerable)}",
                 "by_set": {s: f"{sum(c['set'] == s for c in local)}/{sum(c['set'] == s for c in cases)}" for s in report["sets"]},
-                "fallback_reasons": dict(Counter(rows[c["query"], mode][0]["trace"]["route_reason"] for c in cases if c not in local))}
-            block["suggestions_removed_requests"] = sum(bool(v[0]["trace"]["suggestions_removed"]) for v in by_case.values())
-            block["wall_ms_by_source"] = {k: ms([s["wall_ms"] for q, v in by_case.items() if sources[q] == k for s in v])
-                                          for k in ("catalogue", "claude")}
-            med = {(q, m): statistics.median(s["wall_ms"] for s in v) for (q, m), v in rows.items()}
-            report["paired_vs_off"] = {f"{m}, {k} route": paired_ci([(med[q, "off"], med[q, m]) for q in sources if sources[q] == k])
-                                       for m in ("shadow", "serve") for k in ("catalogue", "claude")}
-            failures = [{"query": c["query"], "set": c["set"], "why": why} for c, why in wrong]
+                "fallback_reasons_timed": dict(Counter(s["trace"]["route_reason"] for s in timed
+                                                       if successful(s) and s["trace"]["answer_source"] == "model_suggestion"))}
+            block["suggestions_removed_requests"] = sum(any(s["trace"]["suggestions_removed"] for s in v) for v in by_case.values())
+            block["wall_ms_by_source"] = {k: ms([s["wall_ms"] for s in timed if successful(s) and s["trace"]["answer_source"] == k])
+                                          for k in ("catalogue", "model_suggestion")}
+            report["paired_vs_off"] = {
+                f"{m}, {k} route": paired_ci([(stable[q, "off"], stable[q, m]) for q in sources
+                                              if sources[q] == k and (q, "off") in stable and (q, m) in stable])
+                for m in ("shadow", "serve") for k in ("catalogue", "model_suggestion")}
         report["modes"][mode] = block
     catalogue_queries = [q for q, s in sources.items() if s == "catalogue"]
     report["concurrency"] = [concurrency(servers["serve"], catalogue_queries * 4, n) for n in (1, 2, 4, 8)]
     for s in servers.values():
         s.close()
-    raw = [{"query": q, "mode": m, "samples": v, "response": first[q, m]} for (q, m), v in rows.items()]
+    raw = [{"query": q, "mode": m, "samples": v} for (q, m), v in rows.items()]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({"report": report, "failures": failures, "raw": raw}, indent=1), encoding="utf-8")
     print(json.dumps(report | {"failures": failures}, indent=2))

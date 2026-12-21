@@ -151,7 +151,11 @@ def _pack(quantity: int, unit: str) -> str:
 
 
 def _packs(listings) -> str:
-    return " or ".join(dict.fromkeys(_pack(s["pack"]["quantity"], s["pack"]["unit"]) for s in listings)) + " pack"
+    packs = [s["pack"] for s in listings]
+    # Give each count its own unit, so "2 pack or 3 pack" stays unambiguous.
+    if any(p["unit"] == "each" for p in packs):
+        return " or ".join(dict.fromkeys(_pack(p["quantity"], p["unit"]) + " pack" for p in packs))
+    return " or ".join(dict.fromkeys(_pack(p["quantity"], p["unit"]) for p in packs)) + " pack"
 
 
 def _kind(p: dict, title: str, concept: dict) -> str:
@@ -193,12 +197,21 @@ def build_answer(out: dict, signals: dict, decision: Decision) -> dict:
 
 # --- keeping the shopper's constraints when Claude answers ----------------------------------------------------------
 
-# shortcut: a fixed list, so a flavour outside it is not enforced. Extend it when a trace review finds one.
+# Positive flavour clues. A missing word alone cannot disqualify an unrelated product.
 _FLAVOURS = set("caramel raspberry strawberry blueberry blackberry vanilla chocolate mint lemon lime orange mango "
                 "passionfruit peach apricot apple pear cherry pineapple banana coconut hazelnut cinnamon peppermint "
                 "spearmint organic".split())
 _NUTS = "almond cashew hazelnut macadamia peanut pecan pistachio walnut".split()
 _ALLERGENS = {"nut", "egg", "soy", "wheat", "gluten", "dairy", "lactose", "sesame", "fish", "shellfish", *_NUTS}
+_ALLERGY = re.compile(r"\b(?:allerg(?:y|ies|ic)|intoleran(?:t|ce))\b")
+_ALLERGEN_GROUPS = ({"milk", "dairy"}, {"soy", "soya"}, {"peanut", "groundnut"})
+_COUNT = re.compile(r"\b(\d+)\s*[x×]\s*(?=\d)|\b(?:pack of |set of )(\d+)\b|\b(\d+)[ -]?(?:pack|pk)\b"
+                    r"|\d\s*(?:ml|l|kg|g|litres?)\s*[x×]\s*(\d+)\b")
+# Mutually exclusive descriptions within a type. Do not require a suggestion to
+# occur in the catalogue. Only act on a positive conflict in what the item says.
+_VARIETIES = (("rice", {"basmati", "jasmine", "arborio"}),
+              ("chocolate", {"dark", "white", "milk"}))
+_PAPER_USES = ({"printer", "printing", "copy", "copier"}, {"towel", "kitchen", "toilet", "baking"})
 _DIET = re.compile(r"\b(?:vegans?|vegetarians?|halal|kosher|coeliacs?|celiacs?|keto|diabetics?|allerg\w*|intoleran\w*|"
                    rf"(?:{'|'.join(sorted(_ALLERGENS))}|nuts|sugar|fat)[ -]free|free (?:from|of))\b")
 _ASSERTS = re.compile(r"\b(?:vegans?|vegetarians?|plant[ -]based|halal|kosher|coeliacs?|celiacs?|keto|diabetics?|"
@@ -222,6 +235,49 @@ def _without_claims(text: str, instead: str) -> str:
     return " ".join(s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if not _ASSERTS.search(fold(s))) or instead
 
 
+def _pack_counts(text: str) -> set[int]:
+    counts = {int(m[m.lastindex]) for m in _COUNT.finditer(text)}
+    if re.search(r"\bsingle\b(?![ -](?:origin|serve|serving|use)\b)", text):
+        counts.add(1)
+    return counts
+
+
+def _allergy_exclusions(prompt: str) -> set[str]:
+    """Scope 'peanut allergy' or 'allergic to peanuts' to its own ingredient list."""
+    known = _ALLERGENS.union(*_ALLERGEN_GROUPS)
+    excluded = set()
+    for match in _ALLERGY.finditer(prompt):
+        before = list(reversed(tokens(prompt[:match.start()])))
+        after = tokens(prompt[match.end():])
+        # Don't treat the requested almond milk as an allergen in
+        # "almond milk for someone with a peanut allergy".
+        words = after[1:] if after and after[0] in {"to", "of"} else before
+        for word in words:
+            if normal(word) in known:
+                excluded.add(normal(word))
+            elif word not in {"and", "or", "tree"}:
+                break
+    if "nut" in excluded:
+        excluded.update(_NUTS)
+    for group in _ALLERGEN_GROUPS:
+        if group & excluded:
+            excluded |= group
+    return excluded
+
+
+def _type_conflict(asked, says):
+    if "paper" in asked and asked & _PAPER_USES[0] and not asked & _PAPER_USES[1]:
+        if says & _PAPER_USES[1] and not says & _PAPER_USES[0]:
+            return True
+    for kind, variants in _VARIETIES:
+        wanted = asked & variants
+        # A shopper may name a biscuit line and "dark" without saying "chocolate".
+        if kind in says and (kind in asked or kind == "chocolate" and wanted & {"dark", "white"}):
+            if wanted and says & variants and not wanted & says:
+                return True
+    return False
+
+
 def keep_constraints(output: dict, prompt: str, top_n: int, named: set[str] = frozenset()) -> tuple[dict, int]:
     """Drop suggestions that contradict what the shopper typed; return the answer and how many were dropped.
 
@@ -231,18 +287,26 @@ def keep_constraints(output: dict, prompt: str, top_n: int, named: set[str] = fr
     wanted = " ; ".join(s["text"] for s in q["spans"] if not s["excluded"])
     excluded = {w for words in q["exclusions"] if "free" not in words for w in words}  # not "the gluten-free one"
     sizes, asked = _sizes(wanted), q["required"]
+    counts = _pack_counts(wanted)
+    allergy = _allergy_exclusions(fold(prompt))
     flavours = asked & _FLAVOURS
     flavours = flavours - {"chocolate"} or flavours  # in "chocolate mint biscuits", mint is the flavour
     either = set().union(*q["choices"])
     flavours |= either if either <= _FLAVOURS else set()  # "zesty or raspberry": zesty cannot be checked
     subject = asked - _FLAVOURS
-    diet = bool(q["claims"] or _DIET.search(wanted) or excluded & _ALLERGENS)
+    diet = bool(q["claims"] or _DIET.search(wanted) or allergy or excluded & _ALLERGENS)
     banned = [words | (set(_NUTS) if "nut" in words else set()) for words in q["exclusions"]]
     absent = {claim.split()[0] for claim in q["claims"] if claim.endswith(" free")}
 
     def conflicts(p) -> bool:
         text = f"{p['name']}. {p['description']}"
         says, stated = _mentions(text), _sizes(text)
+        if (allergy and allergy & (says | _mentions(p["reason"]))) or _type_conflict(asked, says):
+            return True
+        if "no added sugar" in q["claims"] and {"added", "sugar"} <= says:
+            return True
+        if counts and (given := _pack_counts(fold(text))) and counts.isdisjoint(given):
+            return True
         if any("nut" in words and words & says or words <= says for words in banned) or absent & says:
             return True
         # "Not the gluten-free one": the label itself is what the shopper ruled out.
@@ -254,7 +318,8 @@ def keep_constraints(output: dict, prompt: str, top_n: int, named: set[str] = fr
             if not {s for s in sizes if s[1] == unit} & stated:
                 return True
         # Same kind of thing, but not the flavour that was named. "Peppermint" is still mint.
-        if (flavours and subject and subject <= says | set(grams(tokens(p["name"])))
+        if (flavours and subject and (subject <= says | set(grams(tokens(p["name"])))
+                                      or any(t in squash(p["name"]) for t in named))
                 and not any(f in w or w in f for f in flavours for w in says if f in w or w in _FLAVOURS)):
             return True
         # The product they named, for a need its listing does not support, is a guess whatever Claude says of it.
@@ -271,6 +336,10 @@ def keep_constraints(output: dict, prompt: str, top_n: int, named: set[str] = fr
             {**p, "description": f"{_without_claims(p['description'], 'A suggested product.')[:180].rstrip()} {CHECK_LABEL}",
              "reason": _without_claims(p["reason"], "It may fit your description.")} for p in kept]
         output["assumptions"] = [a for a in output["assumptions"] if not _ASSERTS.search(fold(a))]
+        output["interpreted_description"] = _without_claims(
+            output["interpreted_description"], "Products matching your dietary request, subject to label checks.")
+        if output["shortfall_reason"]:
+            output["shortfall_reason"] = _without_claims(output["shortfall_reason"], CHECK_LABEL)
     if removed:
         output["shortfall_reason"] = ("Suggestions that conflicted with your request were left out." if kept else
                                       "No suggestion could be confirmed against everything you asked for.")
