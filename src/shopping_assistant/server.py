@@ -4,6 +4,7 @@ python -m shopping_assistant.server [--host 127.0.0.1] [--port 8000] [--mode moc
 Serve plain HTTP behind an HTTPS proxy or host; the Anthropic key stays in this process's environment.
 GET /healthz answers without touching the provider. If STARFISH_TESTER_CODE is set (required in live mode),
 POST /recommendations needs a matching X-Starfish-Tester-Code header before the harness runs.
+STARFISH_RETRIEVAL_MODE=shadow|serve (live mode only) tries the Australian catalogue before Claude; the default is off.
 """
 
 import argparse
@@ -21,13 +22,14 @@ from . import ROOT
 from .errors import AppError
 from .harness import execute, reject
 from .provider import CannedMockProvider, Provider, make_live_provider
-from .trace import TRACE_PATH, append_trace
+from .trace import TRACE_PATH, append_trace, trace_fields
 from .validation import strict_loads
 
 MAX_BODY_BYTES = 16 * 1024
 BODY_DEADLINE_SECONDS = 15  # whole body, not per read: a client trickling bytes cannot hold a thread for hours
 MAX_THREADS = 32  # each live search holds a thread for up to the 30 s Claude timeout; plenty for a tester group
 SEARCHES_PER_MINUTE = 30
+RETRIEVAL_MODES = ("off", "shadow", "serve")
 CODE_HEADER = "X-Starfish-Tester-Code"
 _STATUS = {"INVALID_INPUT": 400, "UNAUTHORIZED": 401, "RATE_LIMITED": 429, "UPSTREAM_ERROR": 502,
            "MODEL_REFUSAL": 422, "INCOMPLETE_OUTPUT": 502, "INVALID_MODEL_OUTPUT": 502}
@@ -78,12 +80,13 @@ class BoundedThreadingHTTPServer(ThreadingHTTPServer):
 
 
 def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, tester_code: str | None = None,
-                 searches_per_minute: int = SEARCHES_PER_MINUTE):
+                 searches_per_minute: int = SEARCHES_PER_MINUTE, router=None):
     expected = tester_code.encode("utf-8") if tester_code else None
     cold = [True]  # make_handler runs once per process, so the first traced POST is the one that woke it
     # shortcut: one bucket for all clients, because Render's X-Forwarded-For can be set by the client, so a
     # per-IP key could be spoofed. Key by client once the edge's client-IP header is verified on the deploy.
     searches = TokenBucket(searches_per_minute)
+    router = router if mode == "live" else None
 
     class Handler(BaseHTTPRequestHandler):
         timeout = 35  # seconds per socket read/write: a stalled client frees its thread; above the 30 s Claude timeout
@@ -112,6 +115,9 @@ def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, t
                 meta["http_write_ok"] = False
             meta["server_total_ms"] = round((time.monotonic() - started) * 1000)
             meta["cold_start"], cold[0] = cold[0], False
+            if mode == "live":
+                meta = trace_fields(router.mode if router else "off") | meta
+                meta["answer_source"] = envelope["data"]["product_source"] if envelope["data"] else None
             append_trace(meta, trace_path)
 
         def _handle(self, mode: str) -> tuple[dict, dict]:
@@ -130,7 +136,7 @@ def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, t
                 raw = strict_loads(body.decode("utf-8"))
             except (UnicodeDecodeError, ValueError):
                 return reject(AppError("INVALID_INPUT", "The request body was not strict JSON."), mode)
-            return execute(raw, provider, mode)
+            return execute(raw, provider, mode, router)
 
         def _read_body(self, length: int) -> bytes:
             deadline = time.monotonic() + BODY_DEADLINE_SECONDS
@@ -173,14 +179,23 @@ def main(argv=None) -> None:
     args = parser.parse_args(argv)
     if args.mode not in ("mock", "live"):  # argparse never checks a default (here PROVIDER_MODE) against choices
         raise AppError("CONFIG_ERROR", "PROVIDER_MODE must be mock or live.")
+    retrieval_mode = os.environ.get("STARFISH_RETRIEVAL_MODE") or "off"
+    if retrieval_mode not in RETRIEVAL_MODES:
+        raise AppError("CONFIG_ERROR", "STARFISH_RETRIEVAL_MODE must be off, shadow or serve.")
     tester_code = os.environ.get("STARFISH_TESTER_CODE", "").strip() or None
     if args.mode == "live" and not tester_code:
         raise AppError("CONFIG_ERROR", "Live mode needs STARFISH_TESTER_CODE so the paid route is not open.")
     # Fails fast with CONFIG_ERROR if live mode has no key or model.
     provider = CannedMockProvider() if args.mode == "mock" else make_live_provider(os.environ)
-    handler = make_handler(provider, args.mode, trace_path=args.trace_file, tester_code=tester_code)
+    router = None
+    if args.mode == "live" and retrieval_mode != "off":
+        from .catalogue import make_router  # off never loads any retrieval code
+        router = make_router(retrieval_mode, os.environ)
+        router.start()
+    handler = make_handler(provider, args.mode, trace_path=args.trace_file, tester_code=tester_code, router=router)
     server = BoundedThreadingHTTPServer((args.host, args.port), handler)
-    print(f"Serving POST http://{args.host}:{args.port}/recommendations ({args.mode} mode)", flush=True)
+    print(f"Serving POST http://{args.host}:{args.port}/recommendations ({args.mode} mode, "
+          f"retrieval {router.mode if router else 'off'})", flush=True)
     server.serve_forever()
 
 

@@ -317,6 +317,10 @@ def import_batch(conn, products: list[dict], embed=encode) -> dict:
             "products_written": len(writes), "listings_written": len(packs), "embedded": embedded}
 
 
+class DeadlineExceeded(Exception):
+    """Not a TimeoutError: that is an OSError, which the encoder fallback below would swallow."""
+
+
 # --- searching ----------------------------------------------------------------------------------------------------
 
 _INDEX_SQL = """
@@ -387,13 +391,21 @@ def _search_index(conn):
     return index
 
 
-def search_au(conn, query: str, top_n: int = 6, mode: str = "hybrid", debug: bool = False, fast: bool = True) -> dict:
-    """Default hybrid may skip encoding for resolved requests. Forced modes always run their own lists."""
+def search_au(conn, query: str, top_n: int = 6, mode: str = "hybrid", debug: bool = False, fast: bool = True, *,
+              signals: dict | None = None, deadline: float | None = None) -> dict:
+    """Default hybrid may skip encoding for resolved requests. Forced modes always run their own lists.
+
+    For the live router only: `signals` receives the evidence behind the result, counted before top_n, and its
+    timings even when the search fails. No stage starts after `deadline` (time.perf_counter)."""
     check_search_args(query, top_n, mode)
     started = time.perf_counter()
     timings = {}
+    if signals is not None:
+        signals["timings"] = timings
 
     def timed(stage, fn):
+        if deadline is not None and time.perf_counter() >= deadline:
+            raise DeadlineExceeded(stage)
         t = time.perf_counter()
         try:
             return fn()
@@ -443,6 +455,8 @@ def search_au(conn, query: str, top_n: int = 6, mode: str = "hybrid", debug: boo
     out = {"query": query, "scope": "au", "mode": mode, "top_n": top_n, **out}
     if route == "keyword_fallback":
         out["degraded"] = route
+    if signals is not None:
+        signals.update(q=q, index=index, hits=hits, eligible=info["eligible"], route=route)
     if debug:
         for item in out["results"]:
             pid = item["product_id"]

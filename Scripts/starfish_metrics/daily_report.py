@@ -83,8 +83,9 @@ def summarize(day, records):
     """Rows with no measured value are left out, so the report only shows what was recorded."""
     ok = [r for r in records if r["status"] == "ok" and r.get("http_write_ok") is not False]
     for r in ok:  # time spent in our own code: request read, validation, JSON, response write
-        if numeric(r.get("server_total_ms")) and numeric(r.get("provider_call_ms")):
-            r["wrapper_ms"] = max(r["server_total_ms"] - r["provider_call_ms"], 0)
+        claude_ms = 0 if r["attempt_count"] == 0 else r.get("provider_call_ms")  # a catalogue answer makes no call
+        if numeric(r.get("server_total_ms")) and numeric(claude_ms):
+            r["wrapper_ms"] = max(r["server_total_ms"] - claude_ms, 0)
     result = {"Day": day.isoformat(), "Requests": len(records), "Successes": len(ok),
               "Failures": len(records) - len(ok), "Live calls": sum(r["attempt_count"] for r in records),
               "Pre-call errors": sum(r["status"] == "error" and r["attempt_count"] == 0 for r in records),

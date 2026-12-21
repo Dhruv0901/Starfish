@@ -2,12 +2,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-import { demoSearch } from '../src/catalog';
+import { demoSearch, findCatalogEntry } from '../src/catalog';
 import { createSearch, saveTesterCode, TESTER_CODE_KEY } from '../src/search';
 
 const ROOT = join(__dirname, '..', '..');
 const MOCK_EXAMPLE = JSON.parse(readFileSync(join(ROOT, 'examples', 'public-response.json'), 'utf8'));
 const PUBLIC_EXAMPLE = { ...MOCK_EXAMPLE, data: { ...MOCK_EXAMPLE.data, provider_mode: 'live' } };
+const CATALOGUE_EXAMPLE = JSON.parse(readFileSync(join(ROOT, 'examples', 'catalogue-response.json'), 'utf8'));
 const ERROR_EXAMPLE = JSON.parse(readFileSync(join(ROOT, 'examples', 'error-response.json'), 'utf8'));
 
 const names = (q: string) => demoSearch(q).map((p) => p.name);
@@ -73,6 +74,22 @@ describe('live search', () => {
     const envelope = { ...PUBLIC_EXAMPLE, data: { ...PUBLIC_EXAMPLE.data, products: [{ rank: 1, name: 'Barista oat milk', description: 'Froths well.', reason: 'x' }] } };
     const result = await live(fakeFetch(() => json(envelope)))('oat milk');
     expect(result).toEqual({ ok: true, products: [{ name: 'Barista oat milk', meta: 'Froths well.', detail: '1 L', category: 'Dairy & eggs' }] });
+  });
+
+  test('a catalogue answer reads like any live answer, and a mock one is still refused', async () => {
+    const detail = 'Double Coat chocolate biscuits, 200 g pack.';
+    expect(await live(fakeFetch(() => json(CATALOGUE_EXAMPLE)))('Tim Tam Double Coat 200g')).toEqual({
+      ok: true, products: [{ name: "Arnott's Tim Tam Double Coat", meta: detail, detail, category: undefined }],
+    });
+    const mock = { ...CATALOGUE_EXAMPLE, data: { ...CATALOGUE_EXAMPLE.data, provider_mode: 'mock' } };
+    expect(await live(fakeFetch(() => json(mock)))('x')).toMatchObject({ ok: false, retryable: false });
+  });
+
+  test('no Australian catalogue name is mistaken for a local product, which would replace its pack size', () => {
+    const toml = readFileSync(join(ROOT, 'data', 'au-listings.toml'), 'utf8');
+    const stored = [...toml.matchAll(/^name = "(.+)"$/gm)].map((m) => m[1]);
+    expect(stored).toHaveLength(11);
+    expect(stored.filter((name) => findCatalogEntry(name))).toEqual([]);
   });
 
   test('a successful empty response is ok with no products', async () => {

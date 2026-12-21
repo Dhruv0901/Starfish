@@ -53,8 +53,33 @@ def _error_envelope(request_id: str, error: AppError) -> dict:
     }
 
 
+def _ok_envelope(request_id: str, output: dict, top_n: int, provider_mode: str,
+                 version: str = SCHEMA_VERSION, source: str = "model_suggestion") -> dict:
+    # Keep the order given; ranks and counts come from Python.
+    products = [{"rank": rank, **item} for rank, item in enumerate(output["products"], start=1)]
+    envelope = {
+        "schema_version": version,
+        "request_id": request_id,
+        "status": "ok",
+        "data": {
+            "interpreted_description": output["interpreted_description"],
+            "assumptions": output["assumptions"],
+            "requested_n": top_n,
+            "returned_n": len(products),
+            "provider_mode": provider_mode,
+            "product_source": source,
+            "products": products,
+            "shortfall_reason": output["shortfall_reason"],
+        },
+        "error": None,
+    }
+    validate_public(envelope, top_n)
+    return envelope
+
+
 def _finish(envelope: dict, meta: dict, started: float) -> tuple[dict, dict]:
     meta["status"] = envelope["status"]
+    meta["schema_version"] = envelope["schema_version"]
     if envelope["error"]:
         meta["error_code"] = envelope["error"]["code"]
     else:
@@ -83,13 +108,22 @@ def run(raw_request, provider: Provider, provider_mode: str, *, trace_path: Path
     return envelope
 
 
-def execute(raw_request, provider: Provider, provider_mode: str) -> tuple[dict, dict]:
-    """The harness without the trace write, so the HTTP server can add its own timings first."""
+def execute(raw_request, provider: Provider, provider_mode: str, router=None) -> tuple[dict, dict]:
+    """The harness without the trace write, so the HTTP server can add its own timings first.
+
+    `router` (catalogue.CatalogueRouter, live server only) may answer from the catalogue before the one Claude call."""
     started = time.monotonic()
     meta = _new_meta(provider_mode)
+    routed = None
     try:
         request = normalize_request(raw_request)
         meta["requested_n"] = request["top_n"]
+
+        if router:
+            routed = router.route(request, lambda answer: _ok_envelope(
+                meta["request_id"], answer, request["top_n"], provider_mode, "1.1", "catalogue"))
+            if router.mode == "serve" and routed.envelope:
+                return _finish(routed.envelope, meta | routed.trace, started)
 
         # The shopping text travels as data in the user message, never in the system prompt.
         system_prompt = PROMPT_PATH.read_text(encoding="utf-8")
@@ -109,27 +143,11 @@ def execute(raw_request, provider: Provider, provider_mode: str) -> tuple[dict, 
                 result.stop_reason, ("INVALID_MODEL_OUTPUT", "The model stopped unexpectedly.")))
 
         output = validate_model_output(result.text, request["top_n"])
-        # Keep the model's order; ranks and counts come from Python.
-        products = [{"rank": rank, **item} for rank, item in enumerate(output["products"], start=1)]
-        envelope = {
-            "schema_version": SCHEMA_VERSION,
-            "request_id": meta["request_id"],
-            "status": "ok",
-            "data": {
-                "interpreted_description": output["interpreted_description"],
-                "assumptions": output["assumptions"],
-                "requested_n": request["top_n"],
-                "returned_n": len(products),
-                "provider_mode": provider_mode,
-                "product_source": "model_suggestion",
-                "products": products,
-                "shortfall_reason": output["shortfall_reason"],
-            },
-            "error": None,
-        }
-        validate_public(envelope, request["top_n"])
+        if router and router.mode == "serve":
+            output = router.enforce(output, request, routed)
+        envelope = _ok_envelope(meta["request_id"], output, request["top_n"], provider_mode)
     except AppError as exc:
         envelope = _error_envelope(meta["request_id"], exc)
     except Exception:
         envelope = _error_envelope(meta["request_id"], AppError("INTERNAL_ERROR", "Unexpected application error."))
-    return _finish(envelope, meta, started)
+    return _finish(envelope, meta | (routed.trace if routed else {}), started)

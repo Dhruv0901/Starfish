@@ -79,4 +79,4 @@ jobs:
           --extra-index-url https://download.pytorch.org/whl/cpu
       # pytest blocks Python sockets, so fetch the pinned model first.
       - run: python -c "from shopping_assistant.retrieval import load_model; load_model()"
-      - run: python -m pytest tests/test_retrieval_db.py tests/test_retrieval_au_db.py
+      - run: python -m pytest tests/test_retrieval_db.py tests/test_retrieval_au_db.py tests/test_routing_db.py
