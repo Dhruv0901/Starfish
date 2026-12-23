@@ -107,7 +107,7 @@ def take(semaphore, count):
 
 
 class Shoppers:
-    """Requests in flight at the same time. result() joins them all."""
+    """Requests in flight at the same time. results() joins them and waits for their own traces."""
 
     def __init__(self, server):
         self.server, self.threads, self.answers = server, [], []
@@ -123,8 +123,10 @@ class Shoppers:
         for t in self.threads:
             t.join(15)
             assert not t.is_alive()
-        records = self.server.wait_for_traces(len(self.threads))
-        assert len(records) >= len(self.threads)
+        request_ids = {envelope["request_id"] for _, envelope in self.answers}
+        assert len(request_ids) == len(self.threads)
+        records = self.server.wait_for_traces(len(request_ids), request_ids=request_ids)
+        assert len(records) == len(request_ids) and {r["request_id"] for r in records} == request_ids
         return self.answers, records
 
 
@@ -216,6 +218,7 @@ def test_mock_mode_and_the_command_line_never_touch_the_cache(tmp_path, monkeypa
     request = json.loads((ROOT / "examples" / "request.json").read_text(encoding="utf-8"))
     http = server_module.BoundedThreadingHTTPServer(("127.0.0.1", 0), server_module.make_handler(
         CannedMockProvider(), "mock", trace_path, cache=cache))
+    http.daemon_threads = False  # server_close must wait for the handler's post-response trace
     threading.Thread(target=http.serve_forever, args=(0.01,), daemon=True).start()
     try:
         assert LiveServer.send(SimpleNamespace(server=http), json.dumps(request).encode())[0] == 200
@@ -233,7 +236,7 @@ def test_only_what_normalisation_ignores_is_shared(start):
     cache = SearchCache("model")
     server = start("off", provider=FakeClaude(SIX), cache=cache)
     for body in (b'{"prompt": "milk"}', b'{"top_n": 5, "prompt": "  milk\\n"}', b'{"prompt": "milk", "top_n": 5}'):
-        assert server.send(body)[1]["data"]["returned_n"] == 5
+        assert server.ask_body(body)[1]["data"]["returned_n"] == 5
     assert server.provider.calls == 1
     for top_n in (1, 6, 10):  # a longer or shorter list is a different request, never a slice of another
         for _ in range(2):
@@ -631,8 +634,10 @@ def test_a_follower_stops_waiting_without_a_second_call(start):
     assert (status, envelope["error"]["code"], envelope["error"]["retryable"]) == (502, "UPSTREAM_ERROR", True)
     assert cache_of(trace) == ("coalesced", "model", "wait_timeout") and trace["attempt_count"] == 0 and trace["cache_wait_ms"] >= 200
     provider.gates["milk"].set()
-    [(status, _)], _ = leader.results()  # the call it gave up on still serves its own request, and later ones
-    assert status == 200 and server.ask("milk")[2]["cache_status"] == "hit" and provider.calls == 1
+    [(status, answer)], [miss] = leader.results()
+    assert status == 200 and miss["request_id"] == answer["request_id"] != trace["request_id"]
+    assert miss["cache_status"] == "miss" and miss["cache_stored"] is True
+    assert server.ask("milk")[2]["cache_status"] == "hit" and provider.calls == 1
 
 
 def test_the_wait_counts_from_the_requests_arrival_and_ends_before_the_app_gives_up():
