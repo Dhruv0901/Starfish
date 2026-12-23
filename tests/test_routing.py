@@ -194,8 +194,9 @@ def test_code_rate_limit_and_health_checks_come_before_retrieval(start):
 @pytest.mark.parametrize("mode, calls", [("off", 1), ("shadow", 2), ("serve", 1)])
 def test_the_smoke_command_proves_each_route(start, monkeypatch, capsys, mode, calls):
     monkeypatch.setenv("STARFISH_TESTER_CODE", CODE)
-    monkeypatch.setattr(smoke.time, "sleep", lambda s: server.wait_for_traces(2 + (mode != "off")))
     server = start(mode)
+    # Replace only the smoke command's sleep. The trace poller itself needs time.sleep.
+    monkeypatch.setattr(smoke, "time", SimpleNamespace(sleep=lambda _: server.wait_for_traces(2 + (mode != "off"))))
     origin = f"http://127.0.0.1:{server.server.server_address[1]}"
     args = [origin, "--retrieval-mode", mode, "--traces", str(server.trace_path)]
     assert smoke.main(args) == 0 and server.provider.calls == calls

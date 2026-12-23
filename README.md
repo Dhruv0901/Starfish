@@ -114,7 +114,7 @@ $env:PYTHONPATH = "src"
 .venv\Scripts\python -m pytest tests -k retrieval
 ```
 
-- `seed` applies pending migrations through `003_au_evidence.sql` in place. It preserves branded rows,
+- `seed` applies pending migrations through `004_search_cache_invalidation.sql` in place. It preserves branded rows,
   archives replaced listing observations and refreshes vectors affected by inherited text edits.
   Run it once before a dry run on an older database.
 - `import-au` validates the whole file first, then upserts it in one transaction. A partial file only updates;
@@ -148,6 +148,20 @@ Claude in exactly one call. Results, limits and the Render rollout steps:
 `shadow` and `serve` also need `requirements-retrieval.txt` and the cached model. Load the catalogue with
 `Scripts/load_catalogue.py`; the server never migrates, seeds or downloads anything. The CLI and mock mode ignore
 these variables.
+
+### Search cache (Step 3.4)
+
+With `STARFISH_SEARCH_CACHE_MODE`, the live server can reuse a recent answer to the same request instead of searching
+or calling Claude again. It is off by default, lives in one process's memory and is empty after a restart. Claude's
+answers are reused only for the plain grocery requests listed in `data/search-cache-policy.toml`, because every tester
+shares one code. Results, limits, trial and rollback steps: [docs/step-3.4-search-cache.md](docs/step-3.4-search-cache.md).
+
+| Value | Effect |
+| --- | --- |
+| `off` (default) | Every search is answered afresh, as before |
+| `model` | Reuses Claude's answers to listed requests for 60 seconds and shares one call between simultaneous ones. Needs no database |
+| `catalogue` | With retrieval `serve`, reuses catalogue answers for 300 seconds after checking the database each time |
+| `both` | Both of the above |
 
 ## Mobile app (`mobile/`)
 
@@ -289,12 +303,14 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
 | Scripts/au_snapshot.py, Scripts/au_compare.py | Isolated database runs and paired aggregate reports |
 | Scripts/load_catalogue.py | Controlled, verified catalogue load for the live API's database |
 | Scripts/routing_bench.py | Step 3.3 HTTP benchmark: `off`, `shadow` and `serve` with a fake Claude |
+| src/shopping_assistant/search_cache.py | Step 3.4 bounded in-memory reuse of recent answers, off by default |
+| Scripts/cache_bench.py | Step 3.4 HTTP benchmark: search cache off against on, with a scripted Claude |
 | Scripts/render_build_retrieval.sh | Opt-in Render build with the retrieval packages and the model |
 | src/shopping_assistant/retrieval_au_bench.py | Step 3.2 branded benchmark: exact-variant Top-1, Hit@6, MRR@6, absent requests |
-| data/ | Illustrative seed catalogue, the Coles starter batch and the fixed retrieval and routing benchmark cases |
+| data/ | Illustrative seed catalogue, the Coles starter batch, the reviewed search cache list and the fixed retrieval and routing benchmark cases |
 | migrations/, compose.yaml | Retrieval schema and the local PostgreSQL + pgvector database |
 | requirements-retrieval.txt | Optional pinned retrieval dependencies (Render's default build leaves them out) |
-| docs/ | Step 3.1 through 3.3 results and setup |
+| docs/ | Step 3.1 through 3.4 results and setup |
 | prompts/ | Runtime system prompt sent to the model |
 | schemas/ | Request, model-output and public-response contracts |
 | examples/ | Mock request/output and sample envelopes |

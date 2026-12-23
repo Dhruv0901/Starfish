@@ -1,0 +1,22 @@
+# Step 3.4: the only requests whose Claude answer may be reused by, or shared with, another tester.
+#
+# The tester code is shared, so a cached answer has no owner. A request is listed here only when it is a plain grocery
+# item that says nothing about who is asking. It must match exactly after outer spaces are trimmed: case, spelling and
+# inner spaces all count, so "milk" and "Milk" are two entries.
+#
+# To add one: a person reads it and confirms that it names a common product and nothing else. Leave out allergies,
+# diets, health, ages, religion, names, places, occasions, budgets and lists. Never copy entries from logs or traces,
+# and never generate them. Change it in a reviewed commit and restart the server; any edit here also changes every key.
+reviewed = 2026-12-23
+prompts = [
+  # Named in the Step 3.4 brief.
+  "milk", "Bananas", "printer paper", "Tim Tam Double Coat 200g",
+  # Household staples, typed as a phone keyboard would (capitalised) and in lower case.
+  "Milk", "bananas", "Printer paper",
+  "bread", "Bread", "butter", "Butter", "eggs", "Eggs", "cheese", "Cheese",
+  "apples", "Apples", "carrots", "Carrots", "potatoes", "Potatoes", "onions", "Onions", "tomatoes", "Tomatoes",
+  "rice", "Rice", "pasta", "Pasta", "flour", "Flour", "sugar", "Sugar", "salt", "Salt",
+  "tea", "Tea", "coffee", "Coffee", "orange juice", "Orange juice",
+  "toilet paper", "Toilet paper", "paper towel", "Paper towel", "dishwashing liquid", "Dishwashing liquid",
+  "laundry powder", "Laundry powder", "garbage bags", "Garbage bags",
+]

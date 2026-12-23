@@ -44,7 +44,7 @@ def conn(catalogue):
     from shopping_assistant.retrieval import migrate, seed
 
     with _fresh("starfish_test_au") as c:
-        assert migrate(c) == ["001_catalogue.sql", "002_au_catalogue.sql", "003_au_evidence.sql"] and migrate(c) == []
+        assert migrate(c) == ["001_catalogue.sql", "002_au_catalogue.sql", "003_au_evidence.sql", "004_search_cache_invalidation.sql"] and migrate(c) == []
         assert seed(c, catalogue)["branded_embedded"] == 0
         yield c
 
@@ -67,7 +67,7 @@ def test_upgrade_keeps_an_existing_step_31_database(catalogue):
         c.execute("CREATE TABLE schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())")
         c.execute("INSERT INTO schema_migrations (name) VALUES ('001_catalogue.sql')")
         c.execute(_UPSERT_PRODUCT, _product_row(catalogue[0]))
-        assert migrate(c) == ["002_au_catalogue.sql", "003_au_evidence.sql"] and migrate(c) == []
+        assert migrate(c) == ["002_au_catalogue.sql", "003_au_evidence.sql", "004_search_cache_invalidation.sql"] and migrate(c) == []
         assert c.execute("SELECT id FROM products").fetchall() == [(catalogue[0]["id"],)]
         assert c.execute("SELECT count(*) FROM branded_products").fetchone()[0] == 0
 
@@ -339,7 +339,7 @@ def test_upgrade_from_002_with_observed_rows(catalogue, tmp_path, monkeypatch):
             r.seed(c, catalogue)
             import_batch(c, RAW)
         before = snapshot(c)
-        assert r.migrate(c) == ["003_au_evidence.sql"] and not r.migrate(c)
+        assert r.migrate(c) == ["003_au_evidence.sql", "004_search_cache_invalidation.sql"] and not r.migrate(c)
         assert snapshot(c) == before
 
 
