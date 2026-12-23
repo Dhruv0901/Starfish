@@ -19,6 +19,10 @@
       "extends": "preview",
       "env": { "EXPO_PUBLIC_SEARCH_MODE": "live" }
     },
+    "preview-live-timing": {
+      "extends": "preview-live",
+      "env": { "EXPO_PUBLIC_SEARCH_MODE": "live", "EXPO_PUBLIC_STARFISH_TIMING": "preview-live-timing" }
+    },
     "production-live": {
       "extends": "production",
       "env": { "EXPO_PUBLIC_SEARCH_MODE": "live" }

@@ -1,0 +1,57 @@
+# Step 3.5: the frozen public cases for Scripts/e2e_bench.py and tests/test_e2e.py. All synthetic, none from a shopper.
+#
+# products   what the scripted Claude answers, as [name, description]. Retrieval off must show exactly this.
+# catalogue  what retrieval serve must show instead, from snapshot S0. Then no Claude call is made.
+# filtered   what is left in serve after the shopper's constraints are applied to `products`.
+# fault      how the scripted Claude fails.
+# Cases with the same product and another pack exist on purpose: a wrong replay then shows a wrong pack.
+
+# Sent twice each, in this order. Only the first three are on data/search-cache-policy.toml.
+control = ["milk", "Milk", "Tim Tam Double Coat 200g",
+           "Milk for my coffee", "Gluten-free pasta", "Snacks for school lunchboxes", "Something to clean the dishes"]
+# Sent once each after the control, and the allergy request twice. None may ever be a stored Claude answer.
+variants = ["Weet-Bix 575g", "Weet-Bix 1.2 kg", "Weet-Bix not 575g", "Weet-Bix not multigrain in a 575g pack",
+            "Tim Tams without caramel", "printer paper", "biscuits for a peanut allergy", "biscuits for a peanut allergy"]
+
+[cases."milk"]
+products = [["Full cream milk", "Full cream dairy milk, 1 L bottle."], ["Lite milk", "Reduced fat dairy milk, 2 L bottle."]]
+[cases."Milk"]
+products = [["Full cream milk", "Full cream dairy milk, 3 L bottle."]]
+[cases."Tim Tam Double Coat 200g"]
+products = [["Tim Tam Double Coat", "Chocolate biscuits with a second coat of chocolate, 200 g pack."]]
+catalogue = [["Arnott's Tim Tam Double Coat", "Double Coat chocolate biscuits, 200 g pack."]]
+[cases."Milk for my coffee"]
+products = [["Barista oat milk", "Oat drink that froths well, 1 L carton."], ["Full cream milk", "Full cream dairy milk, 2 L bottle."]]
+[cases."Gluten-free pasta"]
+products = [["Gluten-free penne", "Corn and rice pasta, 500 g pack."]]
+filtered = [["Gluten-free penne", "Corn and rice pasta, 500 g pack. Check the label: dietary suitability isn't confirmed."]]
+[cases."Snacks for school lunchboxes"]
+products = [["Muesli bars", "Oat bars, box of 6."], ["Rice crackers", "Plain rice crackers, 100 g pack."]]
+[cases."Something to clean the dishes"]
+products = [["Dishwashing liquid", "Lemon washing-up liquid, 500 mL bottle."]]
+
+[cases."Weet-Bix 575g"]
+products = [["Weet-Bix", "Wheat breakfast biscuits, 575 g pack."]]
+[cases."Weet-Bix 1.2 kg"]
+products = [["Weet-Bix", "Wheat breakfast biscuits, 1.2 kg pack."]]
+[cases."Weet-Bix not 575g"]
+products = [["Weet-Bix", "Wheat breakfast biscuits, 1.2 kg pack."]]
+[cases."Weet-Bix not multigrain in a 575g pack"]
+products = [["Weet-Bix", "Wheat breakfast biscuits, 575 g pack."]]
+[cases."Tim Tams without caramel"]
+products = [["Tim Tam Original", "Chocolate biscuits, 200 g pack."]]
+[cases."printer paper"]
+products = [["Copy paper", "A4 printer paper, 500 sheets."], ["Paper towel", "Kitchen paper towel, 2 rolls."]]
+filtered = [["Copy paper", "A4 printer paper, 500 sheets."]]
+[cases."biscuits for a peanut allergy"]
+products = [["Plain rice crackers", "Rice crackers, 100 g pack."]]
+filtered = [["Plain rice crackers", "Rice crackers, 100 g pack. Check the label: dietary suitability isn't confirmed."]]
+
+[cases."scripted empty"]
+products = []
+[cases."scripted timeout"]
+fault = "timeout"
+[cases."scripted refusal"]
+fault = "refusal"
+[cases."scripted bad json"]
+fault = "bad_json"

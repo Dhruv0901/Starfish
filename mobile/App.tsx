@@ -9,7 +9,9 @@ import { StatusBar } from 'expo-status-bar';
 import { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Alert,
   Animated,
+  AppState,
   BackHandler,
   Keyboard,
   KeyboardAvoidingView,
@@ -24,8 +26,11 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { tint } from './src/catalog';
-import { addItem, findOpen, Item, loadItems, removeItem, Removed, restoreItem, saveItems, toggleItem } from './src/list';
+import {
+  addItem, AS_TYPED, findOpen, Item, loadItems, openNamed, removeItem, Removed, restoreItem, saveItems, toggleItem,
+} from './src/list';
 import { Product, saveTesterCode, search, SEARCH_MODE, SearchResult } from './src/search';
+import { Mark, timing } from './src/timing';
 
 const C = {
   bg: '#F4F6F8',
@@ -76,27 +81,47 @@ export default function App() {
 }
 
 type Toast = { text: string; undo?: Removed };
+type Entry = { name: string; detail: string };
+type StorageState = 'ok' | 'load_failed' | 'save_failed';
 
 function Main() {
   const [items, setItems] = useState<Item[] | null>(null); // null until storage has been read
   const [screen, setScreen] = useState<'list' | 'search'>('list');
   const [toast, setToast] = useState<Toast | null>(null);
   const [flashId, setFlashId] = useState<string | null>(null);
+  const [storage, setStorage] = useState<StorageState>('ok');
+  const picked = useRef<{ mark?: Mark; items?: Item[] }>({}); // the timed pick, and the list whose save completes it
   const timers = useRef<{ toast?: ReturnType<typeof setTimeout>; flash?: ReturnType<typeof setTimeout> }>({});
   const closeSearch = useCallback(() => setScreen('list'), []); // stable, so a re-render never cancels a search
 
+  const load = useCallback(() => {
+    loadItems().then(
+      (saved) => {
+        setStorage('ok');
+        setItems(saved);
+      },
+      () => setStorage('load_failed'), // items stays null, so nothing can overwrite the list we could not read
+    );
+  }, []);
+
+  const save = useCallback(async (list: Item[]) => {
+    const ok = await saveItems(list);
+    setStorage(ok ? 'ok' : 'save_failed');
+    if (picked.current.items === list) picked.current.mark?.(ok ? 'save_complete' : 'save_failed');
+  }, []);
+
   useEffect(() => {
-    loadItems().then(setItems);
+    load();
     const t = timers.current;
     return () => {
       clearTimeout(t.toast);
       clearTimeout(t.flash);
     };
-  }, []);
+  }, [load]);
 
   useEffect(() => {
-    if (items) saveItems(items); // never before the saved list has been restored
-  }, [items]);
+    if (items) void save(items); // never before the saved list has been restored
+  }, [items, save]);
 
   const showToast = (next: Toast, ms: number) => {
     clearTimeout(timers.current.toast);
@@ -105,15 +130,18 @@ function Main() {
     AccessibilityInfo.announceForAccessibility?.(next.text);
   };
 
-  const pick = (product: { name: string; detail: string }) => {
+  /** `keep` is the open row the shopper chose to keep instead of adding this product. */
+  const pick = (product: Entry, mark?: Mark, keep?: Item) => {
     if (!items) return;
-    const result = addItem(items, product, newId());
+    const result = keep ? { items, id: keep.id, existed: true } : addItem(items, product, newId());
+    picked.current = { mark, items: result.existed ? undefined : result.items };
     setItems(result.items);
     setScreen('list');
     setFlashId(result.id);
     clearTimeout(timers.current.flash);
     timers.current.flash = setTimeout(() => setFlashId(null), 1600);
-    showToast({ text: result.existed ? `${findOpen(items, product.name)!.name} is already on your list` : `Added ${product.name.trim()}` }, 2600);
+    const name = result.items.find((i) => i.id === result.id)!.name;
+    showToast({ text: result.existed ? `${name} is already on your list` : `Added ${name}` }, 2600);
   };
 
   const remove = (id: string) => {
@@ -139,6 +167,9 @@ function Main() {
       items={items}
       flashId={flashId}
       toast={toast}
+      storage={storage}
+      onRetryStorage={() => (items ? void save(items) : load())}
+      onFlashShown={() => picked.current.mark?.('list_visible')}
       onToggle={(id) => items && setItems(toggleItem(items, id))}
       onRemove={remove}
       onUndo={undo}
@@ -163,6 +194,9 @@ function ListScreen(props: {
   items: Item[] | null;
   flashId: string | null;
   toast: Toast | null;
+  storage: StorageState;
+  onRetryStorage: () => void;
+  onFlashShown: () => void;
   onToggle: (id: string) => void;
   onRemove: (id: string) => void;
   onUndo: () => void;
@@ -174,7 +208,9 @@ function ListScreen(props: {
 
   // The list remounts after search, so the highlighted row reports its layout and is scrolled into view.
   const onRowLayout = (id: string, y: number) => {
-    if (id === flashId) scroll.current?.scrollTo({ y: Math.max(0, y - 120), animated: true });
+    if (id !== flashId) return;
+    scroll.current?.scrollTo({ y: Math.max(0, y - 120), animated: true });
+    requestAnimationFrame(props.onFlashShown);
   };
 
   return (
@@ -190,6 +226,18 @@ function ListScreen(props: {
           <Text style={styles.h1} accessibilityRole="header">Shopping list</Text>
           {items && <Text style={styles.summary}>{summaryText(items)}</Text>}
         </View>
+        {props.storage !== 'ok' && (
+          <View style={{ gap: 10 }} accessibilityLiveRegion="polite">
+            <Text style={styles.intro}>
+              {props.storage === 'load_failed'
+                ? 'Your saved list couldn’t be opened. It has not been changed.'
+                : 'Your last change isn’t saved yet. It will be lost if you close Starfish now.'}
+            </Text>
+            <Pressable onPress={props.onRetryStorage} accessibilityRole="button" style={[styles.chip, styles.retry]}>
+              <Text style={[styles.chipText, { color: '#FFFFFF', fontFamily: F.semi }]}>Try again</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
 
       <ScrollView ref={scroll} style={styles.fill} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 124 + insets.bottom }}>
@@ -238,7 +286,7 @@ function ListScreen(props: {
         )}
       </ScrollView>
 
-      <Pressable onPress={props.onAdd} accessibilityRole="button" accessibilityLabel="Add item" style={[styles.fab, { bottom: 24 + insets.bottom }]}>
+      <Pressable onPress={props.onAdd} disabled={!items} accessibilityRole="button" accessibilityLabel="Add item" style={[styles.fab, { bottom: 24 + insets.bottom }]}>
         <Icon d={PLUS} size={28} color="#FFFFFF" width={2.2} />
       </Pressable>
 
@@ -256,17 +304,22 @@ function ListScreen(props: {
   );
 }
 
-type Phase = { kind: 'idle' } | { kind: 'loading' } | { kind: 'done'; result: SearchResult };
+type Phase = { kind: 'idle' } | { kind: 'loading' } | { kind: 'done'; result: SearchResult; mark: Mark; seq: number };
 
-function SearchScreen({ items, onPick, onBack }: { items: Item[]; onPick: (p: { name: string; detail: string }) => void; onBack: () => void }) {
+function SearchScreen({ items, onPick, onBack }: {
+  items: Item[];
+  onPick: (product: Entry, mark?: Mark, keep?: Item) => void;
+  onBack: () => void;
+}) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const input = useRef<ComponentRef<typeof TextInput>>(null);
-  const run = useRef({ seq: 0, controller: null as AbortController | null, inFlight: null as string | null, picked: false });
+  const run = useRef({ seq: 0, controller: null as AbortController | null, inFlight: null as string | null, picked: false, mark: null as Mark | null });
 
-  const cancel = useCallback(() => {
+  const cancel = useCallback((why: 'cancelled' | 'superseded' = 'cancelled') => {
+    if (run.current.inFlight) run.current.mark?.(why);
     run.current.seq++; // any response still on its way is now stale
     run.current.controller?.abort();
     run.current.controller = null;
@@ -292,22 +345,32 @@ function SearchScreen({ items, onPick, onBack }: { items: Item[]; onPick: (p: { 
     };
   }, [back, cancel]);
 
+  useEffect(() => {
+    if (!timing.enabled) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background' && run.current.inFlight) run.current.mark?.('backgrounded');
+    });
+    return () => sub.remove();
+  }, []);
+
   const submit = async (text: string) => {
     const q = text.trim();
     if (!q || run.current.inFlight === q) return; // empty input, or the same search is already running
-    cancel();
+    const mark = timing.start(); // before anything is awaited: this is the tap
+    cancel('superseded');
     const mine = run.current.seq;
+    run.current.mark = mark;
     const controller = new AbortController();
     run.current.controller = controller;
     run.current.inFlight = q;
     setQuery(q);
     setSubmitted(q);
     setPhase({ kind: 'loading' });
-    const result = await search(q, controller.signal);
+    const result = await search(q, controller.signal, mark);
     if (mine !== run.current.seq) return;
     run.current.controller = null;
     run.current.inFlight = null;
-    setPhase({ kind: 'done', result });
+    setPhase({ kind: 'done', result, mark, seq: mine });
   };
 
   const onChange = (text: string) => {
@@ -318,12 +381,32 @@ function SearchScreen({ items, onPick, onBack }: { items: Item[]; onPick: (p: { 
     }
   };
 
-  const choose = (product: { name: string; detail: string }) => {
-    if (run.current.picked) return; // a second tap before the list appears
+  const choose = (product: Entry, mark?: Mark) => {
+    if (run.current.picked) return; // a second tap before the list or the question appears
     run.current.picked = true;
-    Keyboard.dismiss();
-    cancel();
-    onPick(product);
+    const finish = (keep?: Item) => {
+      mark?.('pick');
+      Keyboard.dismiss();
+      cancel();
+      onPick(product, mark, keep);
+    };
+    const open = openNamed(items, product.name);
+    if (!open.length || findOpen(items, product)) return finish();
+    // Same name, other details: it may be another pack, and only the shopper knows which one they want.
+    Alert.alert(
+      `${open[0].name} is already on your list`,
+      `On your list: ${open.map((i) => i.detail).join(' / ')}\n\nYou chose: ${product.detail}`,
+      [
+        { text: 'Keep what I have', onPress: () => finish(open[0]) },
+        { text: 'Add as well', onPress: () => finish() },
+      ],
+      { cancelable: true, onDismiss: () => (run.current.picked = false) },
+    );
+  };
+
+  // Keyed to the attempt that produced this screen, so a later search cannot complete an earlier timer.
+  const shown = (stage: 'usable' | 'terminal', outcome: 'results' | 'empty' | 'needs_code' | 'error') => () => {
+    if (phase.kind === 'done') requestAnimationFrame(() => phase.mark(stage, { outcome }));
   };
 
   const customName = submitted ? submitted.charAt(0).toUpperCase() + submitted.slice(1) : '';
@@ -401,7 +484,7 @@ function SearchScreen({ items, onPick, onBack }: { items: Item[]; onPick: (p: { 
         )}
 
         {phase.kind === 'done' && phase.result.ok && (
-          <View style={{ gap: 12 }}>
+          <View key={phase.seq} style={{ gap: 12 }} onLayout={phase.result.products.length ? undefined : shown('terminal', 'empty')}>
             <Status
               text={
                 phase.result.products.length
@@ -409,19 +492,21 @@ function SearchScreen({ items, onPick, onBack }: { items: Item[]; onPick: (p: { 
                   : `No close matches for “${submitted}”`
               }
             />
-            {phase.result.products.map((p) => (
-              <ResultRow key={p.name} product={p} onList={!!findOpen(items, p.name)} onPress={() => choose(p)} />
+            {phase.result.products.map((p, i) => (
+              <ResultRow key={p.name} product={p} onList={!!findOpen(items, p)} onPress={() => choose(p, phase.mark)}
+                onLayout={i ? undefined : shown('usable', 'results')} />
             ))}
             <AddAsTyped
               hint={phase.result.products.length ? 'Not quite right?' : 'You can still add it to your list:'}
               name={customName}
-              onPress={() => choose({ name: customName, detail: 'Added as typed' })}
+              onPress={() => choose({ name: customName, detail: AS_TYPED })}
             />
           </View>
         )}
 
         {phase.kind === 'done' && !phase.result.ok && (
-          <View style={{ gap: 12, paddingHorizontal: 8 }} accessibilityLiveRegion="polite">
+          <View key={phase.seq} style={{ gap: 12, paddingHorizontal: 8 }} accessibilityLiveRegion="polite"
+            onLayout={shown('terminal', phase.result.needsCode ? 'needs_code' : 'error')}>
             <Text style={styles.h2}>Search didn’t work</Text>
             <Text style={styles.intro}>{phase.result.message}</Text>
             {phase.result.needsCode && (
@@ -437,7 +522,7 @@ function SearchScreen({ items, onPick, onBack }: { items: Item[]; onPick: (p: { 
                 <Text style={[styles.chipText, { color: '#FFFFFF', fontFamily: F.semi }]}>Retry</Text>
               </Pressable>
             )}
-            <AddAsTyped hint="Or add it without searching:" name={customName} onPress={() => choose({ name: customName, detail: 'Added as typed' })} />
+            <AddAsTyped hint="Or add it without searching:" name={customName} onPress={() => choose({ name: customName, detail: AS_TYPED })} />
           </View>
         )}
       </ScrollView>
@@ -485,11 +570,12 @@ function Skeletons() {
   );
 }
 
-function ResultRow({ product, onList, onPress }: { product: Product; onList: boolean; onPress: () => void }) {
+function ResultRow({ product, onList, onPress, onLayout }: { product: Product; onList: boolean; onPress: () => void; onLayout?: () => void }) {
   const [bg, ink] = tint(product.category);
   return (
     <Pressable
       onPress={onPress}
+      onLayout={onLayout}
       accessibilityRole="button"
       accessibilityLabel={onList ? `${product.name}, already on your list` : `Add ${product.name}, ${product.meta}, to your list`}
       style={({ pressed }) => [styles.result, pressed && { backgroundColor: C.bg }]}
