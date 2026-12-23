@@ -22,6 +22,7 @@ import threading
 import time
 import urllib.request
 from collections import Counter
+from itertools import batched
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -353,6 +354,13 @@ def lifecycle(on, retrieval, move_generation, failures, rounds):
 
 def arithmetic(folder, failures):
     """Retrieval off, an invented list of 100 requests and a frozen clock, so every count is known in advance."""
+    def run(side, prompts):
+        # This control checks counts only. Let each group finish logging before slow writes fill the 32 HTTP slots.
+        samples = []
+        for group in batched(prompts, 20):
+            samples.extend(side.attach([side.ask(p) for p in group]))
+        return samples
+
     names_ = [f"synthetic item {n}" for n in range(100)]
     policy = folder / "synthetic-policy.toml"
     policy.write_text(f"prompts = {json.dumps(names_)}\n", encoding="utf-8")
@@ -360,7 +368,7 @@ def arithmetic(folder, failures):
     for label, prompts, wanted in (("20 requests, 5 times each", names_[:20] * 5, (100, 20, 80)), ("100 different requests", names_, (100, 100, 0))):
         off = Side(folder, f"arith-off-{len(out)}", "off", "off")
         on = Side(folder, f"arith-on-{len(out)}", "off", "model", policy_path=policy, clock=Clock(frozen=True))
-        a, b = off.attach([off.ask(p) for p in prompts]), on.attach([on.ask(p) for p in prompts])
+        a, b = run(off, prompts), run(on, prompts)
         compare(a, b, failures, label)
         got = off.provider.calls, on.provider.calls, sum(s["trace"]["cache_status"] == "hit" for s in b)
         out[label] = dict(zip(("calls_off", "calls_on", "hits"), got))
