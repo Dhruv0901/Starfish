@@ -19,6 +19,7 @@ PICNIC = [
 
 class FakeClaude:
     """Counts calls and answers with `products`, however many were asked for. Can fail like the real adapter."""
+    model_id, max_tokens, timeout = "fake-model", 2048, 30
 
     def __init__(self, products=PICNIC, error=None, stop_reason="end_turn", text=None):
         self.products, self.error, self.stop_reason, self.text = products, error, stop_reason, text

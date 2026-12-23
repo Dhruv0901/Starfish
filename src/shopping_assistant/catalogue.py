@@ -11,12 +11,13 @@ import queue
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from . import retrieval
 from .errors import AppError
 from .retrieval_au import BRANDED_VERSION, DeadlineExceeded, search_au
-from .routing import build_answer, decide_route, keep_constraints, named_terms
+from .routing import POLICY, build_answer, decide_route, keep_constraints, named_terms, shareable
+from .search_cache import encode, note
 from .trace import trace_fields
 
 WORKERS = 2
@@ -32,10 +33,19 @@ SELECT (SELECT (model_id, model_revision, text_format, dims) = (%s, %s, %s, %s) 
                    WHERE e.version IS DISTINCT FROM %s)
 """
 _READY_ARGS = (retrieval.MODEL_ID, retrieval.MODEL_REVISION, retrieval.TEXT_FORMAT, retrieval.DIMS, BRANDED_VERSION)
+# Step 3.4 reads readiness and the committed generation in one statement, so they describe one moment. to_jsonb keeps it
+# valid on a database without migration 004: the namespace is then null, and nothing from that database is reused.
+_STATE_SQL = f"SELECT ({_READY_SQL}), s.generation, to_jsonb(s) ->> 'cache_namespace' FROM au_index_state s"
+_ROUTE = ("reason", "retrieval_status", "engine_route")  # stored with an answer, for the trace of a later hit
+_VERSIONS = (POLICY, retrieval.MODEL_REVISION, BRANDED_VERSION)
 
 
 class IndexIncompatible(Exception):
     pass
+
+
+class CatalogueChanged(Exception):
+    """A commit landed during the search, so its reads may not belong together."""
 
 
 @dataclass
@@ -44,6 +54,8 @@ class Routed:
     trace: dict
     envelope: dict | None = None
     named: set = field(default_factory=set)  # what the request named, for keep_constraints
+    evidence: tuple | None = None  # everything about the catalogue that a reused Claude answer depends on
+    bypass: str | None = None  # or why no answer may be reused
 
 
 def connect_reader(url: str, budget_ms: int):
@@ -60,6 +72,8 @@ def _failure(exc: Exception) -> str:
     state = getattr(exc, "sqlstate", None) or ""
     if isinstance(exc, DeadlineExceeded) or state == "57014":  # query_canceled: the statement timeout
         return "budget_exhausted"
+    if isinstance(exc, CatalogueChanged):
+        return "catalogue_changed"
     if isinstance(exc, IndexIncompatible) or state.startswith("42"):  # e.g. a table that was never migrated
         return "index_incompatible"
     if isinstance(exc, ImportError):
@@ -110,18 +124,23 @@ class CatalogueRouter:
         while not self.idle.empty():
             self.idle.get_nowait().close()
 
-    def route(self, request: dict, respond) -> Routed:
-        """Never raises. `respond(answer)` turns a catalogue answer into a validated envelope, inside the budget."""
+    def route(self, request: dict, respond, cache=None) -> Routed:
+        """Never raises. `respond(answer)` turns a catalogue answer into a validated envelope, inside the budget.
+
+        `cache` (search_cache.SearchCache) is only consulted in serve, on database state read for this request."""
         started = time.perf_counter()
         deadline = started + self.budget
-        trace = trace_fields(self.mode) | {"model_ready": self.model == "ready", "would_serve": False}
+        watched = cache if cache and self.mode == "serve" and cache.watches(request["prompt"]) else None
+        trace = trace_fields(self.mode, cache is not None) | {"model_ready": self.model == "ready", "would_serve": False}
+        if cache:  # what is true if no cache is consulted below, or later for Claude's answer
+            note(trace, None, "bypass", "shadow" if self.mode != "serve" else "catalogue_answer")
         signals, timings, result = {}, {}, {}
         if self.model != "ready":
             reason = self.model
         elif not self.slots.acquire(timeout=min(QUEUE_SECONDS, self.budget)):
             reason = "pool_saturated"
         else:
-            job = self.workers.submit(self._work, request, respond, started, deadline, signals, timings)
+            job = self.workers.submit(self._work, request, respond, started, deadline, signals, timings, watched)
             job.add_done_callback(lambda _: self.slots.release())  # when the work ends, not when we stop waiting
             try:
                 result = job.result(timeout=max(0, deadline - time.perf_counter()))
@@ -130,21 +149,54 @@ class CatalogueRouter:
                 job.cancel()
                 reason = "budget_exhausted"
         stages = {**signals.get("timings", {}), **timings}  # copied: an abandoned worker may still be adding to them
-        sql = [stages[k] for k in ("ready_ms", "index_ms", "keyword_db_ms", "semantic_db_ms") if k in stages]
+        sql = [stages[k] for k in ("ready_ms", "index_ms", "keyword_db_ms", "semantic_db_ms", "recheck_ms")
+               if k in stages]
         trace |= {k: result.get(k) for k in ("retrieval_status", "engine_route")}
         trace |= {k: stages.get(k) for k in ("pool_ms", "encode_ms", "fusion_ms", "format_ms")}
         trace |= {"route_reason": reason, "retrieval_degraded": result.get("degraded", True),
                   "would_serve": "envelope" in result, "sql_ms": round(sum(sql), 3) if sql else None,
                   "retrieval_ms": round((time.perf_counter() - started) * 1000, 3)}
-        return Routed(trace, result.get("envelope"), result.get("named", set()))
+        routed = Routed(trace, result.get("envelope"), result.get("named", set()))
+        if watched:
+            self._record(watched, routed, result)
+        return routed
+
+    def _record(self, cache, routed: Routed, result: dict) -> None:
+        """Runs in the request's own thread, and only on a result it accepted in time. An abandoned worker never gets here."""
+        trace, found, state = routed.trace, result.get("found"), result.get("state")
+        if trace["retrieval_degraded"]:
+            routed.bypass = "invalidated" if trace["route_reason"] == "catalogue_changed" else "degraded"
+        elif not state:
+            routed.bypass = "migration_missing"
+        else:
+            routed.evidence = (*_VERSIONS, *state, *(trace[k] for k in ("route_reason", "retrieval_status", "engine_route")),
+                               sorted(routed.named))
+        if not cache.catalogue:
+            return
+        if not found or (found.status == "hit" and routed.bypass):  # a hit that missed the deadline answered nothing
+            return note(trace, "catalogue", "bypass", routed.bypass)
+        note(trace, "catalogue", found.status, found.reason or routed.bypass, cache_lookup_ms=found.ms, cache_age_ms=found.age_ms)
+        if offer := result.get("offer"):
+            cache.offer("catalogue", *offer, found.epoch, trace)
+        elif found.status == "miss" and not routed.bypass:
+            trace["cache_reason"] = found.reason or ("ineligible" if trace["would_serve"] else "no_catalogue_answer")
 
     def enforce(self, output: dict, request: dict, routed: Routed) -> dict:
         output, routed.trace["suggestions_removed"] = keep_constraints(
             output, request["prompt"], request["top_n"], routed.named)
         return output
 
-    def _work(self, request, respond, started, deadline, signals, timings) -> dict:
-        conn = None
+    def _state(self, conn, timings, stage) -> tuple:
+        """(namespace, generation) of a ready database."""
+        t = time.perf_counter()
+        ready, generation, namespace = conn.execute(_STATE_SQL, _READY_ARGS).fetchone()
+        timings[stage] = round((time.perf_counter() - t) * 1000, 3)
+        if not ready:
+            raise IndexIncompatible
+        return namespace, generation
+
+    def _work(self, request, respond, started, deadline, signals, timings, cache=None) -> dict:
+        conn = found = state = hit = None
         result = {"degraded": True}
         try:
             try:
@@ -152,24 +204,56 @@ class CatalogueRouter:
                 timings["pool_ms"] = round((time.perf_counter() - started) * 1000, 3)
                 if time.perf_counter() >= deadline:
                     raise DeadlineExceeded
-                t = time.perf_counter()
-                if not conn.execute(_READY_SQL, _READY_ARGS).fetchone()[0]:
-                    raise IndexIncompatible
-                timings["ready_ms"] = round((time.perf_counter() - t) * 1000, 3)
-                out = search_au(conn, request["prompt"], top_n=request["top_n"], mode="hybrid", fast=True,
-                                signals=signals, deadline=deadline)
+                if cache:
+                    state = self._state(conn, timings, "ready_ms")
+                    state = state if state[0] else None  # a database without migration 004
+                else:
+                    t = time.perf_counter()
+                    if not conn.execute(_READY_SQL, _READY_ARGS).fetchone()[0]:
+                        raise IndexIncompatible
+                    timings["ready_ms"] = round((time.perf_counter() - t) * 1000, 3)
+                if state and cache.catalogue:
+                    if time.perf_counter() >= deadline:
+                        raise DeadlineExceeded
+                    key = cache.key("catalogue", request, "1.1", *_VERSIONS, *state)
+                    found = cache.find(key, request["top_n"])
+                    if found.value:
+                        t = time.perf_counter()
+                        try:
+                            hit = {**{k: found.value["route"][k] for k in _ROUTE}, "envelope": respond(found.value["answer"])}
+                        except Exception:  # it no longer makes a valid response: drop it and search as usual
+                            cache.evict(key)
+                            found = replace(found, status="error", reason="corrupt", value=None, age_ms=None)
+                        timings["format_ms"] = round((time.perf_counter() - t) * 1000, 3)
+                    result["found"] = found
+                if not hit:
+                    out = search_au(conn, request["prompt"], top_n=request["top_n"], mode="hybrid", fast=True,
+                                    signals=signals, deadline=deadline)
+                    if state:
+                        if time.perf_counter() >= deadline:
+                            raise DeadlineExceeded
+                        if self._state(conn, timings, "recheck_ms") != state:
+                            raise CatalogueChanged
             finally:  # the connection is free again before any wording, and long before Claude
                 self._checkin(conn)
             t = time.perf_counter()
+            result["state"] = state
+            if hit:
+                if time.perf_counter() >= deadline:
+                    raise DeadlineExceeded
+                return result | hit | {"degraded": False}
             result |= {"retrieval_status": out["status"], "engine_route": signals["route"],
                        "named": named_terms(signals)}
             decision = decide_route(out, signals)
             result |= {"reason": decision.reason, "degraded": decision.reason in ("keyword_fallback", "malformed_result")}
             if decision.serve:
-                envelope = respond(build_answer(out, signals, decision))
+                answer = build_answer(out, signals, decision)
+                envelope = respond(answer)
                 if time.perf_counter() >= deadline:
                     raise DeadlineExceeded
                 result["envelope"] = envelope
+                if found and found.epoch is not None and shareable(request["prompt"], signals):
+                    result["offer"] = (key, encode({"answer": answer, "route": {k: result[k] for k in _ROUTE}}))
             timings["format_ms"] = round((time.perf_counter() - t) * 1000, 3)
         except Exception as exc:
             result |= {"reason": _failure(exc), "degraded": True}

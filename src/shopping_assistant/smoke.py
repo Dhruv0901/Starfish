@@ -7,6 +7,10 @@ without the code is refused (no Claude call), then makes exactly one authorised 
 source answered. The response shows the source but not the number of Claude calls, so check the traces too: pass
 --traces FILE for a local server, or save the host's logs and run again with --traces FILE --request-ids EXACT FALLBACK,
 which sends nothing.
+
+With STARFISH_SEARCH_CACHE_MODE on, an answer may be a stored one. The default prompt is never stored, so it still proves
+that Claude is reachable. If you pass a --prompt that can be stored, add --allow-cached: the trace must then show a real
+hit or shared call, and that run says nothing about Claude's health.
 """
 
 import argparse
@@ -21,6 +25,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from . import ROOT
+from .trace import reused_model_answer
 
 BISCUITS = "I remember two chocolate biscuits with a cream centre, all covered in chocolate. What might they be?"
 EXACT = "Tim Tam Double Coat 200g"  # in the tracked starter batch, so in every snapshot
@@ -45,7 +50,7 @@ def problems(status: int, envelope: dict, source: str = CLAUDE) -> list[str]:
     return found
 
 
-def trace_problems(lines, request_id: str, mode: str, prompt: str, source: str) -> list[str]:
+def trace_problems(lines, request_id: str, mode: str, prompt: str, source: str, allow_cached: bool = False) -> list[str]:
     """What the server's own record of that request contradicts. Log exports may prefix or mix in other lines."""
     record = None
     for line in lines:
@@ -57,10 +62,12 @@ def trace_problems(lines, request_id: str, mode: str, prompt: str, source: str) 
             record = found
     if record is None:
         return [f"no trace for request_id {request_id}"]
-    expected = {"retrieval_mode": mode, "answer_source": source, "attempt_count": 0 if source == "catalogue" else 1}
+    free = source == "catalogue" or (allow_cached and reused_model_answer(record))
+    expected = {"retrieval_mode": mode, "answer_source": source, "attempt_count": 0 if free else 1}
     if mode != "off":
         expected |= {"retrieval_degraded": False, "would_serve": prompt == EXACT}
-    return [f"trace {k} is {record.get(k)!r}, not {v!r} (route_reason {record.get('route_reason')!r})"
+    return [f"trace {k} is {record.get(k)!r}, not {v!r} (route_reason {record.get('route_reason')!r}, "
+            f"cache_status {record.get('cache_status')!r})"
             for k, v in expected.items() if record.get(k) != v]
 
 
@@ -83,6 +90,7 @@ def main(argv=None) -> int:
     parser.add_argument("--retrieval-mode", choices=("off", "shadow", "serve"), default="off")
     parser.add_argument("--traces", type=Path, help="JSONL traces or a saved host log to check the requests against")
     parser.add_argument("--request-ids", nargs="+", help="check these earlier requests in --traces and send nothing")
+    parser.add_argument("--allow-cached", action="store_true", help="accept a stored or shared Claude answer to --prompt")
     args = parser.parse_args(argv)
     mode = args.retrieval_mode
     searches = [] if mode == "off" else [(EXACT, "catalogue" if mode == "serve" else CLAUDE)]
@@ -91,13 +99,14 @@ def main(argv=None) -> int:
     def check_traces(request_ids):
         lines = args.traces.read_text(encoding="utf-8", errors="replace").splitlines()
         return [p for rid, (prompt, source) in zip(request_ids, searches)
-                for p in trace_problems(lines, rid, mode, prompt, source)]
+                for p in trace_problems(lines, rid, mode, prompt, source, args.allow_cached)]
 
     if args.request_ids:
         if not args.traces or len(args.request_ids) != len(searches):
             parser.error(f"--request-ids needs --traces and {len(searches)} IDs, in the order they were printed")
         found = check_traces(args.request_ids)
-        print("\n".join(f"FAIL: {p}" for p in found) or "OK: the traces confirm each route and its number of Claude calls.")
+        print("\n".join(f"FAIL: {p}" for p in found) or "OK: the traces confirm each route and its number of Claude calls."
+              + (" A stored answer does not show that Claude is reachable." if args.allow_cached else ""))
         return 1 if found else 0
     base = args.origin.rstrip("/")
     code = os.environ.get("STARFISH_TESTER_CODE", "").strip()
@@ -130,7 +139,9 @@ def main(argv=None) -> int:
         found += check_traces(request_ids)
     for problem in found:
         print("FAIL:", problem)
-    print("OK: live search verified; match request_id in the host logs." if not found else "")
+    if not found:
+        print("OK: live search verified; match request_id in the host logs."
+              + (" A stored answer does not show that Claude is reachable." if args.allow_cached else ""))
     return 1 if found else 0
 
 

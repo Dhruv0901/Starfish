@@ -3,7 +3,8 @@
     python Scripts/routing_bench.py --snapshot s0 --labels data/routing-cases.jsonl --out .starfish-local/routing-s0.json
 
 Reads STARFISH_DATABASE_URL, which must hold exactly that snapshot (Scripts/load_catalogue.py). Answers are scored from
-the public response against labels frozen beforehand, once per unique request. No timing here says how long a paid
+the public response against labels frozen beforehand, once per unique request. The search cache stays off here, whatever
+the environment says: Scripts/cache_bench.py measures it. No timing here says how long a paid
 Claude call takes. Raw output holds queries, so keep it untracked; print-out holds aggregates and failures only.
 """
 import argparse
@@ -91,6 +92,7 @@ def assess(case, mode, samples, stored):
             issues.add("answer changed between passes")
         if (source not in ("catalogue", "model_suggestion") or trace["answer_source"] != source
                 or trace["attempt_count"] != int(source == "model_suggestion")
+                or trace.get("cache_status", "disabled") != "disabled"
                 or (source == "catalogue" and mode != "serve")):
             issues.add("source, mode or provider call count disagrees")
         if source == "catalogue" and (why := verdict(case, data["products"], stored)):
@@ -180,7 +182,8 @@ def main(argv=None) -> int:
             warm = warm or round(time.perf_counter() - t, 2)
             if router.model != "ready":
                 parser.error(f"the model did not load: {router.model}")
-        servers[mode] = LiveServer(FakeClaude(), router, folder / f"{mode}.jsonl", searches_per_minute=10**9)
+        servers[mode] = LiveServer(FakeClaude(), router, folder / f"{mode}.jsonl", searches_per_minute=10**9,
+                                   cache=None)
 
     rng, rows = random.Random(args.seed), {(c["query"], m): [] for c in cases for m in MODES}
     for n in range(args.passes + 1):  # pass 0 warms the pool and is not timed
