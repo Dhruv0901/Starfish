@@ -1,7 +1,8 @@
 # Step 3.5: the frozen public cases for Scripts/e2e_bench.py and tests/test_e2e.py. All synthetic, none from a shopper.
 #
 # products   what the scripted Claude answers, as [name, description]. Retrieval off must show exactly this.
-# catalogue  what retrieval serve must show instead, from snapshot S0. Then no Claude call is made.
+# catalogue  what retrieval serve must show instead, from snapshot S0. Then no Claude call is made. The products and packs
+#            follow the labels in data/routing-cases.jsonl and data/au-regressions.jsonl and the packs in au-listings.toml.
 # filtered   what is left in serve after the shopper's constraints are applied to `products`.
 # fault      how the scripted Claude fails.
 # Cases with the same product and another pack exist on purpose: a wrong replay then shows a wrong pack.
@@ -32,14 +33,19 @@ products = [["Dishwashing liquid", "Lemon washing-up liquid, 500 mL bottle."]]
 
 [cases."Weet-Bix 575g"]
 products = [["Weet-Bix", "Wheat breakfast biscuits, 575 g pack."]]
+catalogue = [["Sanitarium Weet-Bix", "Breakfast cereal, 575 g pack."], ["Sanitarium Weet-Bix Multi-grain", "Multi-grain breakfast cereal, 575 g pack."]]
 [cases."Weet-Bix 1.2 kg"]
 products = [["Weet-Bix", "Wheat breakfast biscuits, 1.2 kg pack."]]
+catalogue = [["Sanitarium Weet-Bix", "Cereal, 1.2 kg pack."]]
 [cases."Weet-Bix not 575g"]
 products = [["Weet-Bix", "Wheat breakfast biscuits, 1.2 kg pack."]]
+catalogue = [["Sanitarium Weet-Bix", "Cereal, 1.2 kg pack."]]
 [cases."Weet-Bix not multigrain in a 575g pack"]
 products = [["Weet-Bix", "Wheat breakfast biscuits, 575 g pack."]]
+catalogue = [["Sanitarium Weet-Bix", "Breakfast cereal, 575 g pack."]]
 [cases."Tim Tams without caramel"]
 products = [["Tim Tam Original", "Chocolate biscuits, 200 g pack."]]
+catalogue = [["Arnott's Tim Tam Double Coat", "Double Coat chocolate biscuits, 200 g pack."], ["Arnott's Tim Tam Original", "Original chocolate biscuits, 200 g pack."]]
 [cases."printer paper"]
 products = [["Copy paper", "A4 printer paper, 500 sheets."], ["Paper towel", "Kitchen paper towel, 2 rolls."]]
 filtered = [["Copy paper", "A4 printer paper, 500 sheets."]]
