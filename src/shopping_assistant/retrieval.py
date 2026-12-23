@@ -17,6 +17,7 @@ import math
 import os
 import re
 import sys
+import threading
 import time
 import tomllib
 from functools import cache
@@ -37,6 +38,8 @@ TS_CONFIG = "english"  # the one text-search config for documents and queries
 CANDIDATES = 20  # per method, before fusion
 RRF_K = 60
 MODES = ("keyword", "semantic", "hybrid")
+ALLOW_DOWNLOAD = True  # the live server turns this off: serving must never fetch the model
+_ENCODER = threading.Lock()  # the fast tokenizer cannot be shared by two threads at once
 # seed and import-au take every table in this one order, so they wait for each other instead of deadlocking.
 LOCK_ALL = ("LOCK TABLE products, product_embeddings, embedding_version, branded_products, listings, branded_embeddings"
             " IN EXCLUSIVE MODE")
@@ -97,12 +100,15 @@ def load_model():
     try:
         return SentenceTransformer(MODEL_ID, revision=MODEL_REVISION, device="cpu", local_files_only=True)
     except OSError:  # not cached yet: the first seed downloads the pinned revision
+        if not ALLOW_DOWNLOAD:
+            raise
         return SentenceTransformer(MODEL_ID, revision=MODEL_REVISION, device="cpu")
 
 
 def encode(texts: list[str]) -> list[list[float]]:
     """Unit-length embeddings, batch-encoded locally on the CPU."""
-    vectors = load_model().encode(texts, batch_size=64, normalize_embeddings=True, show_progress_bar=False)
+    with _ENCODER:
+        vectors = load_model().encode(texts, batch_size=64, normalize_embeddings=True, show_progress_bar=False)
     return vectors.tolist()
 
 

@@ -2,8 +2,10 @@
 
 A Python harness (CLI and a thin HTTP endpoint) that turns a rough shopping description into a short
 interpretation and up to N ranked product suggestions, as validated JSON, plus the Starfish
-shopping-list app for Android and iOS in `mobile/`. One Claude API call per live run. Suggestions are
-written by the model and unverified: there are no prices, stock or store data.
+shopping-list app for Android and iOS in `mobile/`. At most one Claude API call per live run. Suggestions are
+written by the model and unverified: there are no prices, stock or store data. The live server can answer some
+requests from its Australian catalogue instead; that is off by default
+([Catalogue answers](#catalogue-answers-in-the-live-api-step-33)).
 
 ## Python setup (Windows)
 
@@ -43,6 +45,11 @@ returns the same public envelope as the CLI. Status is 200 for ok, 400 for `INVA
 The server is plain HTTP and keeps the Anthropic key in its own environment; deploy it behind HTTPS.
 `--trace-file /dev/stdout` sends the trace lines (metadata only, no shopping text) to the host's logs.
 
+Contract versions: Claude's answers, mock answers and errors use `schema_version` `"1.0"`
+(`schemas/public-response.schema.json`). A catalogue answer uses `"1.1"` with `product_source: "catalogue"`
+(`schemas/catalogue-response.schema.json`) and otherwise has the same keys. Only `STARFISH_RETRIEVAL_MODE=serve`
+sends it. A client that accepts only `"1.0"` must be updated first; the Starfish app reads both.
+
 **Tester code (private test access).** When `STARFISH_TESTER_CODE` is set, `POST /recommendations` needs
 a matching `X-Starfish-Tester-Code` header. A missing or wrong code gets 401 before the harness runs, so
 it makes no Claude call (`attempt_count: 0` in the trace). Live mode refuses to start without a code.
@@ -56,8 +63,7 @@ final cost ceiling. Demo builds call no server.
 
 Search over an illustrative 150-product catalogue (`data/catalogue.toml`) that runs entirely on this
 machine: PostgreSQL full-text search, pgvector cosine search with `sentence-transformers/all-MiniLM-L6-v2`
-(pinned revision, CPU) and Reciprocal Rank Fusion. It makes no Claude calls and is not wired into
-`POST /recommendations`, the app or Render. Results and analysis: [docs/step-3.1-retrieval.md](docs/step-3.1-retrieval.md).
+(pinned revision, CPU) and Reciprocal Rank Fusion. It makes no Claude calls. Results and analysis: [docs/step-3.1-retrieval.md](docs/step-3.1-retrieval.md).
 
 Needs Docker Desktop running and about 1 GB for the optional packages. The first seed downloads the
 model (about 90 MB) into `~/.cache/huggingface`; later runs load it from there without the network. From
@@ -90,7 +96,8 @@ docker compose up -d --wait
 
 Real Coles products linked to the concepts above: one branded product per brand, line and variant, and one
 listing per Coles pack. The starter batch `data/au-listings.toml` has 11 products, 12 listings and 4 concepts.
-Search runs locally and makes no Claude calls. The live API and mobile app are independent.
+Search runs locally and makes no Claude calls. The live API uses it only when
+[catalogue answers](#catalogue-answers-in-the-live-api-step-33) are switched on.
 See the [Step 3.2.1 results](docs/step-3.2.1-retrieval.md), [snapshot instructions](docs/au-snapshots.md)
 and [historical Step 3.2 report](docs/step-3.2-au-retrieval.md). After the Step 3.1 setup, run these
 commands in PowerShell at the repo root on the starter database.
@@ -122,6 +129,25 @@ $env:PYTHONPATH = "src"
   Use separate local databases for expanded batches. Keep private evidence and traces in `.starfish-local/`.
 - [Snapshot instructions](docs/au-snapshots.md) include the opt-in database tests. Those fixtures
   recreate three named test databases. Only enable them on a disposable development instance.
+
+### Catalogue answers in the live API (Step 3.3)
+
+With `STARFISH_RETRIEVAL_MODE`, the live server searches the Australian catalogue first. It answers from the
+catalogue only when stored listings support the whole request ("Tim Tam Double Coat 200g"); everything else goes to
+Claude in exactly one call. Results, limits and the Render rollout steps:
+[docs/step-3.3-routing.md](docs/step-3.3-routing.md).
+
+| Variable | Values | Effect |
+| --- | --- | --- |
+| `STARFISH_RETRIEVAL_MODE` | `off` (default) | Every search goes to Claude. No retrieval code or database is loaded. |
+| | `shadow` | Every search still goes to Claude. The trace records what the catalogue would have done. |
+| | `serve` | Supported requests are answered from the catalogue without a Claude call. |
+| `STARFISH_DATABASE_URL` | PostgreSQL URL | Required by `shadow` and `serve`. Use a role that can only read. |
+| `STARFISH_RETRIEVAL_BUDGET_MS` | 50 to 5000, default 500 | Longest a search may wait for the catalogue before going to Claude. |
+
+`shadow` and `serve` also need `requirements-retrieval.txt` and the cached model. Load the catalogue with
+`Scripts/load_catalogue.py`; the server never migrates, seeds or downloads anything. The CLI and mock mode ignore
+these variables.
 
 ## Mobile app (`mobile/`)
 
@@ -247,7 +273,9 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
 | --- | --- |
 | src/shopping_assistant/__main__.py | CLI and exit codes |
 | src/shopping_assistant/server.py | `POST /recommendations` (tester code) and `GET /healthz` over the same harness |
-| src/shopping_assistant/smoke.py | One-shot check of a deployed API |
+| src/shopping_assistant/routing.py | Whether the catalogue may answer a request, its wording, and the constraints kept on Claude's answers |
+| src/shopping_assistant/catalogue.py | Bounded catalogue search inside a live request: connections, deadline, model warm-up |
+| src/shopping_assistant/smoke.py | One-shot check of a deployed API and, with traces, of which source answered |
 | render.yaml, requirements.txt | Render Blueprint and pinned runtime dependencies |
 | src/shopping_assistant/harness.py | Fixed run sequence, envelopes, trace record |
 | src/shopping_assistant/provider.py | Provider protocol, canned mock, Anthropic adapter |
@@ -259,15 +287,18 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
 | src/shopping_assistant/retrieval_au_query.py | Query interpretation, hard constraints, ranking and confidence |
 | src/shopping_assistant/retrieval_au_stage.py, retrieval_au_research.py | Private retailer staging and independent manufacturer review |
 | Scripts/au_snapshot.py, Scripts/au_compare.py | Isolated database runs and paired aggregate reports |
+| Scripts/load_catalogue.py | Controlled, verified catalogue load for the live API's database |
+| Scripts/routing_bench.py | Step 3.3 HTTP benchmark: `off`, `shadow` and `serve` with a fake Claude |
+| Scripts/render_build_retrieval.sh | Opt-in Render build with the retrieval packages and the model |
 | src/shopping_assistant/retrieval_au_bench.py | Step 3.2 branded benchmark: exact-variant Top-1, Hit@6, MRR@6, absent requests |
-| data/ | Illustrative seed catalogue, the Coles starter batch and the fixed retrieval benchmark cases |
+| data/ | Illustrative seed catalogue, the Coles starter batch and the fixed retrieval and routing benchmark cases |
 | migrations/, compose.yaml | Retrieval schema and the local PostgreSQL + pgvector database |
-| requirements-retrieval.txt | Optional pinned retrieval dependencies (not used by Render) |
-| docs/ | Step 3.1 through 3.2.1 results and setup |
+| requirements-retrieval.txt | Optional pinned retrieval dependencies (Render's default build leaves them out) |
+| docs/ | Step 3.1 through 3.3 results and setup |
 | prompts/ | Runtime system prompt sent to the model |
 | schemas/ | Request, model-output and public-response contracts |
 | examples/ | Mock request/output and sample envelopes |
-| tests/ | Offline tests (network blocked; the server test allows loopback only); `test_retrieval_db.py` and `test_retrieval_au_db.py` are opt-in locally and run in CI's `database` job |
+| tests/ | Offline tests (network blocked; the server test allows loopback only); `test_retrieval_db.py`, `test_retrieval_au_db.py` and `test_routing_db.py` are opt-in locally and run in CI's `database` job |
 | mobile/App.tsx | List and search views |
 | mobile/src/ | Demo catalogue, search adapter, list rules and storage |
 | mobile/__tests__/ | Jest tests, including the acceptance journey through the UI |

@@ -20,6 +20,13 @@ def test_wrapper_is_server_total_minus_claude_call():
     assert result["Cold starts"] == 1 and result["Failures"] == 1
 
 
+def test_a_catalogue_answer_is_all_wrapper_time_and_no_live_call():
+    rows = [{"attempt_count": 0, "status": "ok", "server_total_ms": 40, "provider_call_ms": None}]
+    result = daily_report.summarize(date(2026, 12, 21), rows)
+    assert result["Wrapper median ms"] == 40 and result["Live calls"] == 0 and result["Successes"] == 1
+    assert "Claude call median ms" not in result
+
+
 def test_rows_without_data_are_left_out():
     old_style = [{"attempt_count": 1, "status": "ok", "elapsed_ms": 7497}]
     result = daily_report.summarize(date(2026, 11, 26), old_style)

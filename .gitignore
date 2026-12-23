@@ -17,5 +17,8 @@ AGENTS.md
 # stray venv launchers from a venv created at the repo root
 Scripts/*.exe
 
+# Embedding model packaged by Scripts/render_build_retrieval.sh
+/.models/
+
 # Private AU evidence, evaluation labels and traces
 /.starfish-local/

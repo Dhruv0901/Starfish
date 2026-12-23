@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.1",
+  "request_id": "35f3ab97-ecd6-4637-95fa-9a3b7249d93b",
+  "status": "ok",
+  "data": {
+    "interpreted_description": "Arnott's Tim Tam Double Coat, 200 g pack.",
+    "assumptions": [],
+    "requested_n": 6,
+    "returned_n": 1,
+    "provider_mode": "live",
+    "product_source": "catalogue",
+    "products": [
+      {
+        "rank": 1,
+        "name": "Arnott's Tim Tam Double Coat",
+        "description": "Double Coat chocolate biscuits, 200 g pack.",
+        "reason": "The variant and pack size match your request."
+      }
+    ],
+    "shortfall_reason": "Only one catalogue product matched both the variant and pack size."
+  },
+  "error": null
+}
