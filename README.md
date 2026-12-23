@@ -163,6 +163,17 @@ shares one code. Results, limits, trial and rollback steps: [docs/step-3.4-searc
 | `catalogue` | With retrieval `serve`, reuses catalogue answers for 300 seconds after checking the database each time |
 | `both` | Both of the above |
 
+### The whole journey, from the app to the server (Step 3.5)
+
+`Scripts/e2e_bench.py` runs the app's own search code against the real server on this PC, with a scripted Claude, and joins
+each attempt to its server trace. `Scripts/android_journey.py` drives an installed app through `adb`. Results, what is still
+unmeasured, the live trial and rollback: [docs/step-3.5-live-integration.md](docs/step-3.5-live-integration.md).
+
+```powershell
+$env:PYTHONPATH = "src"
+.venv\Scripts\python Scripts/e2e_bench.py run --out .starfish-local/step-3.5/ab   # needs Node 22.18+, makes no paid call
+```
+
 ## Mobile app (`mobile/`)
 
 Expo SDK 58, React Native 0.88, TypeScript, npm lockfile. Two views: the shopping list and a
@@ -171,7 +182,7 @@ full-screen search. The list is stored on the device (AsyncStorage). No accounts
 ```powershell
 cd mobile
 npm ci
-npm test                 # list, persistence, search adapter and UI journey tests (demo and live)
+npm test                 # list, persistence, search adapter, timing and UI journey tests (demo and live)
 npm run typecheck
 npm run export:check     # Android and iOS JS bundles from the same source, into mobile/dist
 npx expo start           # open in Expo Go or a dev build
@@ -219,8 +230,9 @@ waits 60 s, so that first search is usually slow rather than failed. Set `plan: 
 | Variable | Values | Effect |
 | --- | --- | --- |
 | `EXPO_PUBLIC_SEARCH_MODE` | `demo` (default) | Bundled 59-product catalogue, deterministic ranking, up to 6 results, works in airplane mode. Labelled "Demo search". |
-| | `live` | `POST {EXPO_PUBLIC_API_BASE_URL}/recommendations` with `top_n: 6` and the tester code header. Accepts only HTTP 200 with a `provider_mode: "live"` envelope and shows the backend's names and descriptions as suggestions. Anything else (offline, a mock server, a provider error) is an error with Add as written and, when retryable, Retry; never demo results. Waits up to 60 s, longer than the server's 30 s Claude timeout. |
+| | `live` | `POST {EXPO_PUBLIC_API_BASE_URL}/recommendations` with `top_n: 6` and the tester code header. Accepts only HTTP 200 with a complete, consistent `provider_mode: "live"` answer (`mobile/src/contract.ts`), and shows and saves the backend's names and descriptions as they are. Anything else (offline, a mock server, a provider error) is an error with Add as written and, when retryable, Retry; never demo results. Waits up to 60 s, longer than the server's 30 s Claude timeout. |
 | `EXPO_PUBLIC_API_BASE_URL` | `https://…` | Required for `live`: the bare origin, no path. On the EAS worker, `app.config.js` fails a live build whose value is missing, a placeholder or not HTTPS (EAS CLI reads the config locally before it loads EAS variables, so the check runs there, not on your PC). No secrets: it ships inside the app. |
+| `EXPO_PUBLIC_STARFISH_TIMING` | empty (default), or a build name | Internal test builds only: writes stage times to the device log, never queries, products or codes. The `preview-live-timing` profile sets it. |
 
 The variables are read at bundle time. Locally, set them in the shell or `mobile/.env` (see
 `mobile/.env.example`). For EAS builds, the profile sets the mode and the URL comes from the EAS
@@ -248,6 +260,7 @@ npx eas-cli@latest env:list --environment preview
 | --- | --- | --- | --- |
 | `preview` | APK | demo | Direct install on a tester's phone |
 | `production` | AAB | demo | Google Play internal testing |
+| `preview-live-timing` | APK | live (Claude) | `preview-live` plus stage times in the device log |
 | `preview-live`, `production-live` | APK, AAB | live (Claude) | Private live testing; needs `EXPO_PUBLIC_API_BASE_URL` in the EAS environment |
 
 From a clean checkout, as the Expo account owner:
@@ -305,18 +318,20 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
 | Scripts/routing_bench.py | Step 3.3 HTTP benchmark: `off`, `shadow` and `serve` with a fake Claude |
 | src/shopping_assistant/search_cache.py | Step 3.4 bounded in-memory reuse of recent answers, off by default |
 | Scripts/cache_bench.py | Step 3.4 HTTP benchmark: search cache off against on, with a scripted Claude |
+| Scripts/e2e_bench.py, Scripts/android_journey.py | Step 3.5 end-to-end benchmark, trace join and phone script |
+| tests/scripted_service.py, mobile/scripts/adapter-driver.mjs | The real server with a scripted Claude, and the app's search code under Node |
 | Scripts/render_build_retrieval.sh | Opt-in Render build with the retrieval packages and the model |
 | src/shopping_assistant/retrieval_au_bench.py | Step 3.2 branded benchmark: exact-variant Top-1, Hit@6, MRR@6, absent requests |
-| data/ | Illustrative seed catalogue, the Coles starter batch, the reviewed search cache list and the fixed retrieval and routing benchmark cases |
+| data/ | Illustrative seed catalogue, the Coles starter batch, the reviewed search cache list and the fixed retrieval, routing and end-to-end benchmark cases |
 | migrations/, compose.yaml | Retrieval schema and the local PostgreSQL + pgvector database |
 | requirements-retrieval.txt | Optional pinned retrieval dependencies (Render's default build leaves them out) |
-| docs/ | Step 3.1 through 3.4 results and setup |
+| docs/ | Step 3.1 through 3.5 results and setup |
 | prompts/ | Runtime system prompt sent to the model |
 | schemas/ | Request, model-output and public-response contracts |
 | examples/ | Mock request/output and sample envelopes |
 | tests/ | Offline tests (network blocked; the server test allows loopback only); `test_retrieval_db.py`, `test_retrieval_au_db.py` and `test_routing_db.py` are opt-in locally and run in CI's `database` job |
 | mobile/App.tsx | List and search views |
-| mobile/src/ | Demo catalogue, search adapter, list rules and storage |
+| mobile/src/ | Demo catalogue, search adapter, answer checks, opt-in timing, list rules and storage |
 | mobile/__tests__/ | Jest tests, including the acceptance journey through the UI |
 | mobile/app.json, mobile/eas.json | App identity and build profiles |
 | mobile/app.config.js | Fails a live build without a valid HTTPS origin |

@@ -50,9 +50,9 @@ def allow_loopback(monkeypatch):
 
 
 class LiveServer:
-    def __init__(self, provider, router, trace_path, **options):
+    def __init__(self, provider, router, trace_path, port=0, **options):
         self.provider, self.router, self.trace_path = provider, router, trace_path
-        self.server = BoundedThreadingHTTPServer(("127.0.0.1", 0), make_handler(
+        self.server = BoundedThreadingHTTPServer(("127.0.0.1", port), make_handler(
             provider, "live", trace_path=trace_path, tester_code=CODE, router=router, **options))
         threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
 
