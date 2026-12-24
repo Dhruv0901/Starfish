@@ -1,7 +1,7 @@
 """Opt-in Step 3.1 checks against real PostgreSQL + pgvector and the real model (no Claude, no downloads).
 
 Needs the Docker database, requirements-retrieval.txt, STARFISH_DATABASE_URL and a model already cached by
-one `seed`. Run with STARFISH_DB_TESTS=1 (README, Local retrieval). Each run drops and recreates the
+one `seed`. Run with STARFISH_DB_TESTS=1 (docs/setup.md, Local retrieval). Each run drops and recreates the
 separate database starfish_test, so the development data is never touched.
 """
 

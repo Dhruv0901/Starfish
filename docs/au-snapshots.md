@@ -4,7 +4,7 @@ Run these commands at the repository root in PowerShell. The [evaluation report]
 
 ## Prepare a local instance
 
-For a new checkout follow [Local retrieval in the README](../README.md#local-retrieval-step-31) to create a Python 3.12 virtual environment, install the pinned requirements, set up a **new** development database and cache MiniLM. Keep existing credentials if already configured. The snapshot helper expects an explicit loopback address and `starfish_dev` in `STARFISH_DATABASE_URL`. It creates new databases and refuses to reuse or drop a database. Use a new `--run` label for repeats.
+For a new checkout follow [Local retrieval in the setup guide](setup.md#local-retrieval-step-31) to create a Python 3.12 virtual environment, install the pinned requirements, set up a **new** development database and cache MiniLM. Keep existing credentials if already configured. The snapshot helper expects an explicit loopback address and `starfish_dev` in `STARFISH_DATABASE_URL`. It creates new databases and refuses to reuse or drop a database. Use a new `--run` label for repeats.
 
 ```powershell
 $python = (Resolve-Path .\.venv\Scripts\python.exe).Path

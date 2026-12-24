@@ -2,7 +2,7 @@
 
 Local only. No Claude calls, page fetches during search, result cache or hosted service. `POST /recommendations`,
 the live Claude path, the public schemas, the mobile app and Render are unchanged (apart from one audit fix, below),
-and nothing here measures the live app. Commands: README, "Australian branded search (Step 3.2)". Raw benchmark
+and nothing here measures the live app. Commands: [setup guide](setup.md), "Australian branded search". Raw benchmark
 report: [au-benchmark-2026-12-14.json](au-benchmark-2026-12-14.json).
 
 **Audit fixes, 14 December.** A whole-repo audit led to six fixes before commit. A named product is no longer

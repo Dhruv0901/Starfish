@@ -1,6 +1,6 @@
 """Opt-in Step 3.2 checks against real PostgreSQL + pgvector and the real model (no Claude, no downloads).
 
-Run with STARFISH_DB_TESTS=1 (README, Local retrieval). Each run drops and recreates the separate databases
+Run with STARFISH_DB_TESTS=1 (docs/setup.md, Local retrieval). Each run drops and recreates the separate databases
 starfish_test_au and starfish_test_upgrade; the development database is never touched. conftest blocks Python
 sockets here too, so a search that tried to fetch a page or call Claude would fail (libpq is not affected).
 """
