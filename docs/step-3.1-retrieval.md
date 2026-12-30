@@ -4,7 +4,7 @@ Local retrieval only: PostgreSQL full-text search, pgvector cosine search and Re
 over an illustrative catalogue. No Claude calls. `POST /recommendations`, the live Claude path, the
 mobile app, existing traces and the Render deployment are unchanged. Nothing here measures the live app.
 
-Setup and commands: README, "Local retrieval (Step 3.1)". Raw report for the run below:
+Setup and commands: [setup guide](setup.md), "Local retrieval (Step 3.1)". Raw report for the run below:
 [retrieval-benchmark-2026-12-13.json](retrieval-benchmark-2026-12-13.json).
 
 ## What was built

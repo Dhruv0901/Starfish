@@ -140,7 +140,7 @@ def connect():
     load_dotenv(ROOT / ".env", override=False)
     url = os.environ.get("STARFISH_DATABASE_URL")
     if not url:
-        raise RuntimeError("Set STARFISH_DATABASE_URL (see README, Local retrieval).")
+        raise RuntimeError("Set STARFISH_DATABASE_URL (see docs/setup.md, Local retrieval).")
     import psycopg
     return psycopg.connect(url, autocommit=True)
 
