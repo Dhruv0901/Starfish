@@ -403,4 +403,4 @@ def decide(q, products, concepts, hits, lists, top_n, *, index=None, intent=None
                for rank, (p, packs) in enumerate(kept[:top_n], 1)]
     return ({"status": status, "concept": concept, "results": results},
             {"exact_matches": hits, "named_concept": named, "rejected": rejected, "fused": fused,
-             "unresolved": unresolved, "counts": {"before": len(pool), "eligible": len(kept), "returned": len(results)}})
+             "unresolved": unresolved, "eligible": [p["id"] for p, _ in kept], "counts": {"before": len(pool), "eligible": len(kept), "returned": len(results)}})

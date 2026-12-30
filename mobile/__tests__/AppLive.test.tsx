@@ -10,6 +10,8 @@ import { saveTesterCode, TESTER_CODE_KEY } from '../src/search';
 
 const MOCK_EXAMPLE = JSON.parse(readFileSync(join(__dirname, '..', '..', 'examples', 'public-response.json'), 'utf8'));
 const PUBLIC_EXAMPLE = { ...MOCK_EXAMPLE, data: { ...MOCK_EXAMPLE.data, provider_mode: 'live' } };
+// Written by the backend's own response code; tests/test_routing.py fails if the server stops sending exactly this.
+const CATALOGUE_EXAMPLE = JSON.parse(readFileSync(join(__dirname, '..', '..', 'examples', 'catalogue-response.json'), 'utf8'));
 const mockFetch = jest.fn();
 
 jest.mock('../src/search', () => {
@@ -52,6 +54,26 @@ test('adds a product returned by the backend, in backend wording', async () => {
   await fireEvent.press(screen.getByLabelText(/^Add Oatly Oat Milk Barista Edition/));
   expect(screen.getByText('Added Oatly Oat Milk Barista Edition')).toBeTruthy();
   expect(screen.getByText('A creamy oat milk made for coffee and cereal.')).toBeTruthy();
+});
+
+test('a catalogue answer (contract 1.1) shows its pack, can be added and survives a restart', async () => {
+  await AsyncStorage.removeItem(TESTER_CODE_KEY);
+  mockFetch.mockImplementation(reply(CATALOGUE_EXAMPLE));
+  await openAndSubmit('Tim Tam Double Coat 200g');
+  await fireEvent.changeText(await screen.findByLabelText('Tester code'), 'tester-123'); // asked for first, as before
+  await fireEvent.press(screen.getByText('Save code and search'));
+  expect(await screen.findByText(/^Starfish suggests 1 product /)).toBeTruthy();
+  expect(screen.getByText('Double Coat chocolate biscuits, 200 g pack.')).toBeTruthy();
+
+  await fireEvent.press(screen.getByLabelText(/^Add Arnott's Tim Tam Double Coat/));
+  expect(screen.getByText("Added Arnott's Tim Tam Double Coat")).toBeTruthy();
+  const stored = JSON.parse((await AsyncStorage.getItem(STORAGE_KEY))!);
+  expect(stored).toMatchObject([{ name: "Arnott's Tim Tam Double Coat", detail: 'Double Coat chocolate biscuits, 200 g pack.' }]);
+
+  await screen.unmount();
+  await render(<App />);
+  expect(await screen.findByText("Arnott's Tim Tam Double Coat")).toBeTruthy();
+  expect(screen.getByText('Double Coat chocolate biscuits, 200 g pack.')).toBeTruthy();
 });
 
 test('an empty success is "No close matches", not an error', async () => {

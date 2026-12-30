@@ -2,36 +2,66 @@
 
 Reads STARFISH_TESTER_CODE from the environment or .env and never prints it. Checks /healthz, that a request
 without the code is refused (no Claude call), then makes exactly one authorised live search.
+
+--retrieval-mode shadow|serve (what the host is set to) also searches for an exact catalogue product and checks which
+source answered. The response shows the source but not the number of Claude calls, so check the traces too: pass
+--traces FILE for a local server, or save the host's logs and run again with --traces FILE --request-ids EXACT FALLBACK,
+which sends nothing.
 """
 
 import argparse
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from dotenv import load_dotenv
 
 from . import ROOT
 
 BISCUITS = "I remember two chocolate biscuits with a cream centre, all covered in chocolate. What might they be?"
+EXACT = "Tim Tam Double Coat 200g"  # in the tracked starter batch, so in every snapshot
+CLAUDE = "model_suggestion"
 
 
-def problems(status: int, envelope: dict) -> list[str]:
-    """What is wrong with an authorised live response; empty when it proves a live Claude search."""
+def problems(status: int, envelope: dict, source: str = CLAUDE) -> list[str]:
+    """What is wrong with an authorised live response; empty when it is a valid answer from `source`."""
     data = envelope.get("data") or {}
     found = []
     if status != 200 or envelope.get("status") != "ok":
         found.append(f"expected HTTP 200 ok, got {status} {envelope.get('error')}")
     if data.get("provider_mode") != "live":
         found.append(f"provider_mode is {data.get('provider_mode')!r}, not 'live'")
+    if (envelope.get("schema_version"), data.get("product_source")) != ("1.1" if source == "catalogue" else "1.0", source):
+        found.append(f"answered by {data.get('product_source')!r} (contract {envelope.get('schema_version')}), not {source!r}")
     products = data.get("products") or []
     if [p.get("rank") for p in products] != list(range(1, len(products) + 1)):
         found.append("products are not ranked 1..n")
     if not products and not data.get("shortfall_reason"):
         found.append("no products and no shortfall_reason")
     return found
+
+
+def trace_problems(lines, request_id: str, mode: str, prompt: str, source: str) -> list[str]:
+    """What the server's own record of that request contradicts. Log exports may prefix or mix in other lines."""
+    record = None
+    for line in lines:
+        try:
+            found = json.loads(line[line.index("{"):])
+        except ValueError:
+            continue
+        if found.get("request_id") == request_id:
+            record = found
+    if record is None:
+        return [f"no trace for request_id {request_id}"]
+    expected = {"retrieval_mode": mode, "answer_source": source, "attempt_count": 0 if source == "catalogue" else 1}
+    if mode != "off":
+        expected |= {"retrieval_degraded": False, "would_serve": prompt == EXACT}
+    return [f"trace {k} is {record.get(k)!r}, not {v!r} (route_reason {record.get('route_reason')!r})"
+            for k, v in expected.items() if record.get(k) != v]
 
 
 def _call(url: str, body: dict | None = None, code: str | None = None, timeout: float = 70) -> tuple[int, dict]:
@@ -49,14 +79,34 @@ def main(argv=None) -> int:
     load_dotenv(ROOT / ".env", override=False)
     parser = argparse.ArgumentParser(prog="python -m shopping_assistant.smoke")
     parser.add_argument("origin")
-    parser.add_argument("--prompt", default=BISCUITS)
+    parser.add_argument("--prompt", default=BISCUITS, help="a request Claude must answer")
+    parser.add_argument("--retrieval-mode", choices=("off", "shadow", "serve"), default="off")
+    parser.add_argument("--traces", type=Path, help="JSONL traces or a saved host log to check the requests against")
+    parser.add_argument("--request-ids", nargs="+", help="check these earlier requests in --traces and send nothing")
     args = parser.parse_args(argv)
+    mode = args.retrieval_mode
+    searches = [] if mode == "off" else [(EXACT, "catalogue" if mode == "serve" else CLAUDE)]
+    searches.append((args.prompt, CLAUDE))
+
+    def check_traces(request_ids):
+        lines = args.traces.read_text(encoding="utf-8", errors="replace").splitlines()
+        return [p for rid, (prompt, source) in zip(request_ids, searches)
+                for p in trace_problems(lines, rid, mode, prompt, source)]
+
+    if args.request_ids:
+        if not args.traces or len(args.request_ids) != len(searches):
+            parser.error(f"--request-ids needs --traces and {len(searches)} IDs, in the order they were printed")
+        found = check_traces(args.request_ids)
+        print("\n".join(f"FAIL: {p}" for p in found) or "OK: the traces confirm each route and its number of Claude calls.")
+        return 1 if found else 0
     base = args.origin.rstrip("/")
     code = os.environ.get("STARFISH_TESTER_CODE", "").strip()
     if not code:
         print("Set STARFISH_TESTER_CODE in .env (the same value as on the host) first.")
         return 2
 
+    print(f"This sends {len(searches)} authorised search(es), so at most {len(searches)} paid Claude call(s)"
+          + (". The exact product should need none." if mode == "serve" else "."))
     status, body = _call(base + "/healthz")
     print(f"GET /healthz -> {status} {body}")
     status, body = _call(base + "/recommendations", {"prompt": "milk", "top_n": 6})
@@ -65,12 +115,19 @@ def main(argv=None) -> int:
         print("FAIL: the paid route answered without a tester code.")
         return 1
 
-    status, envelope = _call(base + "/recommendations", {"prompt": args.prompt, "top_n": 6}, code)
-    data = envelope.get("data") or {}
-    print(f"POST with code -> {status} request_id={envelope.get('request_id')} provider_mode={data.get('provider_mode')}")
-    for p in data.get("products") or []:
-        print(f"  {p['rank']}. {p['name']} - {p['description']}")
-    found = problems(status, envelope)
+    found, request_ids = [], []
+    for prompt, source in searches:
+        status, envelope = _call(base + "/recommendations", {"prompt": prompt, "top_n": 6}, code)
+        data = envelope.get("data") or {}
+        request_ids.append(envelope.get("request_id"))
+        print(f"POST with code -> {status} request_id={request_ids[-1]} provider_mode={data.get('provider_mode')} "
+              f"product_source={data.get('product_source')}")
+        for p in data.get("products") or []:
+            print(f"  {p['rank']}. {p['name']} - {p['description']}")
+        found += problems(status, envelope, source)
+    if args.traces:
+        time.sleep(1)  # the server writes its trace after the response
+        found += check_traces(request_ids)
     for problem in found:
         print("FAIL:", problem)
     print("OK: live search verified; match request_id in the host logs." if not found else "")

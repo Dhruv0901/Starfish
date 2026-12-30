@@ -14,12 +14,14 @@ def _schema(name: str) -> dict:
 
 REQUEST_SCHEMA = _schema("request.schema.json")
 MODEL_SCHEMA = _schema("model-output.schema.json")
-PUBLIC_SCHEMA = _schema("public-response.schema.json")
+PUBLIC_SCHEMA = _schema("public-response.schema.json")  # v1.0: model suggestions and every error
+CATALOGUE_SCHEMA = _schema("catalogue-response.schema.json")  # v1.1: catalogue answers only
 
 _request_validator = Draft202012Validator(REQUEST_SCHEMA)
 _model_validator = Draft202012Validator(MODEL_SCHEMA)
 # format="uuid" is only an annotation unless a format checker is attached.
-_public_validator = Draft202012Validator(PUBLIC_SCHEMA, format_checker=Draft202012Validator.FORMAT_CHECKER)
+_public_validators = {version: Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
+                      for version, schema in (("1.0", PUBLIC_SCHEMA), ("1.1", CATALOGUE_SCHEMA))}
 
 
 def strict_loads(text: str):
@@ -65,13 +67,18 @@ def _bad_text(value: str, limit: int) -> bool:
 
 
 def validate_model_output(text: str, top_n: int) -> dict:
-    def fail(message):
-        return AppError("INVALID_MODEL_OUTPUT", message)
-
     try:
         output = strict_loads(text)
     except ValueError:
-        raise fail("Model output was not strict JSON.") from None
+        raise AppError("INVALID_MODEL_OUTPUT", "Model output was not strict JSON.") from None
+    return check_output(output, top_n)
+
+
+def check_output(output, top_n: int) -> dict:
+    """The rules for any answer before it gets ranks, whether Claude or the catalogue wrote it."""
+    def fail(message):
+        return AppError("INVALID_MODEL_OUTPUT", message)
+
     if any(True for _ in _model_validator.iter_errors(output)):
         raise fail("Model output did not match the expected structure.")
 
@@ -100,8 +107,9 @@ def validate_model_output(text: str, top_n: int) -> dict:
 
 
 def validate_public(envelope: dict, requested_n: int | None = None) -> None:
-    """Public schema (with UUID format checks) plus the relational rules the schema cannot express."""
-    if any(True for _ in _public_validator.iter_errors(envelope)):
+    """The schema of the envelope's version (with UUID format checks) plus the relational rules it cannot express."""
+    validator = _public_validators.get(envelope.get("schema_version"))
+    if validator is None or any(True for _ in validator.iter_errors(envelope)):
         raise AppError("INTERNAL_ERROR", "The response failed public contract validation.")
     data = envelope["data"]
     if data is None:
@@ -109,6 +117,7 @@ def validate_public(envelope: dict, requested_n: int | None = None) -> None:
     products = data["products"]
     if (data["returned_n"] != len(products)
             or data["returned_n"] > data["requested_n"]
+            or (data["returned_n"] == data["requested_n"]) != (data["shortfall_reason"] is None)
             or [p["rank"] for p in products] != list(range(1, len(products) + 1))
             or (requested_n is not None and data["requested_n"] != requested_n)):
         raise AppError("INTERNAL_ERROR", "The response failed relational contract checks.")
