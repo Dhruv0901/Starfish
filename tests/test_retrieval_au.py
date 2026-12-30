@@ -72,8 +72,8 @@ def _bad(change):
     (lambda ps: ps[0]["listings"][0].update(price="5.50"), "fields are"),
     (lambda ps: ps[0].update(price="5.50"), "fields are"),
     (lambda ps: ps[0]["listings"][0].update(title=" "), "non-blank"),
-    (lambda ps: ps[0].update(variant="Squeezy"), "not in any of its listing titles"),
-    (lambda ps: ps[0].update(claims=["dairy free"]), "not in any of its listing titles"),
+    (lambda ps: ps[0].update(variant="Squeezy"), "not supported by listing title"),
+    (lambda ps: ps[0].update(claims=["dairy free"]), "not supported by listing title"),
     (lambda ps: ps[0].update(claims=["vegan"]), "unknown claims"),
     (lambda ps: ps[0].update(concept="Yeast Spread"), "lowercase"),
     (lambda ps: ps.clear(), "no products"),
@@ -103,8 +103,9 @@ def test_folding_sizes_and_claims():
     assert parse_query("milk for coffee without dairy")["claims"] == ["dairy free"]
     assert parse_query("non-dairy milk")["claims"] == ["dairy free"]
     assert parse_query("lactose-free milk")["claims"] == ["lactose free"]  # never treated as dairy free
-    assert parse_query("gluten free Vegemite 235g") | {"grams": None} == {
-        "grams": None, "size": (235, "g"), "claims": ["gluten free"], "words": ["gluten", "free", "vegemite"],
+    parsed = parse_query("gluten free Vegemite 235g")
+    assert {k: parsed[k] for k in ("size", "claims", "words", "whole")} == {
+        "size": (235, "g"), "claims": ["gluten free"], "words": ["gluten", "free", "vegemite"],
         "whole": "glutenfreevegemite"}
 
 
@@ -146,8 +147,10 @@ def test_generic_words_and_bare_own_brands_name_nothing():
 def test_a_word_naming_something_else_stops_an_exact_match():
     for query in ("Oatly chocolate milk", "Minor Figures chocolate milk"):  # the brand alone names the product
         out = run(query)[0]
-        assert out["status"] == "candidates" and len(out["results"]) == 1
-    for query in ("Oatly", "Oatly barista oat drink 1 litre", "Vegemite without gluten", "gluten free Vegemite 235g",
+        assert out["status"] == "no_matching_listing" and out["results"] == []
+    # A brand alone does not positively identify its only listed variant.
+    assert run("Oatly")[0]["status"] == "candidates" and ids(run("Oatly")[0]) == ["oatly-barista-edition"]
+    for query in ("Oatly barista oat drink 1 litre", "Vegemite without gluten", "gluten free Vegemite 235g",
                   "Vegemite no gluten"):  # "no" is also in "Orange juice, no added sugar"
         assert run(query)[0]["status"] == "exact"  # words of the product, its concept, its pack or a claim
 
