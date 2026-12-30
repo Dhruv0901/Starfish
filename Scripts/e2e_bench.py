@@ -161,7 +161,8 @@ def join(attempts, traces, controlled=False):
             "submit_to_mapped_ms": at.get("mapped"), "submit_to_usable_ms": at.get("usable"), "submit_to_terminal_ms": at.get("terminal"),
             "prepare_ms": at.get("dispatch"), "fetch_to_decoded_ms": exchange, "map_ms": minus(at.get("mapped"), at.get("decoded")),
             "present_ms": minus(at.get("usable"), at.get("mapped")),
-            "pick_to_list_ms": minus(at.get("list_visible"), at.get("pick")), "pick_to_saved_ms": minus(at.get("save_complete"), at.get("pick")),
+            "pick_to_list_ms": minus(at.get("list_visible"), at.get("pick")), # After a failed save, the shopper decides when to try again, so there is no storage time to report.
+            "pick_to_saved_ms": None if "save_failed" in at else minus(at.get("save_complete"), at.get("pick")),
             "save_failed": "save_failed" in at,
             "server": {k: t.get(k) for k in SERVER} if t else None, "route": route(t) if t else None,
             "server_outside_calls_ms": outside_calls(t) if t else None,
@@ -279,13 +280,13 @@ def check_answer(reply, case, arm):
     return None
 
 
-def one_round(arms, order, manifest):
+def one_round(arms, order, manifest, variants):
     """Every arm gets the same searches in the same order, one after another. The arms take turns to go first."""
     out = {}
     clients = {arm["arm"]: driver(arm["origin"]) for arm in arms}
     try:
         for arm in order:
-            queries = [q for q in manifest["control"] for _ in range(2)] + manifest["variants"]
+            queries = [q for q in manifest["control"] for _ in range(2)] + (manifest["variants"] if variants else [])
             out[arm] = [(q, clients[arm].ask({"query": q})) for q in queries]
     finally:
         for c in clients.values():
@@ -321,7 +322,7 @@ def run(args):
 
         def measure(ready, n):
             order = args.arms[n % len(args.arms):] + args.arms[:n % len(args.arms)]
-            replies = one_round(ready["arms"], order, manifest)
+            replies = one_round(ready["arms"], order, manifest, delay == args.delays[0])  # a delay adds nothing to them
             medians = {}
             for arm, pairs in replies.items():
                 for i, (query, reply) in enumerate(pairs):

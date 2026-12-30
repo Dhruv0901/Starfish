@@ -201,6 +201,14 @@ def test_a_late_answer_to_a_cancelled_search_is_matched_but_never_timed():
     assert bench.summary(rows, [trace()])["warm"] == {}
 
 
+def test_a_save_repeated_by_hand_has_no_storage_time():
+    done = {"pick": 100.0, "list_visible": 120.0, "save_complete": 9000.0}
+    [failed], _ = bench.join([attempt(save_failed=130.0, **done)], [trace()])
+    [clean], _ = bench.join([attempt(**done)], [trace()])
+    assert (failed["pick_to_saved_ms"], failed["pick_to_list_ms"], failed["save_failed"]) == (None, 20.0, True)
+    assert clean["pick_to_saved_ms"] == 8900.0
+
+
 def test_cold_starts_errors_and_small_groups_are_kept_apart():
     rows, _ = bench.join([attempt()], [trace(cold_start=True)])
     report = bench.summary(rows, [trace(cold_start=True)])
