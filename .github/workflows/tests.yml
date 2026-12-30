@@ -42,3 +42,41 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run typecheck
+
+  database:
+    # The opt-in retrieval tests against PostgreSQL + pgvector and the pinned model. The database is a throwaway
+    # service container on the runner, so trust auth needs no secret.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: pgvector/pgvector:0.8.2-pg18 # same image as compose.yaml
+        env:
+          POSTGRES_USER: starfish
+          POSTGRES_DB: starfish_dev
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U starfish -d starfish_dev"
+          --health-interval 2s
+          --health-retries 30
+    env:
+      PYTHONPATH: src
+      STARFISH_DB_TESTS: "1"
+      STARFISH_DATABASE_URL: postgresql://starfish@127.0.0.1:5432/starfish_dev
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # checkout v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # setup-python v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: >-
+          pip install -r requirements.txt -r requirements-retrieval.txt pytest==9.2.0
+          --extra-index-url https://download.pytorch.org/whl/cpu
+      # pytest blocks Python sockets, so fetch the pinned model first.
+      - run: python -c "from shopping_assistant.retrieval import load_model; load_model()"
+      - run: python -m pytest tests/test_retrieval_db.py tests/test_retrieval_au_db.py

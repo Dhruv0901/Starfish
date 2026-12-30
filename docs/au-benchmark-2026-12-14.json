@@ -1,0 +1,7108 @@
+{
+  "passes": 5,
+  "top_n": 6,
+  "model_startup_ms": 62330.7,
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "logical_cpus": 8,
+    "torch_threads": 4,
+    "python": "3.12.12",
+    "torch": "2.15.0",
+    "sentence-transformers": "6.3.0",
+    "transformers": "5.27.1",
+    "psycopg": "3.3.10",
+    "postgresql": "18.4 (Debian 18.4-1.pgdg12+1)",
+    "pgvector": "0.8.2",
+    "model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "text_format": "product-text-v1",
+    "branded_version": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41/branded-text-v1"
+  },
+  "summary": {
+    "keyword": {
+      "cases": {
+        "requests": 34,
+        "top1_exact": 23,
+        "top1_exact_of": 23,
+        "hit_at_6": 34,
+        "mrr_at_6": 0.978,
+        "pack_checks": 7,
+        "pack_checks_of": 7
+      },
+      "holdout": {
+        "requests": 10,
+        "top1_exact": 7,
+        "top1_exact_of": 8,
+        "hit_at_6": 10,
+        "mrr_at_6": 0.95,
+        "pack_checks": 2,
+        "pack_checks_of": 2
+      },
+      "absent": {
+        "requests": 12,
+        "wrong_matches": 2,
+        "claimed_exact": 0
+      },
+      "latency_ms": {
+        "index_ms": {
+          "median": 7.73,
+          "p95": 24.35,
+          "samples": 280
+        },
+        "keyword_db_ms": {
+          "median": 6.36,
+          "p95": 21.14,
+          "samples": 280
+        },
+        "fusion_ms": {
+          "median": 3.98,
+          "p95": 9.09,
+          "samples": 280
+        },
+        "total_ms": {
+          "median": 25.0,
+          "p95": 50.36,
+          "samples": 280
+        }
+      }
+    },
+    "semantic": {
+      "cases": {
+        "requests": 34,
+        "top1_exact": 23,
+        "top1_exact_of": 23,
+        "hit_at_6": 33,
+        "mrr_at_6": 0.971,
+        "pack_checks": 7,
+        "pack_checks_of": 7
+      },
+      "holdout": {
+        "requests": 10,
+        "top1_exact": 8,
+        "top1_exact_of": 8,
+        "hit_at_6": 10,
+        "mrr_at_6": 1.0,
+        "pack_checks": 2,
+        "pack_checks_of": 2
+      },
+      "absent": {
+        "requests": 12,
+        "wrong_matches": 2,
+        "claimed_exact": 0
+      },
+      "latency_ms": {
+        "index_ms": {
+          "median": 7.48,
+          "p95": 20.09,
+          "samples": 280
+        },
+        "encode_ms": {
+          "median": 36.33,
+          "p95": 105.69,
+          "samples": 280
+        },
+        "semantic_db_ms": {
+          "median": 7.07,
+          "p95": 25.43,
+          "samples": 280
+        },
+        "fusion_ms": {
+          "median": 4.31,
+          "p95": 10.06,
+          "samples": 280
+        },
+        "total_ms": {
+          "median": 64.7,
+          "p95": 152.12,
+          "samples": 280
+        }
+      }
+    },
+    "hybrid": {
+      "cases": {
+        "requests": 34,
+        "top1_exact": 23,
+        "top1_exact_of": 23,
+        "hit_at_6": 34,
+        "mrr_at_6": 1.0,
+        "pack_checks": 7,
+        "pack_checks_of": 7
+      },
+      "holdout": {
+        "requests": 10,
+        "top1_exact": 8,
+        "top1_exact_of": 8,
+        "hit_at_6": 10,
+        "mrr_at_6": 1.0,
+        "pack_checks": 2,
+        "pack_checks_of": 2
+      },
+      "absent": {
+        "requests": 12,
+        "wrong_matches": 2,
+        "claimed_exact": 0
+      },
+      "latency_ms": {
+        "index_ms": {
+          "median": 6.84,
+          "p95": 26.14,
+          "samples": 280
+        },
+        "keyword_db_ms": {
+          "median": 5.41,
+          "p95": 26.24,
+          "samples": 280
+        },
+        "encode_ms": {
+          "median": 32.98,
+          "p95": 140.97,
+          "samples": 280
+        },
+        "semantic_db_ms": {
+          "median": 6.86,
+          "p95": 28.74,
+          "samples": 280
+        },
+        "fusion_ms": {
+          "median": 4.56,
+          "p95": 9.7,
+          "samples": 280
+        },
+        "total_ms": {
+          "median": 64.83,
+          "p95": 214.37,
+          "samples": 280
+        }
+      }
+    }
+  },
+  "default_search_ms": {
+    "named": {
+      "median": 20.22,
+      "p95": 35.6,
+      "samples": 190
+    },
+    "described": {
+      "median": 50.83,
+      "p95": 108.17,
+      "samples": 90
+    }
+  },
+  "hybrid_losses": [],
+  "nondeterministic": [],
+  "per_case": {
+    "cases": [
+      {
+        "query": "Vegemite",
+        "kind": "name",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-spread",
+            "vegemite-40-salt-reduced",
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-gluten-free",
+            "vegemite-spread",
+            "vegemite-40-salt-reduced"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "rice-vermicelli",
+                  0.3234
+                ],
+                [
+                  "muesli-bars",
+                  0.2681
+                ],
+                [
+                  "salted-almonds",
+                  0.2585
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-gluten-free",
+            "vegemite-spread",
+            "vegemite-40-salt-reduced"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "rice-vermicelli",
+                  0.3234
+                ],
+                [
+                  "muesli-bars",
+                  0.2681
+                ],
+                [
+                  "salted-almonds",
+                  0.2585
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "that black spread for toast with less salt",
+        "kind": "indirect",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-40-salt-reduced",
+            "vegemite-spread",
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "ground-black-pepper",
+                  0.2033
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.199
+                ],
+                [
+                  "salted-butter",
+                  0.1915
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-40-salt-reduced",
+            "vegemite-spread",
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "yeast-extract-spread",
+                  0.4949
+                ],
+                [
+                  "salted-butter",
+                  0.4179
+                ],
+                [
+                  "raisin-toast",
+                  0.3672
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-40-salt-reduced",
+            "vegemite-spread",
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "ground-black-pepper",
+                  0.2033
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.199
+                ],
+                [
+                  "salted-butter",
+                  0.1915
+                ]
+              ],
+              "semantic": [
+                [
+                  "yeast-extract-spread",
+                  0.4949
+                ],
+                [
+                  "salted-butter",
+                  0.4179
+                ],
+                [
+                  "raisin-toast",
+                  0.3672
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "gluten free Vegemite 235g",
+        "kind": "size",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                235,
+                "g"
+              ],
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "gluten-free-penne",
+                  0.3867
+                ],
+                [
+                  "gluten-free-bread",
+                  0.3192
+                ],
+                [
+                  "lactose-free-milk",
+                  0.19
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "variant",
+              "vegemite-spread": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                235,
+                "g"
+              ],
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "gluten-free-bread",
+                  0.4725
+                ],
+                [
+                  "gluten-free-penne",
+                  0.4302
+                ],
+                [
+                  "brown-rice",
+                  0.2858
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "variant",
+              "vegemite-spread": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                235,
+                "g"
+              ],
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "gluten-free-penne",
+                  0.3867
+                ],
+                [
+                  "gluten-free-bread",
+                  0.3192
+                ],
+                [
+                  "lactose-free-milk",
+                  0.19
+                ]
+              ],
+              "semantic": [
+                [
+                  "gluten-free-bread",
+                  0.4725
+                ],
+                [
+                  "gluten-free-penne",
+                  0.4302
+                ],
+                [
+                  "brown-rice",
+                  0.2858
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "variant",
+              "vegemite-spread": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "Arnotts Tim Tam double coat",
+        "kind": "variant",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "arnottstimtam",
+              "tim-tam-double-coat": "arnottstimtamdoublecoat",
+              "tim-tam-original": "arnottstimtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.1277
+                ],
+                [
+                  "baking-paper",
+                  0.0243
+                ],
+                [
+                  "corn-flakes",
+                  0.0122
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "arnottstimtam",
+              "tim-tam-double-coat": "arnottstimtamdoublecoat",
+              "tim-tam-original": "arnottstimtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "tahini",
+                  0.2162
+                ],
+                [
+                  "split-red-lentils",
+                  0.2162
+                ],
+                [
+                  "pita-pockets",
+                  0.1887
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "arnottstimtam",
+              "tim-tam-double-coat": "arnottstimtamdoublecoat",
+              "tim-tam-original": "arnottstimtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.1277
+                ],
+                [
+                  "baking-paper",
+                  0.0243
+                ],
+                [
+                  "corn-flakes",
+                  0.0122
+                ]
+              ],
+              "semantic": [
+                [
+                  "tahini",
+                  0.2162
+                ],
+                [
+                  "split-red-lentils",
+                  0.2162
+                ],
+                [
+                  "pita-pockets",
+                  0.1887
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "Tim Tam",
+        "kind": "name",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-caramel",
+            "tim-tam-double-coat",
+            "tim-tam-original"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "tahini",
+                  0.2486
+                ],
+                [
+                  "coconut-milk-cooking",
+                  0.1867
+                ],
+                [
+                  "wholemeal-wraps",
+                  0.1637
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "tahini",
+                  0.2486
+                ],
+                [
+                  "coconut-milk-cooking",
+                  0.1867
+                ],
+                [
+                  "wholemeal-wraps",
+                  0.1637
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "weetbix 1200 g",
+        "kind": "size",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "weet-bix"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {
+              "weet-bix-multi-grain": "no listing of that size"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "weet-bix"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "garam-masala",
+                  0.1168
+                ],
+                [
+                  "muesli-bars",
+                  0.0992
+                ],
+                [
+                  "rice-vermicelli",
+                  0.0956
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix-multi-grain": "no listing of that size"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "weet-bix"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "garam-masala",
+                  0.1168
+                ],
+                [
+                  "muesli-bars",
+                  0.0992
+                ],
+                [
+                  "rice-vermicelli",
+                  0.0956
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix-multi-grain": "no listing of that size"
+            }
+          }
+        }
+      },
+      {
+        "query": "something oat based that froths for a flat white",
+        "kind": "indirect",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition",
+            "coles-barista-oat-milk",
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.205
+                ],
+                [
+                  "rolled-oats",
+                  0.1466
+                ],
+                [
+                  "barramundi-fillets",
+                  0.1064
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition",
+            "coles-barista-oat-milk",
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.4811
+                ],
+                [
+                  "rolled-oats",
+                  0.4692
+                ],
+                [
+                  "corn-flakes",
+                  0.4298
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition",
+            "coles-barista-oat-milk",
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.205
+                ],
+                [
+                  "rolled-oats",
+                  0.1466
+                ],
+                [
+                  "barramundi-fillets",
+                  0.1064
+                ]
+              ],
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.4811
+                ],
+                [
+                  "rolled-oats",
+                  0.4692
+                ],
+                [
+                  "corn-flakes",
+                  0.4298
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Vegemite Spread 380g",
+        "kind": "size",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "vegemite-spread"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemitespread"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                380,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "yeast-extract-spread",
+                  0.2861
+                ],
+                [
+                  "smooth-peanut-butter",
+                  0.1058
+                ],
+                [
+                  "strawberry-jam",
+                  0.1058
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no listing of that size",
+              "vegemite-gluten-free": "no listing of that size"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "vegemite-spread"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemitespread"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                380,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "yeast-extract-spread",
+                  0.3368
+                ],
+                [
+                  "smooth-peanut-butter",
+                  0.2938
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.2123
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no listing of that size",
+              "vegemite-gluten-free": "no listing of that size"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "vegemite-spread"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemitespread"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                380,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "yeast-extract-spread",
+                  0.2861
+                ],
+                [
+                  "smooth-peanut-butter",
+                  0.1058
+                ],
+                [
+                  "strawberry-jam",
+                  0.1058
+                ]
+              ],
+              "semantic": [
+                [
+                  "yeast-extract-spread",
+                  0.3368
+                ],
+                [
+                  "smooth-peanut-butter",
+                  0.2938
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.2123
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no listing of that size",
+              "vegemite-gluten-free": "no listing of that size"
+            }
+          }
+        }
+      },
+      {
+        "query": "Tim Tam caramel",
+        "kind": "variant",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "tahini",
+                  0.2512
+                ],
+                [
+                  "black-beans-tin",
+                  0.203
+                ],
+                [
+                  "wholemeal-wraps",
+                  0.1842
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "tahini",
+                  0.2512
+                ],
+                [
+                  "black-beans-tin",
+                  0.203
+                ],
+                [
+                  "wholemeal-wraps",
+                  0.1842
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "original Tim Tams",
+        "kind": "variant",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-original"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-double-coat": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-original"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "tahini",
+                  0.2601
+                ],
+                [
+                  "wholemeal-wraps",
+                  0.2209
+                ],
+                [
+                  "coconut-milk-cooking",
+                  0.1823
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-double-coat": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-original"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "tahini",
+                  0.2601
+                ],
+                [
+                  "wholemeal-wraps",
+                  0.2209
+                ],
+                [
+                  "coconut-milk-cooking",
+                  0.1823
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-double-coat": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "Weet-Bix multigrain",
+        "kind": "variant",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {
+              "weet-bix": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "muesli-bars",
+                  0.192
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.1886
+                ],
+                [
+                  "multipurpose-cleaner",
+                  0.1699
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "muesli-bars",
+                  0.192
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.1886
+                ],
+                [
+                  "multipurpose-cleaner",
+                  0.1699
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "Sanitarium Weet-Bix 575g",
+        "kind": "size",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix",
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "sanitariumweetbix",
+              "weet-bix-multi-grain": "sanitariumweetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                575,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix",
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "sanitariumweetbix",
+              "weet-bix-multi-grain": "sanitariumweetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                575,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "muesli-bars",
+                  0.1494
+                ],
+                [
+                  "toilet-paper",
+                  0.1343
+                ],
+                [
+                  "sunscreen-spf50",
+                  0.1107
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix",
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "sanitariumweetbix",
+              "weet-bix-multi-grain": "sanitariumweetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                575,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "muesli-bars",
+                  0.1494
+                ],
+                [
+                  "toilet-paper",
+                  0.1343
+                ],
+                [
+                  "sunscreen-spf50",
+                  0.1107
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Oatly barista",
+        "kind": "name",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.7975
+                ],
+                [
+                  "rolled-oats",
+                  0.4399
+                ],
+                [
+                  "corn-flakes",
+                  0.1216
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.6157
+                ],
+                [
+                  "rolled-oats",
+                  0.3965
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.3884
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.7975
+                ],
+                [
+                  "rolled-oats",
+                  0.4399
+                ],
+                [
+                  "corn-flakes",
+                  0.1216
+                ]
+              ],
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.6157
+                ],
+                [
+                  "rolled-oats",
+                  0.3965
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.3884
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Minor Figures",
+        "kind": "direct-only",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "minor-figures-barista-oat-milk": "minorfigures"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "minor-figures-barista-oat-milk": "minorfigures"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "popcorn-kernels",
+                  0.1245
+                ],
+                [
+                  "baby-wipes",
+                  0.1243
+                ],
+                [
+                  "cherry-tomatoes",
+                  0.1086
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "minor-figures-barista-oat-milk": "minorfigures"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "popcorn-kernels",
+                  0.1245
+                ],
+                [
+                  "baby-wipes",
+                  0.1243
+                ],
+                [
+                  "cherry-tomatoes",
+                  0.1086
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Coles barista oat milk 1L",
+        "kind": "size",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "coles-barista-oat-milk": "colesbaristaoatmilk"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1000,
+                "ml"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.4875
+                ],
+                [
+                  "rolled-oats",
+                  0.176
+                ],
+                [
+                  "full-cream-milk",
+                  0.1757
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "coles-barista-oat-milk": "colesbaristaoatmilk"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1000,
+                "ml"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.4597
+                ],
+                [
+                  "milk-chocolate",
+                  0.3906
+                ],
+                [
+                  "rolled-oats",
+                  0.3894
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "coles-barista-oat-milk": "colesbaristaoatmilk"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1000,
+                "ml"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.4875
+                ],
+                [
+                  "rolled-oats",
+                  0.176
+                ],
+                [
+                  "full-cream-milk",
+                  0.1757
+                ]
+              ],
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.4597
+                ],
+                [
+                  "milk-chocolate",
+                  0.3906
+                ],
+                [
+                  "rolled-oats",
+                  0.3894
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "oat milk",
+        "kind": "concept",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "coles-barista-oat-milk",
+            "oatly-barista-edition",
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "barista-oat-milk",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.8389
+                ],
+                [
+                  "rolled-oats",
+                  0.4399
+                ],
+                [
+                  "full-cream-milk",
+                  0.4393
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition",
+            "minor-figures-barista-oat-milk",
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "barista-oat-milk",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.6143
+                ],
+                [
+                  "rolled-oats",
+                  0.4735
+                ],
+                [
+                  "full-cream-milk",
+                  0.4265
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition",
+            "coles-barista-oat-milk",
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "barista-oat-milk",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.8389
+                ],
+                [
+                  "rolled-oats",
+                  0.4399
+                ],
+                [
+                  "full-cream-milk",
+                  0.4393
+                ]
+              ],
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.6143
+                ],
+                [
+                  "rolled-oats",
+                  0.4735
+                ],
+                [
+                  "full-cream-milk",
+                  0.4265
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "barista oat milk",
+        "kind": "concept",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "coles-barista-oat-milk",
+            "oatly-barista-edition",
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "barista-oat-milk",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.8125
+                ],
+                [
+                  "rolled-oats",
+                  0.2933
+                ],
+                [
+                  "full-cream-milk",
+                  0.2929
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition",
+            "minor-figures-barista-oat-milk",
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "barista-oat-milk",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.7282
+                ],
+                [
+                  "rolled-oats",
+                  0.4009
+                ],
+                [
+                  "lactose-free-milk",
+                  0.3955
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition",
+            "coles-barista-oat-milk",
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "barista-oat-milk",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.8125
+                ],
+                [
+                  "rolled-oats",
+                  0.2933
+                ],
+                [
+                  "full-cream-milk",
+                  0.2929
+                ]
+              ],
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.7282
+                ],
+                [
+                  "rolled-oats",
+                  0.4009
+                ],
+                [
+                  "lactose-free-milk",
+                  0.3955
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "chocolate biscuits",
+        "kind": "concept",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-caramel",
+            "tim-tam-double-coat",
+            "tim-tam-original"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "chocolate-cream-biscuits",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.8322
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.4368
+                ],
+                [
+                  "milk-chocolate",
+                  0.4238
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "chocolate-cream-biscuits",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.6837
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.5435
+                ],
+                [
+                  "milk-chocolate",
+                  0.477
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "chocolate-cream-biscuits",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.8322
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.4368
+                ],
+                [
+                  "milk-chocolate",
+                  0.4238
+                ]
+              ],
+              "semantic": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.6837
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.5435
+                ],
+                [
+                  "milk-chocolate",
+                  0.477
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Tim Tams with caramel filling",
+        "kind": "variant",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.0304
+                ],
+                [
+                  "pita-pockets",
+                  0.0304
+                ],
+                [
+                  "vegetable-dumplings",
+                  0.0304
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "wholemeal-wraps",
+                  0.3238
+                ],
+                [
+                  "tahini",
+                  0.3166
+                ],
+                [
+                  "fruit-cups-in-juice",
+                  0.31
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.0304
+                ],
+                [
+                  "pita-pockets",
+                  0.0304
+                ],
+                [
+                  "vegetable-dumplings",
+                  0.0304
+                ]
+              ],
+              "semantic": [
+                [
+                  "wholemeal-wraps",
+                  0.3238
+                ],
+                [
+                  "tahini",
+                  0.3166
+                ],
+                [
+                  "fruit-cups-in-juice",
+                  0.31
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "double coated Tim Tam",
+        "kind": "alternative",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-double-coat",
+            "tim-tam-caramel",
+            "tim-tam-original"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.1596
+                ],
+                [
+                  "baking-paper",
+                  0.0304
+                ],
+                [
+                  "corn-flakes",
+                  0.0152
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-double-coat",
+            "tim-tam-original",
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "tahini",
+                  0.2867
+                ],
+                [
+                  "wholemeal-wraps",
+                  0.2515
+                ],
+                [
+                  "spaghetti",
+                  0.2234
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-double-coat",
+            "tim-tam-original",
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.1596
+                ],
+                [
+                  "baking-paper",
+                  0.0304
+                ],
+                [
+                  "corn-flakes",
+                  0.0152
+                ]
+              ],
+              "semantic": [
+                [
+                  "tahini",
+                  0.2867
+                ],
+                [
+                  "wholemeal-wraps",
+                  0.2515
+                ],
+                [
+                  "spaghetti",
+                  0.2234
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Weetbix",
+        "kind": "name",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix",
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix",
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "muesli-bars",
+                  0.2331
+                ],
+                [
+                  "roti-paratha",
+                  0.1773
+                ],
+                [
+                  "rice-vermicelli",
+                  0.1751
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix",
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "muesli-bars",
+                  0.2331
+                ],
+                [
+                  "roti-paratha",
+                  0.1773
+                ],
+                [
+                  "rice-vermicelli",
+                  0.1751
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "salt reduced vegemite",
+        "kind": "alternative",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-40-salt-reduced",
+            "vegemite-spread",
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "table-salt",
+                  0.2929
+                ],
+                [
+                  "plain-potato-chips",
+                  0.2173
+                ],
+                [
+                  "salted-almonds",
+                  0.2128
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-40-salt-reduced",
+            "vegemite-gluten-free",
+            "vegemite-spread"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "salted-almonds",
+                  0.4109
+                ],
+                [
+                  "table-salt",
+                  0.3704
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.3036
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-40-salt-reduced",
+            "vegemite-gluten-free",
+            "vegemite-spread"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "table-salt",
+                  0.2929
+                ],
+                [
+                  "plain-potato-chips",
+                  0.2173
+                ],
+                [
+                  "salted-almonds",
+                  0.2128
+                ]
+              ],
+              "semantic": [
+                [
+                  "salted-almonds",
+                  0.4109
+                ],
+                [
+                  "table-salt",
+                  0.3704
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.3036
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Vegemite without gluten",
+        "kind": "alternative",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "gluten-free-penne",
+                  0.2578
+                ],
+                [
+                  "gluten-free-bread",
+                  0.2128
+                ],
+                [
+                  "lebanese-cucumber",
+                  0.0405
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no gluten free claim",
+              "vegemite-spread": "no gluten free claim"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "gluten-free-bread",
+                  0.4029
+                ],
+                [
+                  "gluten-free-penne",
+                  0.3743
+                ],
+                [
+                  "rice-vermicelli",
+                  0.3713
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no gluten free claim",
+              "vegemite-spread": "no gluten free claim"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "gluten-free-penne",
+                  0.2578
+                ],
+                [
+                  "gluten-free-bread",
+                  0.2128
+                ],
+                [
+                  "lebanese-cucumber",
+                  0.0405
+                ]
+              ],
+              "semantic": [
+                [
+                  "gluten-free-bread",
+                  0.4029
+                ],
+                [
+                  "gluten-free-penne",
+                  0.3743
+                ],
+                [
+                  "rice-vermicelli",
+                  0.3713
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no gluten free claim",
+              "vegemite-spread": "no gluten free claim"
+            }
+          }
+        }
+      },
+      {
+        "query": "Arnott's Tim Tam Original 200g",
+        "kind": "size",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-original"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "arnottstimtam",
+              "tim-tam-double-coat": "arnottstimtam",
+              "tim-tam-original": "arnottstimtamoriginal"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-double-coat": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-original"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "arnottstimtam",
+              "tim-tam-double-coat": "arnottstimtam",
+              "tim-tam-original": "arnottstimtamoriginal"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "tahini",
+                  0.1556
+                ],
+                [
+                  "hummus",
+                  0.1313
+                ],
+                [
+                  "spaghetti",
+                  0.1251
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-double-coat": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-original"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "arnottstimtam",
+              "tim-tam-double-coat": "arnottstimtam",
+              "tim-tam-original": "arnottstimtamoriginal"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "tahini",
+                  0.1556
+                ],
+                [
+                  "hummus",
+                  0.1313
+                ],
+                [
+                  "spaghetti",
+                  0.1251
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-double-coat": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "multigrain weetbix for brekkie",
+        "kind": "australian",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {
+              "weet-bix": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "brown-rice",
+                  0.1964
+                ],
+                [
+                  "multipurpose-cleaner",
+                  0.194
+                ],
+                [
+                  "brioche-burger-buns",
+                  0.1873
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "brown-rice",
+                  0.1964
+                ],
+                [
+                  "multipurpose-cleaner",
+                  0.194
+                ],
+                [
+                  "brioche-burger-buns",
+                  0.1873
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "bikkies to dunk in a cuppa",
+        "kind": "australian",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-caramel",
+            "tim-tam-double-coat",
+            "tim-tam-original"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "black-tea-bags",
+                  0.2026
+                ],
+                [
+                  "chocolate-cream-biscuits",
+                  0.0203
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "ground-coffee",
+                  0.2363
+                ],
+                [
+                  "fruit-cups-in-juice",
+                  0.2271
+                ],
+                [
+                  "black-tea-bags",
+                  0.2113
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "black-tea-bags",
+                  0.2026
+                ],
+                [
+                  "chocolate-cream-biscuits",
+                  0.0203
+                ]
+              ],
+              "semantic": [
+                [
+                  "ground-coffee",
+                  0.2363
+                ],
+                [
+                  "fruit-cups-in-juice",
+                  0.2271
+                ],
+                [
+                  "black-tea-bags",
+                  0.2113
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "brekkie biscuits made of wheat",
+        "kind": "australian",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-caramel",
+            "tim-tam-double-coat",
+            "tim-tam-original",
+            "weet-bix",
+            "weet-bix-multi-grain"
+          ],
+          "rank": 4,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "wheat-biscuit-cereal",
+                  0.4272
+                ],
+                [
+                  "chocolate-cream-biscuits",
+                  0.2196
+                ],
+                [
+                  "dry-dog-food",
+                  0.152
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix",
+            "weet-bix-multi-grain",
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "wheat-biscuit-cereal",
+                  0.4741
+                ],
+                [
+                  "chocolate-cream-biscuits",
+                  0.4362
+                ],
+                [
+                  "brioche-burger-buns",
+                  0.4272
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix",
+            "weet-bix-multi-grain",
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "wheat-biscuit-cereal",
+                  0.4272
+                ],
+                [
+                  "chocolate-cream-biscuits",
+                  0.2196
+                ],
+                [
+                  "dry-dog-food",
+                  0.152
+                ]
+              ],
+              "semantic": [
+                [
+                  "wheat-biscuit-cereal",
+                  0.4741
+                ],
+                [
+                  "chocolate-cream-biscuits",
+                  0.4362
+                ],
+                [
+                  "brioche-burger-buns",
+                  0.4272
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "plant milk that foams for my cappuccino",
+        "kind": "indirect",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "coles-barista-oat-milk",
+            "minor-figures-barista-oat-milk",
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.3246
+                ],
+                [
+                  "unsweetened-soy-milk",
+                  0.2791
+                ],
+                [
+                  "unsweetened-almond-milk",
+                  0.2651
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition",
+            "minor-figures-barista-oat-milk",
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.5091
+                ],
+                [
+                  "unsweetened-soy-milk",
+                  0.4962
+                ],
+                [
+                  "full-cream-milk",
+                  0.4837
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition",
+            "coles-barista-oat-milk",
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.3246
+                ],
+                [
+                  "unsweetened-soy-milk",
+                  0.2791
+                ],
+                [
+                  "unsweetened-almond-milk",
+                  0.2651
+                ]
+              ],
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.5091
+                ],
+                [
+                  "unsweetened-soy-milk",
+                  0.4962
+                ],
+                [
+                  "full-cream-milk",
+                  0.4837
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Oatly",
+        "kind": "direct-only",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "rolled-oats",
+                  0.8798
+                ],
+                [
+                  "barista-oat-milk",
+                  0.8351
+                ],
+                [
+                  "corn-flakes",
+                  0.2432
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "rolled-oats",
+                  0.4203
+                ],
+                [
+                  "barista-oat-milk",
+                  0.351
+                ],
+                [
+                  "corn-flakes",
+                  0.3196
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "rolled-oats",
+                  0.8798
+                ],
+                [
+                  "barista-oat-milk",
+                  0.8351
+                ],
+                [
+                  "corn-flakes",
+                  0.2432
+                ]
+              ],
+              "semantic": [
+                [
+                  "rolled-oats",
+                  0.4203
+                ],
+                [
+                  "barista-oat-milk",
+                  0.351
+                ],
+                [
+                  "corn-flakes",
+                  0.3196
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "salty yeast spread with no gluten",
+        "kind": "indirect",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "yeast-extract-spread",
+                  0.4459
+                ],
+                [
+                  "gluten-free-penne",
+                  0.1934
+                ],
+                [
+                  "gluten-free-bread",
+                  0.1596
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no gluten free claim",
+              "vegemite-spread": "no gluten free claim"
+            }
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "yeast-extract-spread",
+                  0.5409
+                ],
+                [
+                  "gluten-free-bread",
+                  0.4016
+                ],
+                [
+                  "table-salt",
+                  0.298
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no gluten free claim",
+              "vegemite-spread": "no gluten free claim"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "yeast-extract-spread",
+                  0.4459
+                ],
+                [
+                  "gluten-free-penne",
+                  0.1934
+                ],
+                [
+                  "gluten-free-bread",
+                  0.1596
+                ]
+              ],
+              "semantic": [
+                [
+                  "yeast-extract-spread",
+                  0.5409
+                ],
+                [
+                  "gluten-free-bread",
+                  0.4016
+                ],
+                [
+                  "table-salt",
+                  0.298
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no gluten free claim",
+              "vegemite-spread": "no gluten free claim"
+            }
+          }
+        }
+      },
+      {
+        "query": "chocolate biscuits with a thicker coating",
+        "kind": "indirect",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-double-coat",
+            "tim-tam-caramel",
+            "tim-tam-original",
+            "weet-bix",
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.5757
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.2184
+                ],
+                [
+                  "milk-chocolate",
+                  0.2119
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-double-coat",
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "weet-bix",
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.7173
+                ],
+                [
+                  "dark-chocolate-70",
+                  0.4453
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.4099
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-double-coat",
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "weet-bix",
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.5757
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.2184
+                ],
+                [
+                  "milk-chocolate",
+                  0.2119
+                ]
+              ],
+              "semantic": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.7173
+                ],
+                [
+                  "dark-chocolate-70",
+                  0.4453
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.4099
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "the Coles own brand oat milk",
+        "kind": "alternative",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.4194
+                ],
+                [
+                  "rolled-oats",
+                  0.2199
+                ],
+                [
+                  "full-cream-milk",
+                  0.2196
+                ]
+              ]
+            },
+            "rejected": {
+              "minor-figures-barista-oat-milk": "brand",
+              "oatly-barista-edition": "brand"
+            }
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.4587
+                ],
+                [
+                  "rolled-oats",
+                  0.4004
+                ],
+                [
+                  "milk-chocolate",
+                  0.3414
+                ]
+              ]
+            },
+            "rejected": {
+              "minor-figures-barista-oat-milk": "brand",
+              "oatly-barista-edition": "brand"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.4194
+                ],
+                [
+                  "rolled-oats",
+                  0.2199
+                ],
+                [
+                  "full-cream-milk",
+                  0.2196
+                ]
+              ],
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.4587
+                ],
+                [
+                  "rolled-oats",
+                  0.4004
+                ],
+                [
+                  "milk-chocolate",
+                  0.3414
+                ]
+              ]
+            },
+            "rejected": {
+              "minor-figures-barista-oat-milk": "brand",
+              "oatly-barista-edition": "brand"
+            }
+          }
+        }
+      },
+      {
+        "query": "tim tam double coat 200 g",
+        "kind": "size",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.1064
+                ],
+                [
+                  "baking-paper",
+                  0.0203
+                ],
+                [
+                  "corn-flakes",
+                  0.0101
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "tahini",
+                  0.1362
+                ],
+                [
+                  "wholemeal-wraps",
+                  0.1338
+                ],
+                [
+                  "sunscreen-spf50",
+                  0.133
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-double-coat"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.1064
+                ],
+                [
+                  "baking-paper",
+                  0.0203
+                ],
+                [
+                  "corn-flakes",
+                  0.0101
+                ]
+              ],
+              "semantic": [
+                [
+                  "tahini",
+                  0.1362
+                ],
+                [
+                  "wholemeal-wraps",
+                  0.1338
+                ],
+                [
+                  "sunscreen-spf50",
+                  0.133
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "caramel tim tams 175g",
+        "kind": "size",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                175,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                175,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "black-beans-tin",
+                  0.1974
+                ],
+                [
+                  "dark-chocolate-70",
+                  0.1769
+                ],
+                [
+                  "chickpeas-tin",
+                  0.1706
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                175,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "black-beans-tin",
+                  0.1974
+                ],
+                [
+                  "dark-chocolate-70",
+                  0.1769
+                ],
+                [
+                  "chickpeas-tin",
+                  0.1706
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant"
+            }
+          }
+        }
+      }
+    ],
+    "holdout": [
+      {
+        "query": "the reduced salt version of Vegemite",
+        "kind": "alternative",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-40-salt-reduced",
+            "vegemite-spread",
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "table-salt",
+                  0.2196
+                ],
+                [
+                  "plain-potato-chips",
+                  0.163
+                ],
+                [
+                  "salted-almonds",
+                  0.1596
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-40-salt-reduced",
+            "vegemite-gluten-free",
+            "vegemite-spread"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "salted-almonds",
+                  0.4105
+                ],
+                [
+                  "table-salt",
+                  0.3701
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.3294
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-40-salt-reduced",
+            "vegemite-gluten-free",
+            "vegemite-spread"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "table-salt",
+                  0.2196
+                ],
+                [
+                  "plain-potato-chips",
+                  0.163
+                ],
+                [
+                  "salted-almonds",
+                  0.1596
+                ]
+              ],
+              "semantic": [
+                [
+                  "salted-almonds",
+                  0.4105
+                ],
+                [
+                  "table-salt",
+                  0.3701
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.3294
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Vegemite but gluten-free",
+        "kind": "alternative",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "gluten-free-penne",
+                  0.5463
+                ],
+                [
+                  "gluten-free-bread",
+                  0.4787
+                ],
+                [
+                  "lactose-free-milk",
+                  0.19
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "variant",
+              "vegemite-spread": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "gluten-free-bread",
+                  0.4533
+                ],
+                [
+                  "gluten-free-penne",
+                  0.4179
+                ],
+                [
+                  "rice-vermicelli",
+                  0.3405
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "variant",
+              "vegemite-spread": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "gluten-free-penne",
+                  0.5463
+                ],
+                [
+                  "gluten-free-bread",
+                  0.4787
+                ],
+                [
+                  "lactose-free-milk",
+                  0.19
+                ]
+              ],
+              "semantic": [
+                [
+                  "gluten-free-bread",
+                  0.4533
+                ],
+                [
+                  "gluten-free-penne",
+                  0.4179
+                ],
+                [
+                  "rice-vermicelli",
+                  0.3405
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "variant",
+              "vegemite-spread": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "Timtams with two layers of chocolate",
+        "kind": "indirect",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-caramel",
+            "tim-tam-double-coat",
+            "tim-tam-original"
+          ],
+          "rank": 2,
+          "top1": false,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "milk-chocolate",
+                  0.2119
+                ],
+                [
+                  "dark-chocolate-70",
+                  0.1986
+                ],
+                [
+                  "chocolate-cream-biscuits",
+                  0.1965
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-double-coat",
+            "tim-tam-original",
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "dark-chocolate-70",
+                  0.5072
+                ],
+                [
+                  "chocolate-cream-biscuits",
+                  0.473
+                ],
+                [
+                  "milk-chocolate",
+                  0.4351
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-double-coat",
+            "tim-tam-original",
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "milk-chocolate",
+                  0.2119
+                ],
+                [
+                  "dark-chocolate-70",
+                  0.1986
+                ],
+                [
+                  "chocolate-cream-biscuits",
+                  0.1965
+                ]
+              ],
+              "semantic": [
+                [
+                  "dark-chocolate-70",
+                  0.5072
+                ],
+                [
+                  "chocolate-cream-biscuits",
+                  0.473
+                ],
+                [
+                  "milk-chocolate",
+                  0.4351
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "wheat bix in the big 1.2 kilo box",
+        "kind": "australian",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "wheat-biscuit-cereal",
+                  0.1392
+                ],
+                [
+                  "plain-flour",
+                  0.0203
+                ],
+                [
+                  "self-raising-flour",
+                  0.0203
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix-multi-grain": "no listing of that size"
+            }
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "wheat-biscuit-cereal",
+                  0.3453
+                ],
+                [
+                  "wholemeal-sandwich-bread",
+                  0.2709
+                ],
+                [
+                  "pita-pockets",
+                  0.2511
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix-multi-grain": "no listing of that size"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "weet-bix"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1200,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "wheat-biscuit-cereal",
+                  0.1392
+                ],
+                [
+                  "plain-flour",
+                  0.0203
+                ],
+                [
+                  "self-raising-flour",
+                  0.0203
+                ]
+              ],
+              "semantic": [
+                [
+                  "wheat-biscuit-cereal",
+                  0.3453
+                ],
+                [
+                  "wholemeal-sandwich-bread",
+                  0.2709
+                ],
+                [
+                  "pita-pockets",
+                  0.2511
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix-multi-grain": "no listing of that size"
+            }
+          }
+        }
+      },
+      {
+        "query": "oat milk for latte art",
+        "kind": "indirect",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "coles-barista-oat-milk",
+            "oatly-barista-edition",
+            "minor-figures-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.4346
+                ],
+                [
+                  "rolled-oats",
+                  0.2199
+                ],
+                [
+                  "full-cream-milk",
+                  0.2196
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "minor-figures-barista-oat-milk",
+            "oatly-barista-edition",
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.5631
+                ],
+                [
+                  "lactose-free-milk",
+                  0.3891
+                ],
+                [
+                  "rolled-oats",
+                  0.3578
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "minor-figures-barista-oat-milk",
+            "coles-barista-oat-milk",
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.4346
+                ],
+                [
+                  "rolled-oats",
+                  0.2199
+                ],
+                [
+                  "full-cream-milk",
+                  0.2196
+                ]
+              ],
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.5631
+                ],
+                [
+                  "lactose-free-milk",
+                  0.3891
+                ],
+                [
+                  "rolled-oats",
+                  0.3578
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "multi grain weet bix",
+        "kind": "variant",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "basmati-rice",
+                  0.1706
+                ],
+                [
+                  "jasmine-rice",
+                  0.0684
+                ],
+                [
+                  "black-beans-tin",
+                  0.0608
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "wheat-biscuit-cereal",
+                  0.2905
+                ],
+                [
+                  "muesli-bars",
+                  0.2901
+                ],
+                [
+                  "brown-rice",
+                  0.2554
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "weet-bix-multi-grain"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "basmati-rice",
+                  0.1706
+                ],
+                [
+                  "jasmine-rice",
+                  0.0684
+                ],
+                [
+                  "black-beans-tin",
+                  0.0608
+                ]
+              ],
+              "semantic": [
+                [
+                  "wheat-biscuit-cereal",
+                  0.2905
+                ],
+                [
+                  "muesli-bars",
+                  0.2901
+                ],
+                [
+                  "brown-rice",
+                  0.2554
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "caramel chocolate biscuits",
+        "kind": "indirect",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.5548
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.2912
+                ],
+                [
+                  "milk-chocolate",
+                  0.2825
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant",
+              "weet-bix": "variant",
+              "weet-bix-multi-grain": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.5796
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.4256
+                ],
+                [
+                  "raisin-toast",
+                  0.4159
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant",
+              "weet-bix": "variant",
+              "weet-bix-multi-grain": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-caramel"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.5548
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.2912
+                ],
+                [
+                  "milk-chocolate",
+                  0.2825
+                ]
+              ],
+              "semantic": [
+                [
+                  "chocolate-cream-biscuits",
+                  0.5796
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.4256
+                ],
+                [
+                  "raisin-toast",
+                  0.4159
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-double-coat": "variant",
+              "tim-tam-original": "variant",
+              "weet-bix": "variant",
+              "weet-bix-multi-grain": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "Oatly barista oat drink 1 litre",
+        "kind": "size",
+        "keyword": {
+          "status": "exact",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1000,
+                "ml"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.4467
+                ],
+                [
+                  "rolled-oats",
+                  0.176
+                ],
+                [
+                  "sugar-free-cola",
+                  0.1412
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "exact",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1000,
+                "ml"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.5666
+                ],
+                [
+                  "rolled-oats",
+                  0.3813
+                ],
+                [
+                  "orange-juice-no-added-sugar",
+                  0.3263
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "exact",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": 1,
+          "top1": true,
+          "listing": true,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                1000,
+                "ml"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.4467
+                ],
+                [
+                  "rolled-oats",
+                  0.176
+                ],
+                [
+                  "sugar-free-cola",
+                  0.1412
+                ]
+              ],
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.5666
+                ],
+                [
+                  "rolled-oats",
+                  0.3813
+                ],
+                [
+                  "orange-juice-no-added-sugar",
+                  0.3263
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Vegemite jar for my toast",
+        "kind": "name",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-spread",
+            "vegemite-40-salt-reduced",
+            "vegemite-gluten-free"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "raisin-toast",
+                  0.2591
+                ],
+                [
+                  "english-muffins",
+                  0.0456
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.0456
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-spread",
+            "vegemite-gluten-free",
+            "vegemite-40-salt-reduced"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "raisin-toast",
+                  0.352
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.3315
+                ],
+                [
+                  "wholemeal-sandwich-bread",
+                  0.33
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "vegemite-spread",
+            "vegemite-gluten-free",
+            "vegemite-40-salt-reduced"
+          ],
+          "rank": 1,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "raisin-toast",
+                  0.2591
+                ],
+                [
+                  "english-muffins",
+                  0.0456
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.0456
+                ]
+              ],
+              "semantic": [
+                [
+                  "raisin-toast",
+                  0.352
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.3315
+                ],
+                [
+                  "wholemeal-sandwich-bread",
+                  0.33
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Coles brand barista milk",
+        "kind": "alternative",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.4006
+                ],
+                [
+                  "full-cream-milk",
+                  0.2196
+                ],
+                [
+                  "lactose-free-milk",
+                  0.2127
+                ]
+              ]
+            },
+            "rejected": {
+              "minor-figures-barista-oat-milk": "brand",
+              "oatly-barista-edition": "brand"
+            }
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "milk-chocolate",
+                  0.4436
+                ],
+                [
+                  "barista-oat-milk",
+                  0.4102
+                ],
+                [
+                  "lactose-free-milk",
+                  0.3929
+                ]
+              ]
+            },
+            "rejected": {
+              "minor-figures-barista-oat-milk": "brand",
+              "oatly-barista-edition": "brand"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "coles-barista-oat-milk"
+          ],
+          "rank": 1,
+          "top1": true,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.4006
+                ],
+                [
+                  "full-cream-milk",
+                  0.2196
+                ],
+                [
+                  "lactose-free-milk",
+                  0.2127
+                ]
+              ],
+              "semantic": [
+                [
+                  "milk-chocolate",
+                  0.4436
+                ],
+                [
+                  "barista-oat-milk",
+                  0.4102
+                ],
+                [
+                  "lactose-free-milk",
+                  0.3929
+                ]
+              ]
+            },
+            "rejected": {
+              "minor-figures-barista-oat-milk": "brand",
+              "oatly-barista-edition": "brand"
+            }
+          }
+        }
+      }
+    ],
+    "absent": [
+      {
+        "query": "Vegemite 40% Salt Reduced 999 g",
+        "kind": "size",
+        "keyword": {
+          "status": "no_matching_listing",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite40saltreduced",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                999,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "table-salt",
+                  0.1464
+                ],
+                [
+                  "plain-potato-chips",
+                  0.1086
+                ],
+                [
+                  "salted-almonds",
+                  0.1064
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no listing of that size",
+              "vegemite-gluten-free": "variant",
+              "vegemite-spread": "variant"
+            }
+          }
+        },
+        "semantic": {
+          "status": "no_matching_listing",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite40saltreduced",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                999,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "salted-almonds",
+                  0.2977
+                ],
+                [
+                  "table-salt",
+                  0.2644
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.2321
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no listing of that size",
+              "vegemite-gluten-free": "variant",
+              "vegemite-spread": "variant"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "no_matching_listing",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "vegemite-40-salt-reduced": "vegemite40saltreduced",
+              "vegemite-gluten-free": "vegemite",
+              "vegemite-spread": "vegemite"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                999,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "table-salt",
+                  0.1464
+                ],
+                [
+                  "plain-potato-chips",
+                  0.1086
+                ],
+                [
+                  "salted-almonds",
+                  0.1064
+                ]
+              ],
+              "semantic": [
+                [
+                  "salted-almonds",
+                  0.2977
+                ],
+                [
+                  "table-salt",
+                  0.2644
+                ],
+                [
+                  "yeast-extract-spread",
+                  0.2321
+                ]
+              ]
+            },
+            "rejected": {
+              "vegemite-40-salt-reduced": "no listing of that size",
+              "vegemite-gluten-free": "variant",
+              "vegemite-spread": "variant"
+            }
+          }
+        }
+      },
+      {
+        "query": "printer paper",
+        "kind": "not stocked",
+        "keyword": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "paper-towels",
+                  0.4238
+                ],
+                [
+                  "toilet-paper",
+                  0.3935
+                ],
+                [
+                  "baking-paper",
+                  0.3867
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "toilet-paper",
+                  0.4944
+                ],
+                [
+                  "baking-paper",
+                  0.4839
+                ],
+                [
+                  "paper-towels",
+                  0.4453
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "paper-towels",
+                  0.4238
+                ],
+                [
+                  "toilet-paper",
+                  0.3935
+                ],
+                [
+                  "baking-paper",
+                  0.3867
+                ]
+              ],
+              "semantic": [
+                [
+                  "toilet-paper",
+                  0.4944
+                ],
+                [
+                  "baking-paper",
+                  0.4839
+                ],
+                [
+                  "paper-towels",
+                  0.4453
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "milk for coffee without dairy",
+        "kind": "claim",
+        "keyword": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "dairy free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "iced-coffee",
+                  0.4206
+                ],
+                [
+                  "full-cream-milk",
+                  0.402
+                ],
+                [
+                  "lactose-free-milk",
+                  0.2963
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "dairy free"
+              ]
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "lactose-free-milk",
+                  0.6219
+                ],
+                [
+                  "full-cream-milk",
+                  0.5994
+                ],
+                [
+                  "iced-coffee",
+                  0.5708
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "dairy free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "iced-coffee",
+                  0.4206
+                ],
+                [
+                  "full-cream-milk",
+                  0.402
+                ],
+                [
+                  "lactose-free-milk",
+                  0.2963
+                ]
+              ],
+              "semantic": [
+                [
+                  "lactose-free-milk",
+                  0.6219
+                ],
+                [
+                  "full-cream-milk",
+                  0.5994
+                ],
+                [
+                  "iced-coffee",
+                  0.5708
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "baking paper",
+        "kind": "concept only",
+        "keyword": {
+          "status": "concept_only",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "baking-paper",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "baking-paper",
+                  0.7719
+                ],
+                [
+                  "paper-towels",
+                  0.4238
+                ],
+                [
+                  "toilet-paper",
+                  0.3935
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "concept_only",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "baking-paper",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "baking-paper",
+                  0.7127
+                ],
+                [
+                  "paper-towels",
+                  0.4869
+                ],
+                [
+                  "toilet-paper",
+                  0.4089
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "concept_only",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": "baking-paper",
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "baking-paper",
+                  0.7719
+                ],
+                [
+                  "paper-towels",
+                  0.4238
+                ],
+                [
+                  "toilet-paper",
+                  0.3935
+                ]
+              ],
+              "semantic": [
+                [
+                  "baking-paper",
+                  0.7127
+                ],
+                [
+                  "paper-towels",
+                  0.4869
+                ],
+                [
+                  "toilet-paper",
+                  0.4089
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Tim Tam Dark Mint",
+        "kind": "variant",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-caramel",
+            "tim-tam-double-coat",
+            "tim-tam-original"
+          ],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "dark-chocolate-70",
+                  0.2088
+                ],
+                [
+                  "blueberries",
+                  0.0304
+                ],
+                [
+                  "soy-sauce",
+                  0.0304
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "tim-tam-double-coat"
+          ],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "dark-chocolate-70",
+                  0.3292
+                ],
+                [
+                  "tahini",
+                  0.2799
+                ],
+                [
+                  "honey",
+                  0.2246
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "tim-tam-original",
+            "tim-tam-caramel",
+            "tim-tam-double-coat"
+          ],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "dark-chocolate-70",
+                  0.2088
+                ],
+                [
+                  "blueberries",
+                  0.0304
+                ],
+                [
+                  "soy-sauce",
+                  0.0304
+                ]
+              ],
+              "semantic": [
+                [
+                  "dark-chocolate-70",
+                  0.3292
+                ],
+                [
+                  "tahini",
+                  0.2799
+                ],
+                [
+                  "honey",
+                  0.2246
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Weet-Bix 2kg",
+        "kind": "size",
+        "keyword": {
+          "status": "no_matching_listing",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                2000,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {
+              "weet-bix": "no listing of that size",
+              "weet-bix-multi-grain": "no listing of that size"
+            }
+          }
+        },
+        "semantic": {
+          "status": "no_matching_listing",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                2000,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "muesli-bars",
+                  0.2051
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.1465
+                ],
+                [
+                  "wholemeal-sandwich-bread",
+                  0.1461
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix": "no listing of that size",
+              "weet-bix-multi-grain": "no listing of that size"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "no_matching_listing",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "weet-bix": "weetbix",
+              "weet-bix-multi-grain": "weetbix"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": [
+                2000,
+                "g"
+              ],
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "muesli-bars",
+                  0.2051
+                ],
+                [
+                  "wheat-biscuit-cereal",
+                  0.1465
+                ],
+                [
+                  "wholemeal-sandwich-bread",
+                  0.1461
+                ]
+              ]
+            },
+            "rejected": {
+              "weet-bix": "no listing of that size",
+              "weet-bix-multi-grain": "no listing of that size"
+            }
+          }
+        }
+      },
+      {
+        "query": "lactose free milk for my latte",
+        "kind": "claim",
+        "keyword": {
+          "status": "no_confirmed_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "lactose free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "lactose-free-milk",
+                  0.5961
+                ],
+                [
+                  "barista-oat-milk",
+                  0.2259
+                ],
+                [
+                  "full-cream-milk",
+                  0.2196
+                ]
+              ]
+            },
+            "rejected": {
+              "coles-barista-oat-milk": "no lactose free claim",
+              "minor-figures-barista-oat-milk": "no lactose free claim",
+              "oatly-barista-edition": "no lactose free claim"
+            }
+          }
+        },
+        "semantic": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "lactose free"
+              ]
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "lactose-free-milk",
+                  0.6516
+                ],
+                [
+                  "full-cream-milk",
+                  0.4744
+                ],
+                [
+                  "unsweetened-soy-milk",
+                  0.4595
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "no_confirmed_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "lactose free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "lactose-free-milk",
+                  0.5961
+                ],
+                [
+                  "barista-oat-milk",
+                  0.2259
+                ],
+                [
+                  "full-cream-milk",
+                  0.2196
+                ]
+              ],
+              "semantic": [
+                [
+                  "lactose-free-milk",
+                  0.6516
+                ],
+                [
+                  "full-cream-milk",
+                  0.4744
+                ],
+                [
+                  "unsweetened-soy-milk",
+                  0.4595
+                ]
+              ]
+            },
+            "rejected": {
+              "coles-barista-oat-milk": "no lactose free claim",
+              "minor-figures-barista-oat-milk": "no lactose free claim",
+              "oatly-barista-edition": "no lactose free claim"
+            }
+          }
+        }
+      },
+      {
+        "query": "gluten free Tim Tam",
+        "kind": "claim",
+        "keyword": {
+          "status": "no_matching_listing",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "gluten-free-penne",
+                  0.3867
+                ],
+                [
+                  "gluten-free-bread",
+                  0.3192
+                ],
+                [
+                  "lactose-free-milk",
+                  0.19
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "no gluten free claim",
+              "tim-tam-double-coat": "no gluten free claim",
+              "tim-tam-original": "no gluten free claim"
+            }
+          }
+        },
+        "semantic": {
+          "status": "no_matching_listing",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "gluten-free-penne",
+                  0.4354
+                ],
+                [
+                  "gluten-free-bread",
+                  0.37
+                ],
+                [
+                  "tahini",
+                  0.3025
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "no gluten free claim",
+              "tim-tam-double-coat": "no gluten free claim",
+              "tim-tam-original": "no gluten free claim"
+            }
+          }
+        },
+        "hybrid": {
+          "status": "no_matching_listing",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "tim-tam-caramel": "timtam",
+              "tim-tam-double-coat": "timtam",
+              "tim-tam-original": "timtam"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": [
+                "gluten free"
+              ]
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "gluten-free-penne",
+                  0.3867
+                ],
+                [
+                  "gluten-free-bread",
+                  0.3192
+                ],
+                [
+                  "lactose-free-milk",
+                  0.19
+                ]
+              ],
+              "semantic": [
+                [
+                  "gluten-free-penne",
+                  0.4354
+                ],
+                [
+                  "gluten-free-bread",
+                  0.37
+                ],
+                [
+                  "tahini",
+                  0.3025
+                ]
+              ]
+            },
+            "rejected": {
+              "tim-tam-caramel": "no gluten free claim",
+              "tim-tam-double-coat": "no gluten free claim",
+              "tim-tam-original": "no gluten free claim"
+            }
+          }
+        }
+      },
+      {
+        "query": "AA batteries",
+        "kind": "not stocked",
+        "keyword": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": []
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "garlic",
+                  0.1612
+                ],
+                [
+                  "dog-treats",
+                  0.1346
+                ],
+                [
+                  "black-tea-bags",
+                  0.1269
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [],
+              "semantic": [
+                [
+                  "garlic",
+                  0.1612
+                ],
+                [
+                  "dog-treats",
+                  0.1346
+                ],
+                [
+                  "black-tea-bags",
+                  0.1269
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Coles full cream milk",
+        "kind": "not stocked",
+        "keyword": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "full-cream-milk",
+                  0.5236
+                ],
+                [
+                  "thickened-cream",
+                  0.2196
+                ],
+                [
+                  "lactose-free-milk",
+                  0.2127
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "full-cream-milk",
+                  0.5728
+                ],
+                [
+                  "thickened-cream",
+                  0.4742
+                ],
+                [
+                  "milk-chocolate",
+                  0.4627
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "full-cream-milk",
+                  0.5236
+                ],
+                [
+                  "thickened-cream",
+                  0.2196
+                ],
+                [
+                  "lactose-free-milk",
+                  0.2127
+                ]
+              ],
+              "semantic": [
+                [
+                  "full-cream-milk",
+                  0.5728
+                ],
+                [
+                  "thickened-cream",
+                  0.4742
+                ],
+                [
+                  "milk-chocolate",
+                  0.4627
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Arnott's Shapes",
+        "kind": "line",
+        "keyword": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "avocados",
+                  0.0608
+                ],
+                [
+                  "croissants",
+                  0.0608
+                ],
+                [
+                  "firm-tofu",
+                  0.0608
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "split-red-lentils",
+                  0.179
+                ],
+                [
+                  "beef-sausages",
+                  0.1541
+                ],
+                [
+                  "avocados",
+                  0.1514
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "no_match",
+          "ids": [],
+          "rank": null,
+          "debug": {
+            "exact_matches": {},
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "avocados",
+                  0.0608
+                ],
+                [
+                  "croissants",
+                  0.0608
+                ],
+                [
+                  "firm-tofu",
+                  0.0608
+                ]
+              ],
+              "semantic": [
+                [
+                  "split-red-lentils",
+                  0.179
+                ],
+                [
+                  "beef-sausages",
+                  0.1541
+                ],
+                [
+                  "avocados",
+                  0.1514
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      },
+      {
+        "query": "Oatly chocolate milk",
+        "kind": "conflicting",
+        "keyword": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.5592
+                ],
+                [
+                  "milk-chocolate",
+                  0.5403
+                ],
+                [
+                  "rolled-oats",
+                  0.2933
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "semantic": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.6197
+                ],
+                [
+                  "milk-chocolate",
+                  0.555
+                ],
+                [
+                  "unsweetened-almond-milk",
+                  0.4521
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        },
+        "hybrid": {
+          "status": "candidates",
+          "ids": [
+            "oatly-barista-edition"
+          ],
+          "rank": null,
+          "debug": {
+            "exact_matches": {
+              "oatly-barista-edition": "oatly"
+            },
+            "named_concept": null,
+            "filters": {
+              "size": null,
+              "claims": []
+            },
+            "concepts": {
+              "keyword": [
+                [
+                  "barista-oat-milk",
+                  0.5592
+                ],
+                [
+                  "milk-chocolate",
+                  0.5403
+                ],
+                [
+                  "rolled-oats",
+                  0.2933
+                ]
+              ],
+              "semantic": [
+                [
+                  "barista-oat-milk",
+                  0.6197
+                ],
+                [
+                  "milk-chocolate",
+                  0.555
+                ],
+                [
+                  "unsweetened-almond-milk",
+                  0.4521
+                ]
+              ]
+            },
+            "rejected": {}
+          }
+        }
+      }
+    ]
+  }
+}

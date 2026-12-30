@@ -4,15 +4,15 @@ import _socket
 import json
 import socket
 import threading
+import time
 from http.client import HTTPConnection
-from http.server import ThreadingHTTPServer
 
 import pytest
 
 from shopping_assistant import ROOT
 from shopping_assistant.errors import AppError
 from shopping_assistant.provider import CannedMockProvider
-from shopping_assistant.server import make_handler
+from shopping_assistant.server import BoundedThreadingHTTPServer, TokenBucket, make_handler
 from shopping_assistant.validation import validate_public
 
 REQUEST_BODY = (ROOT / "examples" / "request.json").read_bytes()
@@ -35,9 +35,10 @@ def serve(tmp_path, monkeypatch):
     monkeypatch.setattr(socket.socket, "connect", loopback_only)
     servers = []
 
-    def start(provider=None, tester_code=None):
-        server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(
-            provider or CannedMockProvider(), "mock", trace_path=tmp_path / "runs.jsonl", tester_code=tester_code))
+    def start(provider=None, tester_code=None, max_threads=32, **handler_options):
+        server = BoundedThreadingHTTPServer(("127.0.0.1", 0), make_handler(
+            provider or CannedMockProvider(), "mock", trace_path=tmp_path / "runs.jsonl", tester_code=tester_code,
+            **handler_options), max_threads=max_threads)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         servers.append(server)
 
@@ -46,6 +47,7 @@ def serve(tmp_path, monkeypatch):
             conn.request(method, path, body=body, headers={"Content-Type": "application/json", **(headers or {})})
             response = conn.getresponse()
             return response.status, json.loads(response.read())
+        post.port = server.server_address[1]
         return post
 
     yield start
@@ -62,7 +64,8 @@ def test_example_request_returns_the_mock_envelope(serve):
     assert [p["name"] for p in envelope["data"]["products"]][2] == "Oatly Oat Milk Barista Edition"
 
 
-@pytest.mark.parametrize("body", [b"not json", b'{"prompt": "x", "top_n": 11}', b'{"prompt": "x", "prompt": "y"}'])
+@pytest.mark.parametrize("body", [b"not json", b'{"prompt": "x", "top_n": 11}', b'{"prompt": "x", "prompt": "y"}',
+                                  b"[" * 16000])  # nested deeper than Python's stack
 def test_bad_requests_return_an_error_envelope(serve, body):
     status, envelope = serve()(body)
     assert status == 400
@@ -137,17 +140,82 @@ def test_server_refuses_an_unknown_provider_mode(monkeypatch, env_mode):
 
     def started(*args):
         raise AssertionError("server started without a valid mode")
-    monkeypatch.setattr(server, "ThreadingHTTPServer", started)
+    monkeypatch.setattr(server, "BoundedThreadingHTTPServer", started)
     with pytest.raises(AppError) as exc:
         server.main(["--port", "0"])
     assert exc.value.code == "CONFIG_ERROR"
 
 
-def test_trace_splits_server_time_from_claude_time_and_flags_cold_start(serve, tmp_path):
+def test_searches_over_the_limit_get_429_and_wrong_codes_use_none(serve):
+    provider = CountingProvider()
+    post = serve(provider, tester_code="s3cret-code", searches_per_minute=2)
+    for _ in range(5):
+        assert post(REQUEST_BODY, headers={"X-Starfish-Tester-Code": "wrong"})[0] == 401
+    good = {"X-Starfish-Tester-Code": "s3cret-code"}
+    assert [post(REQUEST_BODY, headers=good)[0] for _ in range(2)] == [200, 200]
+    status, envelope = post(REQUEST_BODY, headers=good)
+    assert status == 429 and provider.calls == 2
+    validate_public(envelope)
+    assert envelope["error"]["code"] == "RATE_LIMITED" and envelope["error"]["retryable"] is True
+
+
+def test_token_bucket_refills_over_time():
+    now = [0.0]
+    bucket = TokenBucket(60, clock=lambda: now[0])  # one a second
+    assert sum(bucket.take() for _ in range(61)) == 60
+    now[0] = 1.0
+    assert bucket.take() and not bucket.take()
+
+
+def _raw_request(port, data: bytes) -> socket.socket:
+    sock = socket.create_connection(("127.0.0.1", port), timeout=10)
+    sock.sendall(data)
+    return sock
+
+
+def _read_until_closed(sock) -> bytes:
+    reply = b""
+    try:
+        while chunk := sock.recv(4096):
+            reply += chunk
+    except ConnectionError:  # Windows may reset instead of closing cleanly
+        pass
+    return reply
+
+
+def test_a_body_that_never_finishes_is_cut_off_at_the_deadline(serve, monkeypatch):
+    from shopping_assistant import server
+    monkeypatch.setattr(server, "BODY_DEADLINE_SECONDS", 0.5)
     post = serve()
-    post(REQUEST_BODY)
-    post(REQUEST_BODY)
+    started = time.monotonic()
+    with _raw_request(post.port, b"POST /recommendations HTTP/1.1\r\nHost: x\r\nContent-Length: 50\r\n\r\n{\"pro") as sock:
+        reply = _read_until_closed(sock)
+    assert reply.startswith(b"HTTP/1.0 400") and b"arrived too slowly" in reply
+    assert time.monotonic() - started < 5  # not the 35 s per-read timeout
+
+
+def test_connections_over_the_thread_cap_are_closed_without_a_handler(serve):
+    post = serve(max_threads=1)
+    with _raw_request(post.port, b"POST /recommendations HTTP/1.1\r\n"):  # half a request line holds the only slot
+        with _raw_request(post.port, b"GET /healthz HTTP/1.1\r\nHost: x\r\n\r\n") as extra:
+            assert _read_until_closed(extra) == b""
+
+
+def test_trace_splits_server_time_from_claude_time_and_flags_cold_start(serve, tmp_path):
+    port = serve().port
+    request = (
+        "POST /recommendations HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n"
+        "Content-Type: application/json\r\n"
+        f"Content-Length: {len(REQUEST_BODY)}\r\n\r\n"
+    ).encode("ascii") + REQUEST_BODY
+    # The handler appends the trace after sending the body and before closing the connection.
+    # Wait for each close so the first trace is complete before starting the second request.
+    for _ in range(2):
+        with _raw_request(port, request) as sock:
+            assert _read_until_closed(sock).startswith(b"HTTP/1.0 200")
+
     first, second = [json.loads(line) for line in (tmp_path / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert first["server_total_ms"] >= first["provider_call_ms"] >= 0
-    assert first["http_write_ok"] is True
+    for record in (first, second):
+        assert record["server_total_ms"] >= record["provider_call_ms"] >= 0
+        assert record["http_write_ok"] is True
     assert (first["cold_start"], second["cold_start"]) == (True, False)
