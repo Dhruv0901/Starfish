@@ -28,7 +28,7 @@ from . import ROOT
 from .trace import reused_model_answer
 
 BISCUITS = "I remember two chocolate biscuits with a cream centre, all covered in chocolate. What might they be?"
-EXACT = "Tim Tam Double Coat 200g"  # in the tracked starter batch, so in every snapshot
+EXACT = "Tim Tam Double Coat 200g"  # in the private starter batch, so in every snapshot
 CLAUDE = "model_suggestion"
 
 

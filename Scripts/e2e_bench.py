@@ -23,9 +23,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src")]
+from shopping_assistant import INPUTS  # noqa: E402
 from shopping_assistant.retrieval_bench import percentile  # noqa: E402
 
-CASES_PATH = ROOT / ".starfish-local" / "inputs" / "e2e-cases.toml"
+CASES_PATH = INPUTS / "e2e-cases.toml"
 MARK = "STARFISH_TIMING "
 STAGES = ("submit", "dispatch", "response", "decoded", "mapped", "usable", "terminal", "pick", "list_visible",
           "save_complete", "save_failed", "cancelled", "superseded", "backgrounded")

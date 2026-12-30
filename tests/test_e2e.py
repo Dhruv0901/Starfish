@@ -11,6 +11,8 @@ import sys
 
 import pytest
 
+from private_inputs import needs_inputs
+
 from shopping_assistant import ROOT
 
 sys.path.insert(0, str(ROOT / "Scripts"))
@@ -48,6 +50,7 @@ def joined(replies, traces, controlled=True):
 
 
 @needs_node
+@needs_inputs
 def test_the_control_counts_answers_and_traces(tmp_path):
     """14 searches: 14 calls without the cache, 11 with it. Also packs, filters off, allergy bypass and one trace each."""
     out = tmp_path / "out"
@@ -63,6 +66,7 @@ def test_the_control_counts_answers_and_traces(tmp_path):
 
 
 @needs_node
+@needs_inputs
 def test_request_header_metadata_and_a_hit_with_its_own_id(start):
     client, traces, _ = start("B")
     wrong = client.ask({"query": "milk", "code": "guess"})
@@ -86,6 +90,7 @@ def test_request_header_metadata_and_a_hit_with_its_own_id(start):
     ("scripted refusal", "The model declined this request.", 1),
     ("scripted bad json", "Model output was not strict JSON.", 1),
 ])
+@needs_inputs
 def test_a_provider_failure_is_one_call_and_one_error(start, query, message, calls):
     client, traces, _ = start("B")
     reply = client.ask({"query": query})
@@ -96,6 +101,7 @@ def test_a_provider_failure_is_one_call_and_one_error(start, query, message, cal
 
 
 @needs_node
+@needs_inputs
 def test_empty_rate_limited_and_offline(start):
     client, traces, helper = start("A", searches_per_minute=1)
     empty, limited = client.ask({"query": "scripted empty"}), client.ask({"query": "milk"})
@@ -107,6 +113,7 @@ def test_empty_rate_limited_and_offline(start):
 
 
 @needs_node
+@needs_inputs
 def test_cancelling_before_dispatch_sends_nothing_and_after_it_still_costs_a_call(start):
     client, traces, _ = start("A", 600)
     early = [client.ask({"query": "milk", "cancel": when}) for when in ("before", "reading_code")]
@@ -124,6 +131,7 @@ def test_cancelling_before_dispatch_sends_nothing_and_after_it_still_costs_a_cal
 
 
 @needs_node
+@needs_inputs
 def test_two_phones_share_one_call_and_a_restart_forgets_it(start):
     client, traces, _ = start("B", 400)
     replies = client.ask([{"query": "milk"}, {"query": "milk"}]), client.read()

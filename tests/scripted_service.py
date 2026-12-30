@@ -25,11 +25,12 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tests")]
 
 from live_http import CODE, FakeClaude, LiveServer  # noqa: E402
 
+from shopping_assistant import INPUTS  # noqa: E402
 from shopping_assistant.errors import AppError  # noqa: E402
 from shopping_assistant.search_cache import SearchCache  # noqa: E402
 from shopping_assistant.server import SEARCHES_PER_MINUTE  # noqa: E402
 
-CASES_PATH = ROOT / ".starfish-local" / "inputs" / "e2e-cases.toml"
+CASES_PATH = INPUTS / "e2e-cases.toml"
 ARMS = {"A": ("off", "off"), "B": ("off", "model"), "C": ("serve", "off"), "D": ("serve", "both"), "E": ("shadow", "both")}
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 

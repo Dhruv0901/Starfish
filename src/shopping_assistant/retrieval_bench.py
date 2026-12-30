@@ -18,10 +18,10 @@ import tomllib
 from importlib.metadata import version
 from pathlib import Path
 
-from . import ROOT
+from . import INPUTS, ROOT
 from .retrieval import MODEL_ID, MODEL_REVISION, MODES, TEXT_FORMAT, connect, load_catalogue, load_model, search
 
-BENCHMARK_PATH = ROOT / ".starfish-local" / "inputs" / "retrieval-benchmark.toml"
+BENCHMARK_PATH = INPUTS / "retrieval-benchmark.toml"
 TOP = 6
 STAGES = ("encode_ms", "keyword_db_ms", "semantic_db_ms", "fusion_ms", "total_ms")
 

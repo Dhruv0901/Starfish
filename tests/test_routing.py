@@ -1,14 +1,12 @@
 """Step 3.3 routing through the real live HTTP handler, offline and on requirements.txt alone.
 
-search_au, the decision and the wording are real, over the tracked starter batch. Only SQL rows, the encoder and
+search_au, the decision and the wording are real, over the private starter batch. Only SQL rows, the encoder and
 Claude are faked. tests/test_routing_db.py repeats the important cases on PostgreSQL with the pinned model.
 """
 
 import copy
 import json
-import os
 import re
-import subprocess
 import sys
 import threading
 import time
@@ -24,6 +22,10 @@ from shopping_assistant.retrieval_au_query import Index
 from shopping_assistant.routing import CHECK_LABEL, build_answer, decide_route, keep_constraints
 from shopping_assistant.trace import append_trace
 from shopping_assistant.validation import validate_public
+
+from private_inputs import require_inputs
+
+require_inputs()
 
 INDEX = Index(retrieval_au.load_batch(), retrieval.load_catalogue())
 FIXTURE = json.loads((ROOT / "examples" / "catalogue-response.json").read_text(encoding="utf-8"))
@@ -499,26 +501,6 @@ def test_bad_retrieval_settings_stop_the_live_server(monkeypatch, env):
     with pytest.raises(AppError) as exc:
         server.main(["--mode", "live", "--port", "0"])
     assert exc.value.code == "CONFIG_ERROR" and "postgresql" not in exc.value.message
-
-
-def test_no_retrieval_code_loads_unless_the_live_server_enables_it():
-    code = """
-import os, sys
-from shopping_assistant import server
-server.load_dotenv = lambda *a, **k: None
-class Stop:
-    def __init__(self, *a): pass
-    def serve_forever(self): pass
-server.BoundedThreadingHTTPServer = Stop
-for mode, retrieval_mode in (("mock", "serve"), ("live", "off"), ("live", "")):
-    os.environ["STARFISH_RETRIEVAL_MODE"] = retrieval_mode
-    server.main(["--mode", mode])
-print([m for m in sys.modules if "retrieval" in m or "catalogue" in m or m in ("psycopg", "torch")])
-"""
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "ANTHROPIC_API_KEY": "k", "ANTHROPIC_MODEL": "m",
-           "STARFISH_TESTER_CODE": "c"}
-    done = subprocess.run([sys.executable, "-c", code], env=env, text=True, capture_output=True, timeout=120)
-    assert done.stdout.splitlines()[-1] == "[]", done.stderr
 
 
 def test_warm_up_loads_once_and_never_downloads(monkeypatch):

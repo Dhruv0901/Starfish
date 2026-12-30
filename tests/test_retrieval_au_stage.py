@@ -4,6 +4,8 @@ import tomllib
 
 import pytest
 
+from private_inputs import needs_inputs
+
 from shopping_assistant.retrieval import load_catalogue
 from shopping_assistant.retrieval_au import load_batch, validate_batch
 from shopping_assistant.retrieval_au_bench import check_labels, load_cases, score, summarise
@@ -19,7 +21,7 @@ def observation(item="0001", pack="1.2 kg"):
 
 def test_stage_roundtrip_preserves_zeroes_and_groups_packs():
     rows = [observation(), observation("0002", "500g"), observation()]
-    batch, decisions = prepare(rows, load_batch(), {"brown-rice"})
+    batch, decisions = prepare(rows, [], {"brown-rice"})
     assert [d["decision"] for d in decisions] == ["insert", "insert", "duplicate"]
     checked = validate_batch(tomllib.loads(_toml(batch))["products"])
     assert len(checked) == 1
@@ -50,6 +52,7 @@ def test_conflicting_rows_cannot_overwrite_the_first_observation():
     assert len(batch[0]["listings"]) == 1 and batch[0]["listings"][0]["pack"] == first["pack"]
 
 
+@needs_inputs
 def test_disjoint_queue_and_coverage(tmp_path):
     catalogue, batch = load_catalogue(), load_batch()
     assert queue(tmp_path, batch, catalogue) == dict(A=54, B=36, C=32, D=28)
@@ -63,6 +66,7 @@ def test_disjoint_queue_and_coverage(tmp_path):
     assert (report["variants"], report["listings"], report["concepts"], report["rechecked"]) == (11, 12, 4, 4)
 
 
+@needs_inputs
 def test_default_labels_and_scoring_penalise_wrong_packs_and_forbidden_tails():
     check_labels(load_cases(), {p["id"]: {s["item_id"] for s in p["listings"]} for p in load_batch()})
     label = dict(query="test", expected=["a"], exact="a", listing="1", tags=["exclusion"], forbidden=["b"])
@@ -78,6 +82,7 @@ def test_default_labels_and_scoring_penalise_wrong_packs_and_forbidden_tails():
     assert summary["top1"] == 1 and summary["top1_of"] == 2 and summary["mrr_at_6"] == 0.5
 
 
+@needs_inputs
 def test_research_review_keeps_multiple_packs_outside_retail(tmp_path):
     from shopping_assistant.retrieval_au_research import collect
     from shopping_assistant.retrieval_au_stage import jsonl

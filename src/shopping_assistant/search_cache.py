@@ -19,13 +19,13 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import ROOT
+from . import INPUTS
 from .errors import AppError
 from .harness import PROMPT_VERSION, SCHEMA_VERSION
 from .validation import MODEL_SCHEMA, check_output, strict_loads
 
 MODES = ("off", "catalogue", "model", "both")
-POLICY_PATH = ROOT / ".starfish-local" / "inputs" / "search-cache-policy.toml"
+POLICY_PATH = INPUTS / "search-cache-policy.toml"
 FORMAT = 1  # of a stored payload
 APP_WAIT_SECONDS = 55  # the app gives up after 60
 WAIT_MARGIN_SECONDS = 5  # a call that started just before this request may end just after its own timeout

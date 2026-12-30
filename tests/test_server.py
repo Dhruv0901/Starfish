@@ -2,6 +2,9 @@
 
 import _socket
 import json
+import os
+import subprocess
+import sys
 import socket
 import threading
 import time
@@ -219,3 +222,65 @@ def test_trace_splits_server_time_from_claude_time_and_flags_cold_start(serve, t
         assert record["server_total_ms"] >= record["provider_call_ms"] >= 0
         assert record["http_write_ok"] is True
     assert (first["cold_start"], second["cold_start"]) == (True, False)
+
+
+def test_no_retrieval_code_loads_unless_the_live_server_enables_it():
+    code = """
+import os, sys
+from shopping_assistant import server
+server.load_dotenv = lambda *a, **k: None
+class Stop:
+    def __init__(self, *a): pass
+    def serve_forever(self): pass
+server.BoundedThreadingHTTPServer = Stop
+for mode, retrieval_mode in (("mock", "serve"), ("live", "off"), ("live", "")):
+    os.environ["STARFISH_RETRIEVAL_MODE"] = retrieval_mode
+    server.main(["--mode", mode])
+print([m for m in sys.modules if "retrieval" in m or "catalogue" in m or m in ("psycopg", "torch")])
+"""
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "ANTHROPIC_API_KEY": "k", "ANTHROPIC_MODEL": "m",
+           "STARFISH_TESTER_CODE": "c"}
+    done = subprocess.run([sys.executable, "-c", code], env=env, text=True, capture_output=True, timeout=120)
+    assert done.stdout.splitlines()[-1] == "[]", done.stderr
+
+
+def test_model_caching_with_retrieval_off_loads_no_retrieval_code():
+    code = """
+import sys
+from shopping_assistant import server
+server.load_dotenv = lambda *a, **k: None
+class Stop:
+    def __init__(self, *a): pass
+    def serve_forever(self): pass
+server.BoundedThreadingHTTPServer = Stop
+made = []
+real = server.make_handler
+server.make_handler = lambda *a, **k: made.append(k["cache"]) or real(*a, **k)
+server.main(["--mode", "live"]); server.main(["--mode", "mock"])
+print(made[0].mode, made[0].wait_seconds, made[1], made[0].epoch)
+print([m for m in sys.modules if "retrieval" in m or "catalogue" in m or m in ("psycopg", "torch")])
+"""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("STARFISH")} | {
+        "PYTHONPATH": str(ROOT / "src"), "ANTHROPIC_API_KEY": "k", "ANTHROPIC_MODEL": "m", "STARFISH_TESTER_CODE": "c",
+        "STARFISH_SEARCH_CACHE_MODE": "both", "MODEL_TIMEOUT_SECONDS": "12"}
+    done = subprocess.run([sys.executable, "-c", code], env=env, text=True, capture_output=True, timeout=120)
+    assert done.stdout.splitlines()[-2:] == ["both 17.0 None 1", "[]"], done.stderr  # epoch 1: closed on the way out
+
+
+def test_live_search_without_a_policy_uses_provider_and_never_reuses(tmp_path, monkeypatch):
+    from live_http import FakeClaude, LiveServer, allow_loopback
+    from shopping_assistant.search_cache import SearchCache
+
+    allow_loopback(monkeypatch)
+    provider = FakeClaude()
+    cache = SearchCache("model", policy_path=tmp_path / "absent.toml")
+    server = LiveServer(provider, None, tmp_path / "trace.jsonl", cache=cache)
+    try:
+        for _ in range(2):
+            status, answer, trace = server.ask("coffee", 2)
+            assert status == 200 and answer["status"] == "ok"
+            assert trace["attempt_count"] == 1
+        assert provider.calls == 2 and not cache.entries
+    finally:
+        server.close()
+        cache.close()

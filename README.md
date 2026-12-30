@@ -59,6 +59,22 @@ and no key. Searches with a valid code share one limit of 30 a minute across all
 connections and gives each request body 15 s in total. The Anthropic workspace spend limit stays the
 final cost ceiling. Demo builds call no server.
 
+## Private inputs
+
+The API runs with retrieval and caching off by default. A normal checkout supports that
+configuration without any private files. For local seeding, benchmarks, model caching and the
+full test suite, put the private input bundle in `.starfish-local/inputs/` (ignored by Git).
+Keep a separate backup outside the checkout. The bundle contains:
+
+- `catalogue.toml` and `au-listings.toml` for seeding and imports
+- `search-cache-policy.toml` for reviewed model cache prompts
+- `retrieval-benchmark.toml`, `au-benchmark.toml`, `au-regressions.jsonl`,
+  `routing-cases.jsonl` and `e2e-cases.toml` for evaluation
+
+Without the bundle, pytest reports skips for tests that need it. A partial test bundle fails
+validation. Public CI uses synthetic rows for database checks. Run the full suite locally
+with the bundle before changing retrieval, routing or cache behaviour.
+
 ## Local retrieval (Step 3.1)
 
 Search over an illustrative 150-product catalogue (`.starfish-local/inputs/catalogue.toml`) that runs entirely on this
@@ -67,7 +83,7 @@ machine: PostgreSQL full-text search, pgvector cosine search with `sentence-tran
 
 Needs Docker Desktop running and about 1 GB for the optional packages. The first seed downloads the
 model (about 90 MB) into `~/.cache/huggingface`; later runs load it from there without the network. From
-a clean checkout, in PowerShell at the repo root:
+a checkout with the private inputs, in PowerShell at the repo root:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -322,14 +338,13 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
 | tests/scripted_service.py, mobile/scripts/adapter-driver.mjs | The real server with a scripted Claude, and the app's search code under Node |
 | Scripts/render_build_retrieval.sh | Opt-in Render build with the retrieval packages and the model |
 | src/shopping_assistant/retrieval_au_bench.py | Step 3.2 branded benchmark: exact-variant Top-1, Hit@6, MRR@6, absent requests |
-| .starfish-local/inputs/ | Illustrative seed catalogue, the Coles starter batch, the reviewed search cache list and the fixed retrieval, routing and end-to-end benchmark cases |
 | migrations/, compose.yaml | Retrieval schema and the local PostgreSQL + pgvector database |
 | requirements-retrieval.txt | Optional pinned retrieval dependencies (Render's default build leaves them out) |
 | docs/ | Step 3.1 through 3.5 results and setup |
 | prompts/ | Runtime system prompt sent to the model |
 | schemas/ | Request, model-output and public-response contracts |
 | examples/ | Mock request/output and sample envelopes |
-| tests/ | Offline tests (network blocked; the server test allows loopback only); `test_retrieval_db.py`, `test_retrieval_au_db.py` and `test_routing_db.py` are opt-in locally and run in CI's `database` job |
+| tests/ | Offline tests with loopback only. The database job runs synthetic retrieval checks. The full database suite also needs private inputs. |
 | mobile/App.tsx | List and search views |
 | mobile/src/ | Demo catalogue, search adapter, answer checks, opt-in timing, list rules and storage |
 | mobile/__tests__/ | Jest tests, including the acceptance journey through the UI |

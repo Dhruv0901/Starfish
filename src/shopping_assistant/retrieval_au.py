@@ -14,7 +14,7 @@ import time
 import tomllib
 from pathlib import Path
 
-from . import ROOT
+from . import INPUTS
 from .retrieval import (_ID, _KEYWORD_SQL, _SEMANTIC_SQL, CANDIDATES, LOCK_ALL, MODEL_ID, MODEL_REVISION, TEXT_FORMAT,
                         TS_CONFIG, _nonblank, _vector, check_search_args, check_vectors, encode, load_model,
                         text_hash)
@@ -22,7 +22,7 @@ from .retrieval import (_ID, _KEYWORD_SQL, _SEMANTIC_SQL, CANDIDATES, LOCK_ALL, 
 from .retrieval_au_query import (CLAIMS, Index, concept_terms, decide, direct_hits, fast_reason, fold,
                                  identity_terms, parse_pack, parse_query, resolve, squash, tokens)
 
-LISTINGS_PATH = ROOT / ".starfish-local" / "inputs" / "au-listings.toml"
+LISTINGS_PATH = INPUTS / "au-listings.toml"
 BRANDED_FORMAT = "branded-text-v1"  # change whenever branded_text changes: the next seed or import re-embeds all
 BRANDED_VERSION = f"{MODEL_ID}@{MODEL_REVISION}/{BRANDED_FORMAT}"
 CONCEPT_TOP = 3  # concepts per method expanded to their branded products
