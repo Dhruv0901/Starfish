@@ -13,3 +13,10 @@ test('live builds accept only a real HTTPS origin', () => {
     expect(() => checkLiveOrigin('live', bad)).toThrow(/EXPO_PUBLIC_API_BASE_URL/);
   }
 });
+
+test('only the internal timing profile measures', () => {
+  const { build } = require('../eas.json');
+  const timed = Object.keys(build).filter((name) => JSON.stringify(build[name]).includes('STARFISH_TIMING'));
+  expect(timed).toEqual(['preview-live-timing']);
+  expect(Object.values<any>(build).some((p) => p.extends === 'preview-live-timing')).toBe(false);
+});
