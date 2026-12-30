@@ -12,6 +12,9 @@ from .retrieval_au_query import (_GENERIC, _NEG, _NUMBERS, _SIZE, _SPOKEN, _word
 from .validation import check_output
 
 
+POLICY = "step-3.3"  # part of every search cache key. Change it with any rule below that can change an answer
+
+
 @dataclass(frozen=True)
 class Decision:
     """`reason` is a fixed code that is safe to log. `product_ids` stay internal."""
@@ -263,6 +266,15 @@ def _allergy_exclusions(prompt: str) -> set[str]:
         if group & excluded:
             excluded |= group
     return excluded
+
+
+def shareable(prompt: str, signals: dict) -> bool:
+    """May a catalogue answer to this request be reused for another tester? decide_route has already shown that public
+    listing text explains every word. A name lookup is required, and a dietary or allergy need is left out."""
+    q, text = signals["q"], fold(prompt)
+    return signals["route"] == "direct" and not (
+        q["claims"] or _DIET.search(text) or _ALLERGY.search(text)
+        or {w for words in q["exclusions"] for w in words} & _ALLERGENS)
 
 
 def _type_conflict(asked, says):

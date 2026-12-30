@@ -27,6 +27,21 @@ def test_a_catalogue_answer_is_all_wrapper_time_and_no_live_call():
     assert "Claude call median ms" not in result
 
 
+def test_reused_answers_are_counted_once_and_waiting_is_not_our_own_time():
+    def row(cache_status, kind, **extra):
+        return {"attempt_count": 0, "status": "ok", "server_total_ms": 40, "provider_call_ms": None, "cache_wait_ms": None,
+                "cache_status": cache_status, "cache_kind": kind, "cache_stored": None} | extra
+    rows = [row("miss", "model", attempt_count=1, server_total_ms=5010, provider_call_ms=5000, cache_stored=False),
+            row("coalesced", "model", server_total_ms=4010, cache_wait_ms=4000.4), row("hit", "model"), row("hit", "catalogue"),
+            row("hit", "model", http_write_ok=False), row("coalesced", "model", status="error", cache_wait_ms=9.0)]
+    result = daily_report.summarize(date(2026, 12, 23), rows)
+    assert (result["Requests"], result["Successes"], result["Live calls"]) == (6, 4, 1)
+    assert [result[k] for k in ("Cached Claude answers", "Shared Claude answers", "Cached catalogue answers", "Failed cache writes")] \
+        == [1, 1, 1, 1]  # not the reply that never arrived, nor the shared failure
+    assert result["Shared call wait median ms"] == 4000.4 and result["Wrapper p95 ms"] == 40
+    assert not [k for k in daily_report.summarize(date(2026, 12, 23), daily_report.fixture()) if "ache" in k or "hared" in k]
+
+
 def test_rows_without_data_are_left_out():
     old_style = [{"attempt_count": 1, "status": "ok", "elapsed_ms": 7497}]
     result = daily_report.summarize(date(2026, 11, 26), old_style)

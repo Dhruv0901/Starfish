@@ -84,6 +84,8 @@ def summarize(day, records):
     ok = [r for r in records if r["status"] == "ok" and r.get("http_write_ok") is not False]
     for r in ok:  # time spent in our own code: request read, validation, JSON, response write
         claude_ms = 0 if r["attempt_count"] == 0 else r.get("provider_call_ms")  # a catalogue answer makes no call
+        if numeric(r.get("cache_wait_ms")):  # waiting for another request's Claude call is not our own code either
+            claude_ms = r["cache_wait_ms"]
         if numeric(r.get("server_total_ms")) and numeric(claude_ms):
             r["wrapper_ms"] = max(r["server_total_ms"] - claude_ms, 0)
     result = {"Day": day.isoformat(), "Requests": len(records), "Successes": len(ok),
@@ -91,7 +93,14 @@ def summarize(day, records):
               "Pre-call errors": sum(r["status"] == "error" and r["attempt_count"] == 0 for r in records),
               "Cold starts": sum(r.get("cold_start") is True for r in records)
               if any("cold_start" in r for r in records) else None}  # older traces never recorded it
+    if any(r.get("cache_status") not in (None, "disabled") for r in records):  # only when the search cache is on
+        reused = [(r["cache_status"], r.get("cache_kind")) for r in ok if r.get("cache_status") in ("hit", "coalesced")]
+        result |= {"Cached Claude answers": reused.count(("hit", "model")),
+                   "Shared Claude answers": reused.count(("coalesced", "model")),  # waited for another request's call
+                   "Cached catalogue answers": reused.count(("hit", "catalogue")),  # each skipped one full search
+                   "Failed cache writes": sum(r.get("cache_stored") is False for r in records)}
     for label, key in [("Server total", "server_total_ms"), ("Claude call", "provider_call_ms"),
+                       ("Shared call wait", "cache_wait_ms"),
                        ("Wrapper", "wrapper_ms"), ("Output tokens", "output_tokens"),
                        ("Input tokens", "input_tokens")]:
         values = [r[key] for r in ok if numeric(r.get(key))]

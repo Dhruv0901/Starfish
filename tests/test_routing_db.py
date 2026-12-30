@@ -48,11 +48,11 @@ def start(conn, loaded, tmp_path, monkeypatch):
     url = make_conninfo(conn.info.dsn, user="starfish_test_reader", password="reader-test")
     servers = []
 
-    def run(mode="serve", provider=None, workers=1):
+    def run(mode="serve", provider=None, workers=1, **options):
         router = CatalogueRouter(mode, lambda: connect_reader(url, 5000), 5000, workers)
         router.start().join(120)
         assert router.model == "ready"
-        servers.append(LiveServer(provider or FakeClaude(), router, tmp_path / f"{len(servers)}.jsonl"))
+        servers.append(LiveServer(provider or FakeClaude(), router, tmp_path / f"{len(servers)}.jsonl", **options))
         return servers[-1]
     yield run
     for server in servers:

@@ -19,6 +19,7 @@ PICNIC = [
 
 class FakeClaude:
     """Counts calls and answers with `products`, however many were asked for. Can fail like the real adapter."""
+    model_id, max_tokens, timeout = "fake-model", 2048, 30
 
     def __init__(self, products=PICNIC, error=None, stop_reason="end_turn", text=None):
         self.products, self.error, self.stop_reason, self.text = products, error, stop_reason, text
@@ -64,9 +65,12 @@ class LiveServer:
         return result
 
     def ask(self, prompt, top_n=6):
+        return self.ask_body(json.dumps({"prompt": prompt, "top_n": top_n}).encode())
+
+    def ask_body(self, body):
         """One search: (status, envelope, its trace record). Asserts that it wrote exactly one record."""
         before = len(self.traces())
-        status, envelope = self.send(json.dumps({"prompt": prompt, "top_n": top_n}).encode())
+        status, envelope = self.send(body)
         records = self.wait_for_traces(before + 1)
         assert len(records) == before + 1 and records[-1]["request_id"] == envelope["request_id"]
         return status, envelope, records[-1]
@@ -79,11 +83,16 @@ class LiveServer:
         complete, _, _ = self.trace_path.read_text(encoding="utf-8").rpartition("\n")
         return [json.loads(line) for line in complete.splitlines()]
 
-    def wait_for_traces(self, count):  # the handler writes its trace after the response
+    def wait_for_traces(self, count, *, request_ids=None):
+        """The handler writes after responding. Only count the requested batch when other requests overlap."""
         deadline = time.monotonic() + 5
-        while len(records := self.traces()) < count and time.monotonic() < deadline:
+        while True:
+            records = self.traces()
+            if request_ids is not None:
+                records = [r for r in records if r["request_id"] in request_ids]
+            if len(records) >= count or time.monotonic() >= deadline:
+                return records
             time.sleep(0.005)
-        return records
 
     def close(self):
         self.server.shutdown()
