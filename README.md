@@ -22,22 +22,9 @@ A shopping list app for when you know what a product is for, but not what it's c
 <td width="50%"><img src="assets/any-language.jpg" alt="The same description in Spanish and in Chinese both find Vegemite Less Salt"></td>
 <td width="50%"><img src="assets/shopping-list.jpg" alt="A Starfish shopping list with two items picked and two to get"></td>
 </tr>
-<tr>
-<td><b>Use your own words.</b> Descriptions in Spanish and Chinese both found reduced-salt Vegemite.</td>
-<td><b>One tap to add.</b> The list is saved on your phone, with no account.</td>
-</tr>
 </table>
 
-```mermaid
-flowchart LR
-    A[Describe it] --> B[Starfish API]
-    B --> C[Claude suggests<br/>up to 6 products]
-    C --> D[Answer checked<br/>against a schema]
-    D --> E[Tap to add<br/>to your list]
-```
 
-<details>
-<summary><b>Run the app</b></summary>
 <br>
 
 The demo search is bundled with the app, so it needs no server and no API key.
@@ -92,29 +79,10 @@ Without the bundle, pytest reports skips for tests that need it. A partial test 
 validation. Public CI uses synthetic rows for database checks. Run the full suite locally
 with the bundle before changing retrieval, routing or cache behaviour.
 
-## Local retrieval (Step 3.1)
 
-<details>
-<summary><b>Run the API</b></summary>
-<br>
 
-Needs Docker Desktop running and about 1 GB for the optional packages. The first seed downloads the
-model (about 90 MB) into `~/.cache/huggingface`; later runs load it from there without the network. From
-a checkout with the private inputs, in PowerShell at the repo root:
 
-```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-$env:PYTHONPATH = "src"
-.venv\Scripts\python -m shopping_assistant --request examples/request.json --mode mock
-```
-
-For live answers from Claude, deployment and Android builds, see the [setup guide](docs/setup.md).
-
-</details>
-
-<details>
-<summary><b>Results</b></summary>
+### Results
 <br>
 
 Measured on a PC with test requests, not with real shoppers. The catalogue and the cache are optional and off by default.
@@ -130,8 +98,7 @@ Search time on a real phone has [not been measured yet](docs/step-3.5-live-integ
 
 </details>
 
-<details>
-<summary><b>What's in the repo</b></summary>
+### What's in the repo
 <br>
 
 | Folder | What it is |
@@ -145,8 +112,7 @@ Search time on a real phone has [not been measured yet](docs/step-3.5-live-integ
 
 </details>
 
-<details>
-<summary><b>Limits</b></summary>
+### Limits
 <br>
 
 - Claude writes the suggestions and nobody verifies them. Check the label, especially for allergies.
