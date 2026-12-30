@@ -14,45 +14,123 @@ import tomllib
 from pathlib import Path
 
 from shopping_assistant.catalogue import _READY_ARGS, _READY_SQL
-from shopping_assistant.retrieval import DIMS, connect, load_catalogue, migrate, seed
-from shopping_assistant.retrieval_au import BRANDED_VERSION, LISTINGS_PATH, import_batch, preflight
-from shopping_assistant.retrieval_au_bench import verify_snapshot
+from shopping_assistant.retrieval import DIMS, LOCK_ALL, connect, load_catalogue, migrate, product_text, seed, text_hash
+from shopping_assistant.retrieval_au import BRANDED_VERSION, LISTINGS_PATH, branded_text, import_batch, validate_batch
+from shopping_assistant.retrieval_au_bench import digest, snapshot_rows, stored_rows, verify_snapshot
+
+# Frozen snapshots are identified by their rows, independent of line endings and TOML formatting.
+APPROVED = {
+    "s0": "f51e2748ee7b4ec48cebdaf2c9184ec2861760007490c18cc3bdd37adaefb094",
+    "s1": "c7a4315c5260af2de53931782bf76e8f6c0f8ae7ec87ec451208927083472429",
+}
 
 
-def check(conn, batches):
-    """What each batch would change, batch by batch. Raises rather than overwrite a stored row that differs."""
-    if not conn.execute("SELECT to_regclass('au_index_state')").fetchone()[0]:
-        return "empty database: every batch is new"
+def _inputs(paths, snapshot):
+    """Read and validate the whole union before migration, even for a fresh database."""
+    catalogue = load_catalogue()
+    if not paths:
+        raise ValueError("no listing batches supplied")
+    batches = []
+    for path in paths:
+        raw = tomllib.loads(path.read_text(encoding="utf-8")).get("products")
+        if not isinstance(raw, list) or not raw:
+            raise ValueError(f"{path.name} has no products")
+        batches.append((path, raw))
+    products = validate_batch([p for _, batch in batches for p in batch])
+    rows = snapshot_rows(snapshot, products, catalogue, len(paths) > 1)
+    if snapshot in APPROVED and digest(rows) != APPROVED[snapshot]:
+        raise ValueError(f"the supplied rows do not match the approved {snapshot.upper()} snapshot")
+    return catalogue, batches, rows
+
+
+def _plan(conn, batches, rows):
+    """Only additions are allowed. Compare all stored rows, including concepts and omitted packs."""
+    if conn.execute("SELECT to_regclass('au_index_state')").fetchone()[0]:
+        stored = stored_rows(conn)
+    else:
+        if conn.execute("SELECT to_regclass('products')").fetchone()[0]:
+            raise ValueError("incomplete schema, migrate the database before a dry run")
+        stored = ([], [], [])
+    for table, current, expected in zip(("concepts", "products", "listings"), stored, rows):
+        by_id = {r[:2] if table == "listings" else r[:1]: r for r in expected}
+        changed = sum(row != by_id.get(row[:2] if table == "listings" else row[:1]) for row in current)
+        if changed:
+            raise ValueError(f"input differs from {changed} stored rows in {table}. Use a fresh database")
+    known = {r[0] for r in stored[1]}
+    listed = {r[:2] for r in stored[2]}
     plans = []
-    for path in batches:
-        plan = preflight(conn, tomllib.loads(path.read_text(encoding="utf-8"))["products"])
-        if not plan["ok"]:
-            raise ValueError(f"{path.name}: {plan['conflicts'] if 'conflicts' in plan else plan['rejections']}")
-        if differs := plan["products"]["update"] + plan["listings"]["update"]:
-            raise ValueError(f"{path.name} differs from {len(differs)} stored rows. Load it into a new database instead")
-        plans.append({"file": path.name, **{t: {op: len(ids) for op, ids in plan[t].items()} for t in ("products", "listings")}})
-    return plans
+    for path, batch in batches:
+        packs = [s for p in batch for s in p["listings"]]
+        products_new = sum(p["id"] not in known for p in batch)
+        packs_new = sum((s["retailer"], s["item_id"]) not in listed for s in packs)
+        plans.append({"file": path.name,
+                      "products": {"insert": products_new, "update": 0, "duplicate": len(batch) - products_new},
+                      "listings": {"insert": packs_new, "update": 0, "duplicate": len(packs) - packs_new}})
+    return plans, len(stored[0]) < len(rows[0])
+
+
+def check(conn, batches, snapshot=None):
+    _, inputs, rows = _inputs(batches, snapshot)
+    return _plan(conn, inputs, rows)[0]
+
+
+def _vectors_current(conn, catalogue, batches):
+    if not conn.execute(_READY_SQL, _READY_ARGS).fetchone()[0]:
+        return False
+    concepts = {p["id"]: p for p in catalogue}
+    expected = {p["id"]: text_hash(product_text(p)) for p in catalogue}
+    branded = {p["id"]: text_hash(branded_text({"aliases": [], "claims": [], **p}, concepts[p["concept"]]))
+               for _, batch in batches for p in batch}
+    # Newly requested products have no stored vector until import_batch runs.
+    return (dict(conn.execute("SELECT product_id, input_hash FROM product_embeddings")) == expected
+            and all(branded.get(pid) == h for pid, h in conn.execute("SELECT product_id, input_hash FROM branded_embeddings")))
+
+
+def _apply(conn, catalogue, batches, rows):
+    plans, missing_concepts = _plan(conn, batches, rows)
+    # Statement triggers invalidate the index even on a zero-row UPDATE. Skip the
+    # writer entirely when the snapshot is present and compatible.
+    seeded = None
+    if missing_concepts or not _vectors_current(conn, catalogue, batches):
+        seeded = seed(conn, catalogue)
+    results = []
+    for (_, raw), plan in zip(batches, plans):
+        if plan["products"]["insert"] or plan["listings"]["insert"]:
+            results.append(import_batch(conn, raw))
+        else:
+            results.append({"products": len(raw), "listings": plan["listings"]["duplicate"],
+                            "products_written": 0, "listings_written": 0, "embedded": 0})
+    return seeded, results
+
+
+def _generation(conn):
+    return conn.execute("SELECT generation FROM au_index_state").fetchone()[0]
 
 
 def load(conn, snapshot, extra):
-    batches = [LISTINGS_PATH, *extra]
-    report = {"migrations_applied": migrate(conn), "seed": seed(conn, load_catalogue()), "batches": []}
-    for path in batches:
-        check(conn, [path])
-        report["batches"].append(import_batch(conn, tomllib.loads(path.read_text(encoding="utf-8"))["products"]))
-    report["snapshot"], _ = verify_snapshot(conn, snapshot, extra)
-    if not conn.execute(_READY_SQL, _READY_ARGS).fetchone()[0]:
-        raise ValueError("the stored vectors do not match this version of the code")
-    vectors, dims = conn.execute(
-        "SELECT count(*), min(vector_dims(embedding)) FROM branded_embeddings WHERE version = %s", (BRANDED_VERSION,)).fetchone()
-    if (vectors, dims) != (report["snapshot"]["variants"], DIMS):
-        raise ValueError(f"expected one {DIMS}-dimension vector per variant, found {vectors}")
-    again = [import_batch(conn, tomllib.loads(path.read_text(encoding="utf-8"))["products"]) for path in batches]
-    if any(r["products_written"] or r["listings_written"] or r["embedded"] for r in again):
-        raise ValueError("a second load changed the database")
-    return report | {"branded_vectors": vectors, "dimensions": dims, "second_load_changes": 0,
-                     # Counts writer statements, not changes: a no-op load moves it too, and readers just reload once.
-                     "index_generation": conn.execute("SELECT generation FROM au_index_state").fetchone()[0]}
+    catalogue, batches, rows = _inputs([LISTINGS_PATH, *extra], snapshot)
+    # The underlying seed and import transactions are savepoints. No reader can
+    # observe a batch until every batch and the final checks have succeeded.
+    with conn.transaction():
+        migrations = migrate(conn)
+        conn.execute(LOCK_ALL)
+        seeded, results = _apply(conn, catalogue, batches, rows)
+        manifest, _ = verify_snapshot(conn, snapshot, extra)
+        if manifest["sha256"] != digest(rows) or not conn.execute(_READY_SQL, _READY_ARGS).fetchone()[0]:
+            raise ValueError("snapshot changed or vectors are incompatible")
+        vectors, dims = conn.execute(
+            "SELECT count(*), min(vector_dims(embedding)) FROM branded_embeddings WHERE version = %s",
+            (BRANDED_VERSION,)).fetchone()
+        if (vectors, dims) != (manifest["variants"], DIMS):
+            raise ValueError(f"expected one {DIMS}-dimension vector per variant, found {vectors}")
+        generation = _generation(conn)
+        repeated, again = _apply(conn, catalogue, batches, rows)
+        if (repeated is not None or generation != _generation(conn)
+                or any(r["products_written"] or r["listings_written"] or r["embedded"] for r in again)):
+            raise ValueError("a second load changed the database")
+        return {"migrations_applied": migrations, "seed": seeded, "batches": results, "snapshot": manifest,
+                "branded_vectors": vectors, "dimensions": dims, "second_load_changes": 0,
+                "index_generation": generation}
 
 
 def main(argv=None) -> int:
@@ -69,7 +147,7 @@ def main(argv=None) -> int:
                 raise ValueError(f"STARFISH_DATABASE_URL reaches {actual}, not {args.target}")
             print(f"Target {actual}, PostgreSQL {conn.info.server_version // 10000}", file=sys.stderr)
             out = load(conn, args.snapshot, args.batch) if args.apply else {
-                "dry_run": check(conn, [LISTINGS_PATH, *args.batch])}
+                "dry_run": check(conn, [LISTINGS_PATH, *args.batch], args.snapshot)}
     except (ValueError, RuntimeError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
