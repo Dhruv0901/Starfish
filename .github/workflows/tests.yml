@@ -19,6 +19,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # setup-node v7.2.0
+        with:
+          node-version: 24 # tests/test_e2e.py runs the app's search code against the server; no npm packages needed
       - run: pip install -r requirements.txt pytest==9.2.0
       - run: python -m pytest
         env:
@@ -42,6 +45,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run typecheck
+      - run: npm run export:check
 
   database:
     # The opt-in retrieval tests against PostgreSQL + pgvector and the pinned model. The database is a throwaway
