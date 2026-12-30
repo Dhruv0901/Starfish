@@ -10,6 +10,7 @@ import argparse
 import hmac
 import json
 import os
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -24,14 +25,65 @@ from .trace import TRACE_PATH, append_trace
 from .validation import strict_loads
 
 MAX_BODY_BYTES = 16 * 1024
+BODY_DEADLINE_SECONDS = 15  # whole body, not per read: a client trickling bytes cannot hold a thread for hours
+MAX_THREADS = 32  # each live search holds a thread for up to the 30 s Claude timeout; plenty for a tester group
+SEARCHES_PER_MINUTE = 30
 CODE_HEADER = "X-Starfish-Tester-Code"
-_STATUS = {"INVALID_INPUT": 400, "UNAUTHORIZED": 401, "UPSTREAM_ERROR": 502, "MODEL_REFUSAL": 422,
-           "INCOMPLETE_OUTPUT": 502, "INVALID_MODEL_OUTPUT": 502}
+_STATUS = {"INVALID_INPUT": 400, "UNAUTHORIZED": 401, "RATE_LIMITED": 429, "UPSTREAM_ERROR": 502,
+           "MODEL_REFUSAL": 422, "INCOMPLETE_OUTPUT": 502, "INVALID_MODEL_OUTPUT": 502}
 
 
-def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, tester_code: str | None = None):
+class TokenBucket:
+    """Allows `per_minute` takes a minute, refilled continuously; safe across handler threads."""
+
+    def __init__(self, per_minute: int, clock=time.monotonic):
+        self.capacity = self.tokens = float(per_minute)
+        self.rate = per_minute / 60
+        self.clock = clock
+        self.updated = clock()
+        self.lock = threading.Lock()
+
+    def take(self) -> bool:
+        with self.lock:
+            now = self.clock()
+            self.tokens = min(self.capacity, self.tokens + (now - self.updated) * self.rate)
+            self.updated = now
+            if self.tokens < 1:
+                return False
+            self.tokens -= 1
+            return True
+
+
+class BoundedThreadingHTTPServer(ThreadingHTTPServer):
+    """A connection over `max_threads` is closed at once instead of getting another thread."""
+
+    def __init__(self, *args, max_threads: int = MAX_THREADS, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.slots = threading.BoundedSemaphore(max_threads)
+
+    def process_request(self, request, client_address):
+        if not self.slots.acquire(blocking=False):
+            return self.shutdown_request(request)
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.slots.release()
+
+
+def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, tester_code: str | None = None,
+                 searches_per_minute: int = SEARCHES_PER_MINUTE):
     expected = tester_code.encode("utf-8") if tester_code else None
     cold = [True]  # make_handler runs once per process, so the first traced POST is the one that woke it
+    # shortcut: one bucket for all clients, because Render's X-Forwarded-For can be set by the client, so a
+    # per-IP key could be spoofed. Key by client once the edge's client-IP header is verified on the deploy.
+    searches = TokenBucket(searches_per_minute)
 
     class Handler(BaseHTTPRequestHandler):
         timeout = 35  # seconds per socket read/write: a stalled client frees its thread; above the 30 s Claude timeout
@@ -48,6 +100,8 @@ def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, t
             given = (self.headers.get(CODE_HEADER) or "").strip().encode("utf-8")
             if expected and not hmac.compare_digest(given, expected):
                 envelope, meta = reject(AppError("UNAUTHORIZED", "This tester code is missing or no longer valid."), mode)
+            elif not searches.take():  # after the code check, so wrong codes cannot use up the testers' searches
+                envelope, meta = reject(AppError("RATE_LIMITED", "Starfish is busy. Try again in a minute.", True), mode)
             else:
                 envelope, meta = self._handle(mode)
             status = 200 if envelope["status"] == "ok" else _STATUS.get(envelope["error"]["code"], 500)
@@ -68,10 +122,32 @@ def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, t
             if not 0 < length <= MAX_BODY_BYTES:
                 return reject(AppError("INVALID_INPUT", "Send a JSON body of at most 16 KB."), mode)
             try:
-                raw = strict_loads(self.rfile.read(length).decode("utf-8"))
+                body = self._read_body(length)
+            except TimeoutError:
+                self.close_connection = True
+                return reject(AppError("INVALID_INPUT", "The request body arrived too slowly."), mode)
+            try:
+                raw = strict_loads(body.decode("utf-8"))
             except (UnicodeDecodeError, ValueError):
                 return reject(AppError("INVALID_INPUT", "The request body was not strict JSON."), mode)
             return execute(raw, provider, mode)
+
+        def _read_body(self, length: int) -> bytes:
+            deadline = time.monotonic() + BODY_DEADLINE_SECONDS
+            data = bytearray()
+            try:
+                while len(data) < length:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise TimeoutError
+                    self.connection.settimeout(remaining)
+                    chunk = self.rfile.read1(length - len(data))
+                    if not chunk:  # client closed early; the short body then fails as JSON
+                        break
+                    data += chunk
+            finally:
+                self.connection.settimeout(self.timeout)
+            return bytes(data)
 
         def _send(self, status: int, body: dict):
             data = json.dumps(body).encode("utf-8")
@@ -103,7 +179,7 @@ def main(argv=None) -> None:
     # Fails fast with CONFIG_ERROR if live mode has no key or model.
     provider = CannedMockProvider() if args.mode == "mock" else make_live_provider(os.environ)
     handler = make_handler(provider, args.mode, trace_path=args.trace_file, tester_code=tester_code)
-    server = ThreadingHTTPServer((args.host, args.port), handler)
+    server = BoundedThreadingHTTPServer((args.host, args.port), handler)
     print(f"Serving POST http://{args.host}:{args.port}/recommendations ({args.mode} mode)", flush=True)
     server.serve_forever()
 
