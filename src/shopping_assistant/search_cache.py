@@ -93,7 +93,9 @@ def load_policy(path: Path = POLICY_PATH) -> tuple[frozenset[str], str]:
     """The reviewed requests and a fingerprint of the file. Raises if anything about it is unexpected."""
     raw = path.read_bytes()
     prompts = tomllib.loads(raw.decode("utf-8"))["prompts"]
-    if not prompts or not all(isinstance(p, str) and p and p == p.strip() for p in prompts) or len(set(prompts)) != len(prompts):
+    if not isinstance(prompts, list) or not prompts:
+        raise ValueError("prompts must be a non-empty array")
+    if not all(isinstance(p, str) and p and p == p.strip() for p in prompts) or len(set(prompts)) != len(prompts):
         raise ValueError("prompts must be distinct, trimmed text")
     return frozenset(prompts), hashlib.sha256(raw).hexdigest()
 

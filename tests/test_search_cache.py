@@ -309,16 +309,20 @@ def test_a_dietary_catalogue_answer_is_not_reused(start, prompt, stored):
     assert stored or cache_of(traces[1]) == ("miss", "catalogue", "ineligible")
 
 
-def test_a_missing_or_broken_policy_only_stops_model_reuse(start, tmp_path, capsys):
-    broken = tmp_path / "policy.toml"
-    broken.write_text('prompts = ["milk", " milk"]', encoding="utf-8")
-    for path in (broken, tmp_path / "missing.toml"):
-        db, cache = Db(), SearchCache("both", policy_path=path)
-        assert "model reuse is off" in capsys.readouterr().err
-        server = start(connect=db.connect, cache=cache)
-        assert [server.ask("milk")[2]["cache_reason"] for _ in range(2)] == ["policy_unavailable"] * 2
-        server.ask(EXACT)
-        assert server.ask(EXACT)[2]["cache_status"] == "hit" and server.provider.calls == 2
+@pytest.mark.parametrize("contents", [
+    None, 'prompts = ["milk", " milk"]', 'prompts = "milk"', 'prompts = { milk = false }',
+], ids=["missing", "untrimmed", "string", "table"])
+def test_a_missing_or_broken_policy_only_stops_model_reuse(start, tmp_path, capsys, contents):
+    path = tmp_path / "policy.toml"
+    if contents is not None:
+        path.write_text(contents, encoding="utf-8")
+    db, cache = Db(), SearchCache("both", policy_path=path)
+    assert "model reuse is off" in capsys.readouterr().err
+    assert not cache.prompts
+    server = start(connect=db.connect, cache=cache)
+    assert [server.ask("milk")[2]["cache_reason"] for _ in range(2)] == ["policy_unavailable"] * 2
+    server.ask(EXACT)
+    assert server.ask(EXACT)[2]["cache_status"] == "hit" and server.provider.calls == 2
 
 
 # --- fallback protection --------------------------------------------------------------------------------------------
