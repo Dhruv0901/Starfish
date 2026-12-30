@@ -144,11 +144,25 @@ def parse_query(query: str) -> dict:
                                                 "lf": "lactose free"}[m[0]], folded)
     folded = re.sub(r"\bwith in (?:the )?(?:bath|shower|kitchen)\b", "", folded)
     folded = re.sub(r"\b(?:you (?:have|eat|drink)|to go) with\b", "for", folded)
+    # A leading minus is an exclusion. Preserve hyphens inside a name ("Weet-Bix").
+    folded = re.sub(r"(?<!\S)-(?=[a-z])", "exclude ", folded)
     positive, negative, sizes, denied_sizes = [], [], [], []
     uses, spans, cores = [], [], []
     required, exclusions, choices = set(), [], []
     descriptive = False
     for neg, span in _clauses(folded):
+        # "not multigrain in a 575 g pack" excludes a variant, while "not the
+        # 575 g pack" excludes a size. Split only after a material modifier.
+        # Leave coordinated size exclusions ("not 200g or 175g") together.
+        match = _SIZE.search(span) if neg else None
+        if match:
+            prefix = span[:match.start()].strip()
+            modifier = re.sub(r"\s+(?:in\s+)?(?:a|an|the)?\s*$", "", prefix)
+            if _material(modifier)[0] and not re.search(r"\b(?:and|or|nor)$", prefix):
+                pack = parse_pack(match[0], whole=True)
+                sizes.append(pack)
+                spans.append({"text": match[0], "excluded": False})
+                span = (modifier + " " + span[match.end():]).strip()
         spans.append({"text": span, "excluded": neg})
         for match in _SIZE.finditer(span):
             (denied_sizes if neg else sizes).append(parse_pack(match[0], whole=True))
@@ -403,4 +417,4 @@ def decide(q, products, concepts, hits, lists, top_n, *, index=None, intent=None
                for rank, (p, packs) in enumerate(kept[:top_n], 1)]
     return ({"status": status, "concept": concept, "results": results},
             {"exact_matches": hits, "named_concept": named, "rejected": rejected, "fused": fused,
-             "unresolved": unresolved, "counts": {"before": len(pool), "eligible": len(kept), "returned": len(results)}})
+             "unresolved": unresolved, "eligible": [p["id"] for p, _ in kept], "counts": {"before": len(pool), "eligible": len(kept), "returned": len(results)}})
