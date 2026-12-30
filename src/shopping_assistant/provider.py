@@ -46,8 +46,9 @@ class CannedMockProvider:
 class AnthropicProvider:
     """One Messages API request per call. No retries, tools, streaming or repair."""
 
-    def __init__(self, client, model_id: str, max_tokens: int):
+    def __init__(self, client, model_id: str, max_tokens: int, timeout: float = 30):
         self.client = client
+        self.timeout = timeout
         self.model_id = model_id
         self.max_tokens = max_tokens
 
@@ -96,4 +97,4 @@ def make_live_provider(env: Mapping[str, str], client_factory=anthropic.Anthropi
         raise AppError("CONFIG_ERROR", "MODEL_TIMEOUT_SECONDS or MODEL_MAX_OUTPUT_TOKENS is out of range.")
     # Explicit key so an unset key is a CONFIG_ERROR, not a silent fallback to another credential source.
     client = client_factory(api_key=key, max_retries=0, timeout=timeout)
-    return AnthropicProvider(client, model_id, max_tokens)
+    return AnthropicProvider(client, model_id, max_tokens, timeout)

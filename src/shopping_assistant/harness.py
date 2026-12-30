@@ -108,10 +108,13 @@ def run(raw_request, provider: Provider, provider_mode: str, *, trace_path: Path
     return envelope
 
 
-def execute(raw_request, provider: Provider, provider_mode: str, router=None) -> tuple[dict, dict]:
+def execute(raw_request, provider: Provider, provider_mode: str, router=None, cache=None,
+            arrived: float | None = None) -> tuple[dict, dict]:
     """The harness without the trace write, so the HTTP server can add its own timings first.
 
-    `router` (catalogue.CatalogueRouter, live server only) may answer from the catalogue before the one Claude call."""
+    `router` (catalogue.CatalogueRouter, live server only) may answer from the catalogue before the one Claude call.
+    `cache` (search_cache.SearchCache, live server only) may reuse or share an answer. `arrived` is when the HTTP
+    request started, because the app's own time limit counts from there."""
     started = time.monotonic()
     meta = _new_meta(provider_mode)
     routed = None
@@ -121,31 +124,40 @@ def execute(raw_request, provider: Provider, provider_mode: str, router=None) ->
 
         if router:
             routed = router.route(request, lambda answer: _ok_envelope(
-                meta["request_id"], answer, request["top_n"], provider_mode, "1.1", "catalogue"))
+                meta["request_id"], answer, request["top_n"], provider_mode, "1.1", "catalogue"), cache)
             if router.mode == "serve" and routed.envelope:
                 return _finish(routed.envelope, meta | routed.trace, started)
 
         # The shopping text travels as data in the user message, never in the system prompt.
         system_prompt = PROMPT_PATH.read_text(encoding="utf-8")
-        user_payload = json.dumps({"request": request}, ensure_ascii=False)
 
-        meta["attempt_count"] = 1
-        call_started = time.monotonic()
-        try:
-            result = provider.generate(system_prompt, user_payload, MODEL_SCHEMA)
-        finally:  # failed calls are timed too: a timeout still cost the user that wait
-            meta["provider_call_ms"] = round((time.monotonic() - call_started) * 1000)
-        meta.update(model_id=result.model_id, provider_request_id=result.provider_request_id,
-                    input_tokens=result.input_tokens, output_tokens=result.output_tokens)
+        def ask() -> dict:
+            """The only provider call. Returns the validated answer, before any constraint checks."""
+            user_payload = json.dumps({"request": request}, ensure_ascii=False)
+            meta["attempt_count"] = 1
+            call_started = time.monotonic()
+            try:
+                result = provider.generate(system_prompt, user_payload, MODEL_SCHEMA)
+            finally:  # failed calls are timed too: a timeout still cost the user that wait
+                meta["provider_call_ms"] = round((time.monotonic() - call_started) * 1000)
+            meta.update(model_id=result.model_id, provider_request_id=result.provider_request_id,
+                        input_tokens=result.input_tokens, output_tokens=result.output_tokens)
+            if result.stop_reason != "end_turn":
+                raise AppError(*_STOP_REASON_ERRORS.get(
+                    result.stop_reason, ("INVALID_MODEL_OUTPUT", "The model stopped unexpectedly.")))
+            return validate_model_output(result.text, request["top_n"])
 
-        if result.stop_reason != "end_turn":
-            raise AppError(*_STOP_REASON_ERRORS.get(
-                result.stop_reason, ("INVALID_MODEL_OUTPUT", "The model stopped unexpectedly.")))
+        def complete(answer: dict) -> tuple[dict, bool]:
+            """This request's own envelope for an answer, and whether its checks left the answer as it was."""
+            output = router.enforce(answer, request, routed) if router and router.mode == "serve" else answer
+            return _ok_envelope(meta["request_id"], output, request["top_n"], provider_mode), output == answer
 
-        output = validate_model_output(result.text, request["top_n"])
-        if router and router.mode == "serve":
-            output = router.enforce(output, request, routed)
-        envelope = _ok_envelope(meta["request_id"], output, request["top_n"], provider_mode)
+        trace = routed.trace if routed else meta
+        key = cache.key_for_claude(request, provider, system_prompt, routed, trace) if cache else None
+        if key:
+            envelope = cache.model_answer(key, request["top_n"], ask, complete, trace, arrived or started)
+        else:
+            envelope, _ = complete(ask())
     except AppError as exc:
         envelope = _error_envelope(meta["request_id"], exc)
     except Exception:
