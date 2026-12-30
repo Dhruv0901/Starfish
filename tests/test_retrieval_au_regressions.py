@@ -10,6 +10,10 @@ from shopping_assistant.retrieval_au import (
     LISTINGS_PATH, concept_terms, decide, direct_hits, load_batch, parse_query, validate_batch,
 )
 
+from private_inputs import require_inputs
+
+require_inputs()
+
 CONCEPTS = load_catalogue()
 RAW = tomllib.loads(LISTINGS_PATH.read_text(encoding="utf-8"))["products"]
 STARTER = load_batch()

@@ -105,7 +105,7 @@ A first load was about 0.1 s slower at the median, but the ranges overlap. A rep
 
 All testers share one code, so the server cannot tell shoppers apart. A stored Claude answer could therefore reach anyone.
 To keep that safe, only 51 exact, impersonal requests in
-[`.starfish-local/inputs/search-cache-policy.toml`](../.starfish-local/inputs/search-cache-policy.toml) can be reused or shared. **Only 1 of the 173 public
+`.starfish-local/inputs/search-cache-policy.toml` can be reused or shared. **Only 1 of the 173 public
 benchmark requests is on it.** Everything else, including typos, sizes and longer sentences, costs one Claude call every
 time. Wider reuse needs a way to identify shoppers, which is outside this step.
 

@@ -22,3 +22,13 @@ Scripts/*.exe
 
 # Private AU evidence, evaluation labels and traces
 /.starfish-local/
+
+# Keep private inputs ignored even when copied to a different folder.
+catalogue.toml
+au-listings*.toml
+search-cache-policy.toml
+retrieval-benchmark.toml
+au-benchmark.toml
+au-regressions.jsonl
+routing-cases.jsonl
+e2e-cases.toml

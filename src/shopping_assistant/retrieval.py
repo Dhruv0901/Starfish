@@ -25,9 +25,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from . import ROOT
+from . import INPUTS, ROOT
 
-CATALOGUE_PATH = ROOT / ".starfish-local" / "inputs" / "catalogue.toml"
+CATALOGUE_PATH = INPUTS / "catalogue.toml"
 MIGRATIONS_DIR = ROOT / "migrations"
 
 MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"

@@ -11,7 +11,7 @@ import tomllib
 import pytest
 
 from live_http import PICNIC, FakeClaude, LiveServer, allow_loopback, names
-from shopping_assistant import ROOT
+from shopping_assistant import INPUTS, ROOT
 from test_retrieval_au_db import RAW, _fresh, pytestmark  # noqa: F401 (same opt-in rule)
 
 sys.path.insert(0, str(ROOT / "Scripts"))
@@ -115,7 +115,7 @@ def test_failed_load_is_never_visible_to_a_second_reader(conn, loaded, tmp_path,
 
 def test_a_differing_or_bad_batch_changes_nothing(conn, loaded, tmp_path, monkeypatch, capsys):
     import load_catalogue
-    text = (ROOT / ".starfish-local" / "inputs" / "au-listings.toml").read_text(encoding="utf-8")
+    text = (INPUTS / "au-listings.toml").read_text(encoding="utf-8")
     before = conn.execute("SELECT * FROM listings ORDER BY 1, 2").fetchall()
     for name, changed, why in (("newer", text.replace("supplied_on = 2026-12-13", "supplied_on = 2026-12-14", 1), "differs from 1"),
                                ("unknown", text.replace('concept = "', 'concept = "no-such-', 1), "unknown concept")):
@@ -165,7 +165,7 @@ def test_a_warm_reader_sees_an_import_on_its_next_request(conn, start):
         assert names(server.ask("Tim Tam caramel 175g")[1]) == ["Arnott's Tim Tam Biscuits Caramel"]
         assert server.provider.calls == 0
     finally:
-        import_batch(conn, tomllib.loads((ROOT / ".starfish-local" / "inputs" / "au-listings.toml").read_text(encoding="utf-8"))["products"])
+        import_batch(conn, tomllib.loads((INPUTS / "au-listings.toml").read_text(encoding="utf-8"))["products"])
 
 
 def test_incompatible_vectors_and_a_killed_connection_go_to_claude_then_recover(conn, start):

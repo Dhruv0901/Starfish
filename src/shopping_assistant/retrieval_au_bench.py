@@ -12,13 +12,13 @@ import tomllib
 from collections import defaultdict
 from pathlib import Path
 
-from shopping_assistant import ROOT
+from shopping_assistant import INPUTS, ROOT
 from shopping_assistant.retrieval import CATALOGUE_PATH, MODES, connect, load_catalogue, load_model
 from shopping_assistant.retrieval_au import BRANDED_VERSION, LISTINGS_PATH, search_au, validate_batch
 from shopping_assistant.retrieval_bench import environment, percentile
 
-BENCHMARK_PATH = ROOT / ".starfish-local" / "inputs" / "au-benchmark.toml"
-REGRESSIONS = Path(__file__).resolve().parents[2] / ".starfish-local" / "inputs" / "au-regressions.jsonl"
+BENCHMARK_PATH = INPUTS / "au-benchmark.toml"
+REGRESSIONS = INPUTS / "au-regressions.jsonl"
 TOP = 6
 METHODS = ("default", *MODES)
 

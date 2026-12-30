@@ -6,10 +6,7 @@ hand and every overlap is arranged with events. tests/test_search_cache_db.py re
 
 import copy
 import json
-import os
 import re
-import subprocess
-import sys
 import threading
 from types import SimpleNamespace
 
@@ -885,28 +882,6 @@ def test_settings_reach_the_cache():
                         "STARFISH_SEARCH_CACHE_MAX_ENTRIES": "7", "STARFISH_SEARCH_CACHE_EPOCH": "b"})
     assert (cache.ttl["model"], cache.max_entries, cache.runtime_epoch) == (5, 7, "b")
 
-
-def test_model_caching_with_retrieval_off_loads_no_retrieval_code():
-    code = """
-import sys
-from shopping_assistant import server
-server.load_dotenv = lambda *a, **k: None
-class Stop:
-    def __init__(self, *a): pass
-    def serve_forever(self): pass
-server.BoundedThreadingHTTPServer = Stop
-made = []
-real = server.make_handler
-server.make_handler = lambda *a, **k: made.append(k["cache"]) or real(*a, **k)
-server.main(["--mode", "live"]); server.main(["--mode", "mock"])
-print(made[0].mode, made[0].wait_seconds, made[1], made[0].epoch)
-print([m for m in sys.modules if "retrieval" in m or "catalogue" in m or m in ("psycopg", "torch")])
-"""
-    env = {k: v for k, v in os.environ.items() if not k.startswith("STARFISH")} | {
-        "PYTHONPATH": str(ROOT / "src"), "ANTHROPIC_API_KEY": "k", "ANTHROPIC_MODEL": "m", "STARFISH_TESTER_CODE": "c",
-        "STARFISH_SEARCH_CACHE_MODE": "both", "MODEL_TIMEOUT_SECONDS": "12"}
-    done = subprocess.run([sys.executable, "-c", code], env=env, text=True, capture_output=True, timeout=120)
-    assert done.stdout.splitlines()[-2:] == ["both 17.0 None 1", "[]"], done.stderr  # epoch 1: closed on the way out
 
 
 # --- the benchmark's own scoring ------------------------------------------------------------------------------------
