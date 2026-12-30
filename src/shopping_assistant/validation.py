@@ -34,7 +34,10 @@ def strict_loads(text: str):
     def bad_constant(name):
         raise ValueError(f"non-finite number {name}")
 
-    return json.loads(text, object_pairs_hook=pairs, parse_constant=bad_constant)
+    try:
+        return json.loads(text, object_pairs_hook=pairs, parse_constant=bad_constant)
+    except RecursionError:  # "[[[[…" deeper than Python's stack; callers only catch ValueError
+        raise ValueError("JSON nested too deeply") from None
 
 
 def normalize_request(raw) -> dict:

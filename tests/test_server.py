@@ -62,7 +62,8 @@ def test_example_request_returns_the_mock_envelope(serve):
     assert [p["name"] for p in envelope["data"]["products"]][2] == "Oatly Oat Milk Barista Edition"
 
 
-@pytest.mark.parametrize("body", [b"not json", b'{"prompt": "x", "top_n": 11}', b'{"prompt": "x", "prompt": "y"}'])
+@pytest.mark.parametrize("body", [b"not json", b'{"prompt": "x", "top_n": 11}', b'{"prompt": "x", "prompt": "y"}',
+                                  b"[" * 16000])  # nested deeper than Python's stack
 def test_bad_requests_return_an_error_envelope(serve, body):
     status, envelope = serve()(body)
     assert status == 400
