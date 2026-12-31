@@ -109,18 +109,21 @@ def run(raw_request, provider: Provider, provider_mode: str, *, trace_path: Path
 
 
 def execute(raw_request, provider: Provider, provider_mode: str, router=None, cache=None,
-            arrived: float | None = None) -> tuple[dict, dict]:
+            arrived: float | None = None, accepted=None) -> tuple[dict, dict]:
     """The harness without the trace write, so the HTTP server can add its own timings first.
 
     `router` (catalogue.CatalogueRouter, live server only) may answer from the catalogue before the one Claude call.
     `cache` (search_cache.SearchCache, live server only) may reuse or share an answer. `arrived` is when the HTTP
-    request started, because the app's own time limit counts from there."""
+    request started, because the app's own time limit counts from there. `accepted(request_id, request)` hears about a
+    request that passed validation (evaluation.Watch, live server only) and cannot change it."""
     started = time.monotonic()
     meta = _new_meta(provider_mode)
     routed = None
     try:
         request = normalize_request(raw_request)
         meta["requested_n"] = request["top_n"]
+        if accepted:
+            accepted(meta["request_id"], dict(request))
 
         if router:
             routed = router.route(request, lambda answer: _ok_envelope(

@@ -1,0 +1,12 @@
+{% extends "evals/base.html" %}{% block title %}Review{% endblock %}
+{% block main %}<div class="bar"><h1>{% if lead %}Settle a disagreement{% else %}Case {{ slot.case_id }}{% endif %}</h1>
+<p id="lease" data-left="{{ left }}" data-renew="{% url 'renew' slot.pk %}" data-revision="{{ slot.revision }}"><span role="timer" id="left"></span> <button type="button" id="renew">More time</button></p>
+<button type="button" id="help-open">Shortcuts (?)</button></div>
+<p id="lease-warning" class="notice warn" role="alert" hidden></p>
+{% if error %}<p class="notice bad" role="alert" id="error" tabindex="-1">{{ error }}</p>{% endif %}
+{% include "evals/_answer.html" %}{% include "evals/_guide.html" %}{% if compare %}{% include "evals/_compare.html" %}{% endif %}
+{% include "evals/_form.html" %}
+<div class="actions aside"><form method="post" action="{% url 'release' slot.pk %}">{% csrf_token %}<input type="hidden" name="revision" value="{{ slot.revision }}"><button>Give it back</button></form>
+<form method="post" action="{% url 'release' slot.pk %}">{% csrf_token %}<input type="hidden" name="revision" value="{{ slot.revision }}"><label>Skip because<select name="skip" required><option value="">Choose</option>{% for v, label in skips %}<option value="{{ v }}">{{ label }}</option>{% endfor %}</select></label><label>Language needed<select name="language"><option value="">Not a language problem</option>{% for v, label in languages %}<option value="{{ v }}">{{ label }}</option>{% endfor %}</select></label><button>Skip</button></form>
+<form method="post" action="{% url 'report' slot.pk %}" data-confirm="Hide this text from everyone now?">{% csrf_token %}<input type="hidden" name="revision" value="{{ slot.revision }}"><button class="danger">Hide: personal details</button></form></div>
+<dialog id="help"><h2>Shortcuts</h2><p>They work when you are not typing in a box.</p><dl class="keys"><dt>J / K</dt><dd>Next or previous product</dd><dt>2 / 1 / 0 / U</dt><dd>Relevance of that product</dd><dt>M / V / N</dt><dd>Requirement met, violated, none stated</dd><dt>B</dt><dd>Best valid result</dd><dt>Shift + P / A / F / J</dt><dd>Overall pass, partial, fail, unjudgeable</dd><dt>Ctrl + Enter</dt><dd>Submit and continue</dd><dt>?</dt><dd>This list</dd></dl><form method="dialog"><button autofocus>Close</button></form></dialog>{% endblock %}

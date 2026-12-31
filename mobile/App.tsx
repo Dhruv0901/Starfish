@@ -18,6 +18,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -30,6 +31,7 @@ import {
   addItem, AS_TYPED, findOpen, Item, loadItems, openNamed, removeItem, Removed, restoreItem, saveItems, toggleItem,
 } from './src/list';
 import { Product, saveTesterCode, search, SEARCH_MODE, SearchResult } from './src/search';
+import { loadSharing, NOTICE_TEXT, saveSharing } from './src/sharing';
 import { Mark, timing } from './src/timing';
 
 const C = {
@@ -473,6 +475,7 @@ function SearchScreen({ items, onPick, onBack }: {
                 ))}
               </View>
             </View>
+            {live && <Sharing />}
           </View>
         )}
 
@@ -626,6 +629,35 @@ function TesterCode({ onSave }: { onSave: (code: string) => void }) {
   );
 }
 
+function Sharing() {
+  const [on, setOn] = useState<boolean | null>(null); // null until the saved choice has been read
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let here = true;
+    void loadSharing().then((saved) => here && setOn(saved));
+    return () => {
+      here = false;
+    };
+  }, []);
+  const change = async (next: boolean) => {
+    setOn(next);
+    const saved = await saveSharing(next);
+    setFailed(!saved);
+    if (!saved) setOn(await loadSharing()); // show what the next search will really do
+  };
+  return (
+    <View style={styles.sharing}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text style={styles.itemName}>Share searches to improve Starfish</Text>
+        <Text style={styles.itemDetail}>{NOTICE_TEXT}</Text>
+        {failed && <Text style={styles.itemDetail} accessibilityRole="alert">That choice couldn’t be saved. Try again.</Text>}
+      </View>
+      <Switch value={on === true} disabled={on === null} onValueChange={(next) => void change(next)}
+        accessibilityLabel="Share searches to improve Starfish" trackColor={{ true: C.accent, false: C.chipLine }} thumbColor="#FFFFFF" />
+    </View>
+  );
+}
+
 function AddAsTyped({ hint, name, onPress }: { hint: string; name: string; onPress: () => void }) {
   return (
     <View style={styles.custom}>
@@ -710,5 +742,6 @@ const styles = StyleSheet.create({
     width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: C.accent, alignItems: 'center', justifyContent: 'center',
   },
   custom: { marginTop: 8, marginHorizontal: 8, paddingTop: 16, borderTopWidth: 1, borderTopColor: C.hair, alignItems: 'flex-start', gap: 10 },
+  sharing: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingTop: 20, borderTopWidth: 1, borderTopColor: C.hair },
   customChip: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%', alignSelf: 'flex-start' },
 });

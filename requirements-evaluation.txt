@@ -1,0 +1,5 @@
+# What the API needs on top of requirements.txt to record searches for review (STARFISH_EVAL_MODE=metadata or review).
+# With collection off, which is the default, none of this is needed. Same pins as requirements-retrieval.txt.
+psycopg[binary]==3.3.10
+psycopg-binary==3.3.10
+tzdata==2026.6

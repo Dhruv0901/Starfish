@@ -1,0 +1,7 @@
+{% extends "evals/base.html" %}{% block title %}Review{% endblock %}
+{% block main %}<h1>Review</h1><section class="card narrow">
+{% if waiting %}<p><span class="big">{{ waiting }}</span> waiting for you{% if urgent %}, <strong>{{ urgent }} urgent</strong>{% endif %}.</p>
+<form method="post" action="{% url 'claim' %}">{% csrf_token %}<button class="primary" autofocus>Start the next case</button></form>
+<p class="muted small">A case is yours for {{ minutes }} minutes, and you can ask for more time.</p>
+{% else %}<h2>Nothing is waiting for you</h2><p>New cases appear when a daily sample closes, a search looks suspicious, or a lead flags one.{% if work.waiting %} {{ work.waiting }} case{{ work.waiting|pluralize }} need{{ work.waiting|pluralize:"s," }} someone else: another language, a lead, or a person who has not scored them.{% endif %}</p>{% endif %}
+{% if reviewers < 2 %}<p class="small muted">Independent second ratings are unavailable with one reviewer.</p>{% endif %}</section>{% endblock %}

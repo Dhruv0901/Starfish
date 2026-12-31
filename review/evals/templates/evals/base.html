@@ -1,0 +1,38 @@
+{% load static %}<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Review{% endblock %} · Starfish review</title>
+<link rel="stylesheet" href="{% static 'evals/app.css' %}">
+<link rel="icon" href="{% static 'evals/icon.svg' %}">
+<script src="{% static 'evals/app.js' %}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <span class="brand">Starfish <span>review</span></span>
+  {% if my_roles %}
+  {% with here=request.resolver_match.url_name %}
+  <nav aria-label="Main">
+    <a href="{% url 'overview' %}" {% if here == 'overview' %}aria-current="page"{% endif %}>Overview</a>
+    {% if 'lead' in my_roles or 'operator' in my_roles %}<a href="{% url 'searches' %}" {% if here == 'searches' or here == 'search' %}aria-current="page"{% endif %}>Searches</a>{% endif %}
+    {% if 'reviewer' in my_roles or 'lead' in my_roles %}<a href="{% url 'review' %}" {% if here == 'review' %}aria-current="page"{% endif %}>Review</a>{% endif %}
+    {% if 'lead' in my_roles %}<a href="{% url 'disagreements' %}" {% if here == 'disagreements' or here == 'case' or here == 'incident' %}aria-current="page"{% endif %}>Disagreements</a>
+    <a href="{% url 'regressions' %}" {% if 'regression' in here %}aria-current="page"{% endif %}>Regression cases</a>{% endif %}
+    {% if 'operator' in my_roles %}<a href="{% url 'system' %}" {% if here == 'system' %}aria-current="page"{% endif %}>System</a>{% endif %}
+  </nav>
+  {% endwith %}
+  <div class="who"><span class="tag">{{ environment }}</span> <span>{{ user.get_username }} · {{ my_roles|join:", " }}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sign out</button></form></div>
+  {% elif user.is_authenticated %}
+  <div class="who"><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sign out</button></form></div>
+  {% endif %}
+</header>
+<p id="offline" class="notice bad" role="alert" hidden>You are offline. What you entered is still on this page. Submit it once you are connected.</p>
+<main id="main">
+{% for m in messages %}<p class="notice {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+{% block main %}{% endblock %}
+</main>
+</body>
+</html>

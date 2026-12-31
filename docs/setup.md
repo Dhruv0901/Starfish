@@ -176,6 +176,11 @@ $env:PYTHONPATH = "src"
 .venv\Scripts\python Scripts/e2e_bench.py run --out .starfish-local/step-3.5/ab   # needs Node 22.18+, makes no paid call
 ```
 
+### Human evaluation (special step)
+
+Off by default. A private site where people score recorded answers after shoppers have them:
+[how to run and operate it](human-evaluation.md), [reviewer guide](reviewer-guide.md).
+
 ## Mobile app (`mobile/`)
 
 Expo SDK 58, React Native 0.88, TypeScript, npm lockfile. Two views: the shopping list and a
@@ -320,6 +325,9 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
 | Scripts/routing_bench.py | Step 3.3 HTTP benchmark: `off`, `shadow` and `serve` with a fake Claude |
 | src/shopping_assistant/search_cache.py | Step 3.4 bounded in-memory reuse of recent answers, off by default |
 | Scripts/cache_bench.py | Step 3.4 HTTP benchmark: search cache off against on, with a scripted Claude |
+| src/shopping_assistant/evaluation/, requirements-evaluation.txt | Optional redacted capture of finished searches for review, off by default |
+| review/ | The private review site and its worker, with their own database |
+| Scripts/eval_bench.py | Runs exported regression cases offline, and measures what capture costs |
 | Scripts/e2e_bench.py, Scripts/android_journey.py | Step 3.5 end-to-end benchmark, trace join and phone script |
 | tests/scripted_service.py, mobile/scripts/adapter-driver.mjs | The real server with a scripted Claude, and the app's search code under Node |
 | Scripts/render_build_retrieval.sh | Opt-in Render build with the retrieval packages and the model |

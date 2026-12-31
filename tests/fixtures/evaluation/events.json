@@ -1,0 +1,10 @@
+{
+  "shared": {
+    "event": {"contract": "eval-event-v1", "environment": "test", "request_id": "0b7a2f0e-8f1c-4a44-9a51-3a4f1f6b1c01", "occurred_at": "2026-12-01T02:03:04+00:00", "release": "r1", "prompt_version": "step-02-v1", "schema_version": "1.0", "provider_mode": "live", "http_status": 200, "status": "ok", "error_code": null, "retryable": null, "http_write_ok": true, "requested_n": 6, "returned_n": 1, "content": "captured", "product_source": "model_suggestion", "retrieval_mode": "off", "retrieval_status": null, "route_reason": null, "retrieval_degraded": null, "would_serve": null, "suggestions_removed": null, "cache_status": "disabled", "cache_kind": null, "cache_model": null, "cache_catalogue": null, "server_total_ms": 31, "elapsed_ms": 30, "provider_call_ms": 12, "retrieval_ms": null, "cache_lookup_ms": null, "cache_wait_ms": null, "cold_start": false, "attempt_count": 1, "model_id": "fake-model", "input_tokens": 10, "output_tokens": 20, "opted_in": true, "capture_policy": "capture-v1@1", "capture_probability": 1.0},
+    "payload": {"prompt": "Black spread with less salt", "top_n": 6, "interpreted_description": "A reduced-salt yeast spread.", "assumptions": [], "products": [{"rank": 1, "name": "Vegemite 40% Less Salt", "description": "Yeast spread, 235 g.", "reason": "It has less salt."}], "shortfall_reason": "Few products fit.", "notice_version": "v1", "sanitiser_version": "sanitiser-v1", "redactions": {}, "expires_at": "2026-12-15T02:03:04+00:00"}
+  },
+  "metadata_only": {
+    "event": {"contract": "eval-event-v1", "environment": "test", "request_id": "0b7a2f0e-8f1c-4a44-9a51-3a4f1f6b1c02", "occurred_at": "2026-12-01T02:04:04+00:00", "http_status": 502, "status": "error", "error_code": "UPSTREAM_ERROR", "content": "not_eligible"},
+    "payload": null
+  }
+}

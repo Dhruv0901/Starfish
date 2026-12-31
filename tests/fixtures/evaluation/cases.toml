@@ -1,0 +1,12 @@
+# Invented searches for tests/scripted_service.py --cases. Nothing here came from a shopper.
+[cases."Tim Tam Double Coat 200 g, no caramel"]
+products = [
+  ["Arnott's Tim Tam Chewy Caramel", "Chocolate biscuits with a caramel centre, 175 g pack."],
+  ["Arnott's Tim Tam Double Coat", "Chocolate biscuits with a double coating, 200 g pack."],
+]
+
+[cases."That black spread for toast with less salt"]
+products = [["Vegemite 40% Less Salt", "Yeast spread with reduced salt, 235 g jar."]]
+
+[cases."Full cream milk 1 L"]
+products = [["Dairy Farmers Full Cream Milk", "Fresh full cream milk, 2 L bottle."]]

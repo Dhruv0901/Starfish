@@ -2,7 +2,7 @@
 // Used by tests/test_e2e.py and Scripts/e2e_bench.py. It needs no npm packages. It has no screen, so it never reports
 // `usable`: its last stage is `mapped`.
 //   node mobile/scripts/adapter-driver.mjs http://127.0.0.1:PORT
-// In:  {"query", "code"?, "timeoutMs"?, "cancel"?: "before" | "reading_code" | "after_dispatch"}
+// In:  {"query", "code"?, "share"?: boolean, "timeoutMs"?, "cancel"?: "before" | "reading_code" | "after_dispatch"}
 // Out: {"result", "events": [one timing record per stage]}
 import { registerHooks } from 'node:module';
 import { createInterface } from 'node:readline';
@@ -19,6 +19,7 @@ registerHooks({
   },
 });
 const { createSearch, saveTesterCode } = await import('../src/search.ts');
+const { saveSharing } = await import('../src/sharing.ts');
 const { createTiming } = await import('../src/timing.ts');
 
 const [origin] = process.argv.slice(2);
@@ -32,8 +33,9 @@ const timing = createTiming({
 });
 let attempts = 0;
 
-async function run({ query, code = 'tester-code', timeoutMs, cancel }) {
+async function run({ query, code = 'tester-code', share = false, timeoutMs, cancel }) {
   await saveTesterCode(code);
+  await saveSharing(share);
   const search = createSearch({ mode: 'live', apiBaseUrl: origin, allowHttp: true, timeoutMs });
   const controller = new AbortController();
   if (cancel === 'before') controller.abort();

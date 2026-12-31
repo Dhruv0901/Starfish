@@ -1,0 +1,8 @@
+{% load tz %}{% for e in rows %}<tr data-row="{{ e.pk }}">
+<td><a href="{% url 'search' e.pk %}">{{ e.occurred_at|timezone:zone|date:"j M H:i:s" }}</a><br><code>{{ e.request_id|stringformat:"s"|slice:":8" }}</code></td>
+<td class="wide">{% if e.excerpt %}{{ e.excerpt }}{% if e.excerpt|length > 89 %}…{% endif %}<br><span class="muted">{{ e.top }}</span>{% else %}<span class="tag">{{ e.hidden_because }}</span>{% endif %}</td>
+<td>{% if e.returned_n is None %}none{% else %}{{ e.returned_n }} of {{ e.requested_n }}{% endif %}</td>
+<td>{{ e.origin }}</td><td>{{ e.cache_status|default:"not recorded" }}</td>
+<td class="num">{% if e.server_total_ms is None %}none{% else %}{{ e.server_total_ms|floatformat:0 }} ms{% endif %}</td>
+<td>{% if e.status == 'ok' %}Answered{% else %}<span class="tag bad">{{ e.error_code|default:"Error" }}</span>{% endif %}{% if e.http_write_ok is False %}<br><span class="tag bad">Not delivered</span>{% endif %}</td>
+<td>{{ e.review_state }}</td></tr>{% endfor %}

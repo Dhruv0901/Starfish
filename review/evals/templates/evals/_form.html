@@ -1,0 +1,15 @@
+<form id="score" class="score" method="post" action="{{ action }}">{% csrf_token %}
+<input type="hidden" name="key" value="{{ key }}">{% if slot %}<input type="hidden" name="revision" value="{{ slot.revision }}">{% endif %}
+<div class="card row">{% include "evals/_group.html" with g=form.intent %}{% include "evals/_group.html" with g=form.interpretation %}</div>
+{% for p in form.products %}<section class="card product" data-rank="{{ p.rank }}" tabindex="-1" aria-label="Product {{ p.rank }}">
+<h3>{{ p.rank }}. {{ p.name }} <label class="opt best"><input type="radio" name="best_rank" value="{{ p.rank }}" {% if p.best %}checked{% endif %}><span>Best valid result</span></label></h3><p class="small">{{ p.description }} <span class="muted">{{ p.reason }}</span></p>
+<div class="row">{% for g in p.groups %}{% include "evals/_group.html" %}{% endfor %}<label class="pick">Conflicts with<select name="clue_{{ p.rank }}"><option value="">Nothing</option>{% for o in p.clue %}<option value="{{ o.value }}" {% if o.checked %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></label></div></section>{% endfor %}
+<div class="card">{% if form.products %}<label class="opt"><input type="radio" name="best_rank" value="" {% if form.best == '' and error %}checked{% endif %}><span>No valid result in the list</span></label>{% endif %}
+{% include "evals/_group.html" with g=form.list_quality kind="checkbox" %}
+<div class="row">{% include "evals/_group.html" with g=form.overall %}{% include "evals/_group.html" with g=form.severity %}</div>
+{% include "evals/_group.html" with g=form.reasons kind="checkbox" %}
+<div class="row"><label class="pick">Possible cause, if you have a view<select name="cause">{% for o in form.cause %}<option value="{{ o.value }}" {% if o.checked %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></label>
+<label class="pick grow">Note, optional. No personal details<textarea name="note" rows="2" maxlength="400">{{ form.note }}</textarea></label></div>
+{% if lead or correcting %}<label class="pick">Why this is the final outcome<select name="resolution" required><option value="">Choose</option>{% for v, label in corrections %}<option value="{{ v }}" {% if v == chosen_reason %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+{% else %}<label class="opt"><input type="checkbox" name="escalate" value="1" {% if form.escalate %}checked{% endif %}><span>Send to a lead</span></label>{% endif %}</div>
+<div class="actions"><button class="primary" name="then" value="next">{% if correcting %}Save correction{% else %}Submit and continue{% endif %}</button>{% if slot %}<button name="then" value="stop">Submit and stop</button>{% endif %}</div></form>

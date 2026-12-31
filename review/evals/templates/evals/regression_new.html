@@ -1,0 +1,14 @@
+{% extends "evals/base.html" %}{% block title %}New regression case{% endblock %}
+{% block main %}<h1>New regression case</h1>
+<p>Write a new example of the same mistake{% if source %} as in case {{ source.pk }}{% endif %}. Do not copy the shopper’s words or the full answer.</p>
+{% if error %}<p class="notice bad" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="card stack" id="draft">{% csrf_token %}<input type="hidden" name="key" value="{{ key }}">{% if source %}<input type="hidden" name="case" value="{{ source.pk }}">{% endif %}
+<label>What it checks<input name="title" value="{{ v.title }}" maxlength="120" required></label>
+<label>Made-up request<textarea name="prompt" rows="2" maxlength="2000" required>{{ v.prompt }}</textarea></label>
+<div class="row"><label>Products requested<input name="top_n" type="number" min="1" max="10" value="{{ v.top_n|default:6 }}" required></label><label>An acceptable product must be in the first<input name="max_rank" type="number" min="1" max="10" value="{{ v.max_rank|default:1 }}" required></label></div>
+<label>Acceptable products, one per line. Every word must appear in the name or description<textarea name="acceptable" rows="3">{{ v.acceptable }}</textarea></label>
+<label>Prohibited attributes, one per line<textarea name="prohibited" rows="2">{{ v.prohibited }}</textarea></label>
+<label class="opt"><input type="checkbox" name="allow_empty" value="1" {% if allow_empty %}checked{% endif %}><span>An empty answer is right</span></label>
+<label>A bad answer, made up: one product per line as Name | Description<textarea name="known_bad" rows="3">{{ v.known_bad }}</textarea></label>
+<label>A good answer, made up, in the same form<textarea name="corrected" rows="3">{{ v.corrected }}</textarea></label>
+<p class="small muted">The bad answer must break the rule and the good one must not. Both are checked when you save.</p><button class="primary">Save draft</button></form>{% endblock %}

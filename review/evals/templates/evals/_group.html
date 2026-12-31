@@ -1,0 +1,1 @@
+<fieldset><legend>{{ g.title }}</legend>{% for o in g.options %}<label class="opt"><input type="{{ kind|default:'radio' }}" name="{{ g.name }}" value="{{ o.value }}" {% if o.checked %}checked{% endif %}><span>{{ o.label }}</span></label>{% endfor %}</fieldset>

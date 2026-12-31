@@ -1,0 +1,5 @@
+<form class="filters" method="get" aria-label="Filters">
+{% for f in filters %}<label>{{ f.title }}<select name="{{ f.name }}">{% for v, label, on in f.options %}<option value="{{ v }}" {% if on %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endfor %}
+{% if day %}<label>UTC day<input type="date" name="day" value="{{ day }}"></label>{% endif %}
+
+<button>Apply</button> <a href="{{ request.path }}">Clear</a></form>

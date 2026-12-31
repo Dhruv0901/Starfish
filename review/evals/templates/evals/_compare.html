@@ -1,0 +1,3 @@
+<section class="card"><h2>Independent ratings</h2><div class="scroll"><table><thead><tr><th></th>{% for h in compare.heads %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead><tbody>
+{% for r in compare.rows %}<tr {% if r.differs %}class="differs"{% endif %}><th>{{ r.title }}</th>{% for v in r.values %}<td>{{ v }}</td>{% endfor %}<td>{% if r.differs %}<strong>Differs</strong>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% for n in compare.notes %}{% if n %}<p class="small">Note {{ forloop.counter }}: {{ n }}</p>{% endif %}{% endfor %}</section>

@@ -1,0 +1,327 @@
+"""Windows, budgets, lanes, expiry and every definition on the Overview."""
+
+import uuid
+from datetime import date, datetime, timedelta, timezone
+from unittest import mock
+
+from django.conf import settings
+from django.test import TestCase, override_settings
+from django.utils.timezone import override as in_zone
+
+from evals import metrics, queue, rules, worker
+from evals.models import (Assignment, Audit, Case, Event, Inbox, Label, Membership, Payload, Regression, Resolution, Review, Rollup,
+                          Window)
+
+from .base import CARAMEL, allow_content, fixture, now, person, row, store, vote
+
+
+def small(**changes):
+    return override_settings(EVAL=settings.EVAL | changes)
+
+
+def decide(user, case, overall, **changes):
+    """An outcome without going through a claim."""
+    slot = case.assignment_set.get(slot="primary")
+    Assignment.objects.filter(pk=slot.pk).update(state="claimed", owner=user, claimed_at=now(), lease_expires_at=now() + timedelta(minutes=5))
+    return queue.submit(user, slot.pk, slot.revision, uuid.uuid4(), vote(case.event, overall, **changes))
+
+
+class Base(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        allow_content()
+        cls.ann = person("ann", "reviewer")
+        cls.day = (now() - timedelta(days=2)).replace(hour=12, minute=0, second=0, microsecond=0)
+
+    def events(self, n, at=None, **options):
+        return store(*(row(prompt=f"Biscuits number {i}", at=(at or self.day) + timedelta(seconds=i), **options) for i in range(n)))
+
+    def baseline(self):
+        return metrics.baseline(Event.objects.all())
+
+
+class SamplingTests(Base):
+    def test_k_of_n_by_a_stable_draw_that_a_second_run_does_not_repeat(self):
+        events = self.events(40)
+        self.assertEqual(worker.close_windows(), 1 + self.empty_days())
+        window = Window.objects.get(day=self.day.date())
+        self.assertEqual((window.eligible, window.selected, window.probability), (40, 18, 18 / 40))
+        expected = {e.pk for e in sorted(events, key=lambda e: (e.baseline_key, e.request_id))[:18]}
+        self.assertEqual(set(Membership.objects.filter(lane="baseline").values_list("event_id", flat=True)), expected)
+        self.assertEqual(worker.close_windows(), 0)
+        self.assertEqual(Membership.objects.filter(lane="baseline").count(), 18)
+
+    def empty_days(self):
+        return (now().date() - self.day.date()).days - 1  # days since, which close with nothing in them
+
+    def test_a_day_stays_open_until_midnight_utc_and_its_grace(self):
+        day = date(2026, 12, 10)
+        at = datetime(2026, 12, 10, 23, 59, 59, tzinfo=timezone.utc)
+        with mock.patch.object(worker, "now_utc", return_value=at + timedelta(minutes=5)):
+            store(row(at=at), row(at=at + timedelta(seconds=1)))  # the second one belongs to the next day
+        midnight = at + timedelta(seconds=1)
+        self.assertEqual(worker.close_windows(midnight + timedelta(minutes=29)), 0)
+        self.assertEqual(worker.close_windows(midnight + timedelta(minutes=30)), 1)
+        self.assertEqual(Window.objects.get().eligible, 1)
+        self.assertEqual(Window.objects.get().day, day)
+
+    def test_sydney_daylight_saving_moves_the_clock_and_not_the_sample(self):
+        # Sydney goes from UTC+10 to UTC+11 at 16:00 UTC on 3 October 2026.
+        before, after = datetime(2026, 10, 3, 15, 59, tzinfo=timezone.utc), datetime(2026, 10, 3, 16, 1, tzinfo=timezone.utc)
+        from zoneinfo import ZoneInfo
+        zone = ZoneInfo("Australia/Sydney")
+        self.assertEqual([before.astimezone(zone).hour, after.astimezone(zone).hour], [1, 3])
+        with mock.patch.object(worker, "now_utc", return_value=after), in_zone(zone):
+            store(row(at=before), row(at=after))
+            worker.close_windows(after + timedelta(days=1))
+        self.assertEqual(Window.objects.get(day=date(2026, 10, 3)).eligible, 2)
+
+    def test_an_empty_day_is_recorded_as_empty(self):
+        self.events(3, shared=False)
+        worker.close_windows()
+        window = Window.objects.get(day=self.day.date())
+        self.assertEqual((window.eligible, window.selected, window.probability), (0, 0, None))
+        self.assertIsNone(self.baseline()["pass"]["rate"])
+
+    def test_late_arrivals_are_counted_and_never_sampled(self):
+        self.events(2)
+        worker.close_windows()
+        self.events(3)
+        worker.close_windows()
+        window = Window.objects.get(day=self.day.date())
+        self.assertEqual((window.eligible, window.selected, window.late), (2, 2, 3))
+
+    def test_only_shared_delivered_answers_are_eligible_repeats_and_reuse_included(self):
+        self.events(2, cache_status="hit", cache_kind="model")
+        self.events(1, shared=False)
+        store(row(at=self.day, status="error", http_status=502, content="not_eligible"), row(at=self.day, http_write_ok=False, content="not_eligible"))
+        worker.close_windows()
+        self.assertEqual(Window.objects.get(day=self.day.date()).eligible, 2)
+
+    def test_a_changed_capture_policy_is_its_own_cohort_with_a_fair_share(self):
+        self.events(30, capture_policy="capture-v1@1")
+        self.events(10, capture_policy="capture-v1@0.5", capture_probability=0.5)
+        worker.close_windows()
+        self.assertEqual(dict(Window.objects.filter(day=self.day.date()).values_list("policy", "selected")), {"capture-v1@1": 13, "capture-v1@0.5": 5})
+        self.assertEqual(worker._share([("a", 1), ("b", 1), ("c", 1)], 2), [("a", (1, 1)), ("b", (1, 1)), ("c", (1, 0))])
+
+    def test_a_backlog_cuts_the_budget_before_the_draw_and_says_so(self):
+        for event in self.events(55, at=now() - timedelta(minutes=5)):
+            queue.open_case(event, queue.NORMAL)
+        self.events(20)
+        worker.close_windows()
+        window = Window.objects.get(day=self.day.date())
+        self.assertEqual((window.budget, window.selected, window.budget_note), (5, 5, "backlog"))  # room for 60, 55 waiting
+
+    def test_an_earlier_targeted_result_changes_no_selection_and_is_reused(self):
+        events = self.events(30)
+        chosen = sorted(events, key=lambda e: e.baseline_key)
+        for event in (chosen[0], chosen[-1]):
+            queue.flag(self.ann, event)
+            decide(self.ann, event.case_set.get(), "fail")
+        worker.close_windows()
+        picked = set(Membership.objects.filter(lane="baseline").values_list("event_id", flat=True))
+        self.assertEqual(picked, {e.pk for e in chosen[:18]})
+        self.assertEqual(Case.objects.filter(event=chosen[0]).count(), 1)
+        self.assertEqual(self.baseline()["tally"]["fail"], 1)  # the other targeted fail stays out
+
+    def test_second_ratings_need_two_people_and_are_drawn_before_scoring(self):
+        self.events(20)
+        worker.close_windows()
+        self.assertEqual((Window.objects.get(day=self.day.date()).second_note, Assignment.objects.filter(slot="second").count()), ("unavailable", 0))
+        Event.objects.all().delete()
+        Window.objects.all().delete()
+        person("ben", "reviewer")
+        self.events(20)
+        worker.close_windows()
+        self.assertEqual(Assignment.objects.filter(slot="second").count(), 2)
+        self.assertEqual(Case.objects.filter(wants_second=True, membership__lane="baseline").count(), 2)
+
+    def test_text_that_vanished_before_the_draw_is_drawn_anyway(self):
+        gone, _ = self.events(2)
+        Payload.objects.filter(event=gone).delete()
+        worker.close_windows()
+        self.assertEqual((self.baseline()["selected"], self.baseline()["expired"]), (2, 1))
+
+
+class TargetedTests(Base):
+    def reasons(self, prompt, products, **fields):
+        event, = store(row(prompt=prompt, products=products, **fields))
+        member = Membership.objects.filter(event=event, lane="targeted").first()
+        return set(member.reasons) if member else set()
+
+    def test_rules(self):
+        self.assertEqual(self.reasons("Tim Tam Double Coat 200 g, no caramel", CARAMEL), {"exclusion", "pack"})
+        self.assertEqual(self.reasons("Full cream milk 1 L", [("Full Cream Milk", "Fresh milk, 2 L.")]), {"pack"})
+        self.assertEqual(self.reasons("Full cream milk 1 L", [("Full Cream Milk", "Fresh milk, 1 L.")]), set())
+        self.assertEqual(self.reasons("odd thing", []), {"zero_result"})
+        self.assertEqual(self.reasons("bars", [("Muesli Bars 6 pack", "Oats."), ("Muesli Bars 12 pack", "Oats.")]), {"duplicates"})
+        self.assertEqual(self.reasons("bars", [("Muesli Bars", "Oats.")], top_n=6), {"shortfall"})
+        self.assertEqual(self.reasons("bars", [("Muesli Bars", "Oats.")], retrieval_mode="serve", retrieval_degraded=True), {"degraded"})
+        self.assertEqual([rules.language_of(t) for t in ("चाय", "chai", "绿茶", "crème")], ["hi", "", "zh", ""])
+
+    def test_the_worst_go_first_and_one_rule_cannot_fill_the_day(self):
+        for i in range(8):
+            store(row(prompt=f"bars {i}", products=[("Muesli Bars", "Oats.")], top_n=6))
+        store(*(row(prompt=f"biscuits {i}, no caramel", products=CARAMEL) for i in range(2)))
+        self.assertEqual(worker.assign_targeted(), 5)  # two major, then three of the noisy rule
+        opened = Membership.objects.filter(case__isnull=False)
+        self.assertEqual(sorted(r for m in opened for r in m.reasons), ["exclusion"] * 2 + ["shortfall"] * 3)
+        self.assertEqual(metrics.workload()["overflow"], 5)
+        self.assertEqual(worker.assign_targeted(), 0)
+
+    def test_a_person_can_always_flag_and_failures_have_no_case(self):
+        plain, failed = store(row(), row(status="error", http_status=502, content="not_eligible", shared=False))
+        with small(targeted=0):
+            queue.flag(self.ann, plain)
+            queue.flag(self.ann, plain)
+        self.assertEqual(Membership.objects.get().reasons, ["manual"])
+        with self.assertRaises(queue.Conflict):
+            queue.flag(self.ann, failed)
+
+
+class MetricTests(Base):
+    def resolved(self, overalls):
+        with small(baseline=20):
+            self.events(20, products=CARAMEL)
+            worker.close_windows()
+        cases = list(Case.objects.order_by("id"))
+        for case, overall in zip(cases, overalls):
+            decide(self.ann, case, overall, **({"best_rank": 1} if overall == "partial" else {"best_rank": None} if overall == "unjudgeable" else {}))
+        return cases
+
+    def test_the_required_arithmetic(self):
+        cases = self.resolved(["pass"] * 12 + ["partial"] * 3 + ["fail"] + ["unjudgeable"] * 2)
+
+        def check(top=12):
+            out = self.baseline()
+            self.assertEqual((out["completion"]["top"], out["completion"]["bottom"], out["completion"]["rate"]), (18, 20, 0.9))
+            self.assertEqual((out["pass"]["top"], out["pass"]["bottom"], out["pass"]["rate"]), (top, 16, top / 16))
+            self.assertEqual((out["pending"], out["tally"]["unjudgeable"], out["provisional"]), (2, 2, True))
+            return out
+        self.assertEqual(check()["pass"]["rate"], 0.75)
+        for event in self.events(10, products=CARAMEL):  # late, so never in the random sample
+            queue.flag(self.ann, event)
+            decide(self.ann, event.case_set.get(), "fail")
+        check()
+        ben, lee = person("ben", "reviewer"), person("lee", "lead")
+        slot = Assignment.objects.create(case=cases[0], slot="second", state="done")
+        extra = Review.objects.create(case=cases[0], reviewer=ben, slot=slot.slot, submission_key=uuid.uuid4(), digest="x",
+                                      **{k: v for k, v in vote(2).items() if k != "labels"})
+        Label.objects.create(review=extra, rank=1, relevance="2", hard="met", evidence="na")
+        check()
+        first = cases[0].event
+        store(row(request_id=first.request_id, at=first.occurred_at))
+        self.assertEqual(Event.objects.count(), 30)
+        check()
+        worker.refresh_rollups()
+        queue.correct(lee, cases[0].pk, uuid.uuid4(), vote(2, "fail"), "misread")
+        check(top=11)
+        worker.refresh_rollups()
+        worker.refresh_rollups()
+        counts = Rollup.objects.get(day=self.day.date()).counts  # the day of the search, not of the correction
+        self.assertEqual((counts["pass"], counts["fail"]), (11, 2))
+
+    def test_ranking_measures(self):
+        exact = {"top_n": 6}
+        good, bad = ("Double Coat", "200 g."), ("Caramel", "175 g.")
+        events = store(*(row(prompt=f"p{i}", products=p, at=self.day, **exact) for i, p in enumerate([[good], [bad, good], [bad], [], [], [good]])))
+        worker.close_windows()
+
+        def label(rank, relevance, hard, clue=""):
+            return {"rank": rank, "relevance": relevance, "hard": hard, "clue": clue, "evidence": "na"}
+        votes = [vote(1), vote(2, "fail"),
+                 vote(1, "fail", best_rank=None, labels=[label(1, "0", "none")]),
+                 vote(0, "fail", list_quality=["unjustified_empty"], best_rank=None), vote(0, "pass"),
+                 vote(1, "partial", labels=[label(1, "2", "unknown")])]
+        for event, v in zip(events, votes):
+            overall = v.pop("overall")
+            decide(self.ann, event.case_set.get(), overall, **v)
+        out = self.baseline()
+        self.assertEqual((out["hit6"]["top"], out["hit6"]["bottom"]), (2, 4))  # the justified empty and the unknown one are left out
+        self.assertEqual(out["mrr6"], (1 + 0.5 + 0 + 0) / 4)
+        self.assertEqual((out["top1"]["top"], out["top1"]["bottom"], out["empty"]), (1, 3, 2))
+        self.assertEqual((out["hard"]["top"], out["hard"]["bottom"], out["hard_unknown"]), (1, 2, 1))
+
+    def test_days_sampled_unlike_each_other_get_no_combined_rate(self):
+        self.events(4)
+        self.events(40, at=self.day - timedelta(days=1))
+        worker.close_windows()
+        out = self.baseline()
+        self.assertFalse(out["pooled"])
+        self.assertEqual([d["selected"] for d in out["days"]], [18, 4])
+
+    def test_empty_and_unknown_values_read_as_no_data(self):
+        out = metrics.operations(Event.objects.none())
+        self.assertEqual((out["requests"], out["server_total_ms_p50"], out["coverage"]["rate"]), (0, None, None))
+        store(row(provider_call_ms=None, attempt_count=0), row(provider_call_ms=100), row(provider_call_ms=300))
+        self.assertEqual(metrics.operations(Event.objects.all())["provider_call_ms_p50"], 200)
+        self.assertIsNone(metrics.wilson(0, 0))
+        low, high = metrics.wilson(12, 16)
+        self.assertAlmostEqual(low, 0.505, 2)
+        self.assertAlmostEqual(high, 0.898, 2)
+
+    def test_missing_collection_is_a_warning_and_not_zero_traffic(self):
+        self.assertIn("No collector has reported", " ".join(metrics.health("local")["warnings"]))
+
+
+class ExpiryTests(Base):
+    def test_text_goes_on_time_with_everything_made_from_it(self):
+        event, = store(row(at=now() - timedelta(days=13)))
+        case = queue.flag(self.ann, event)
+        decide(self.ann, case, "pass", note="Fine")
+        Regression.objects.create(fixture={}, source_case=case, created_by=self.ann)
+        waiting, = store(row(at=now() - timedelta(days=13), prompt="other"))
+        queue.flag(self.ann, waiting)
+        self.assertEqual(sum(worker.expire(dry_run=True)[k] for k in ("texts", "notes")), 0)
+        Payload.objects.update(expires_at=now() - timedelta(seconds=1))
+        Review.objects.update(note_expires_at=now() - timedelta(seconds=1))
+        self.assertIsNone(queue.claim_next(self.ann))  # refused before anything is purged
+        self.assertEqual({k: worker.expire(dry_run=True)[k] for k in ("texts", "notes")}, {"texts": 2, "notes": 1})
+        self.assertEqual(Payload.objects.count(), 2)
+        worker.expire()
+        self.assertEqual((Payload.objects.count(), Review.objects.get().note, Regression.objects.get().source_case), (0, "", None))
+        self.assertEqual((Case.objects.get(event=waiting).state, Resolution.objects.count(), Event.objects.count()), ("expired", 1, 2))
+        self.assertEqual(worker.expire()["texts"], 0)
+
+    def test_a_late_retry_cannot_bring_expired_text_back(self):
+        event, ancient = store(row(at=now() - timedelta(days=15)), row(at=now() - timedelta(days=91)))
+        self.assertEqual((event.content, Payload.objects.count(), ancient), ("expired", 0, None))
+
+    def test_events_leave_only_totals(self):
+        self.events(3)
+        worker.close_windows()
+        with small(event_days=14):
+            Event.objects.update(occurred_at=now() - timedelta(days=15))
+            day = Event.objects.first().occurred_at.date()
+            worker.expire()
+            self.assertEqual((Event.objects.count(), Case.objects.count(), Rollup.objects.get(day=day).counts["requests"]), (0, 0, 3))
+            worker.expire()
+            worker.roll_up("local", day - timedelta(days=1))
+        self.assertEqual(Rollup.objects.get(day=day).counts["requests"], 3)
+
+    def test_turning_content_off_discards_what_waits_and_what_arrives(self):
+        Inbox.objects.bulk_create([row(prompt="waiting text")])
+        worker.switch("test", "content_enabled", False)
+        self.assertIsNone(Inbox.objects.get().payload)
+        event, = store(row(prompt="arriving text"))
+        self.assertEqual((event.content, Payload.objects.count()), ("policy_off", 0))
+
+    def test_bad_rows_are_counted_and_good_ones_pass(self):
+        good, bad, wrong_id, future = row(), row(), row(), row(at=now() + timedelta(hours=1))
+        bad.event = {"nonsense": "private words"}
+        wrong_id.event["request_id"] = str(uuid.uuid4())
+        odd = row()
+        odd.payload["products"][0]["rank"] = 7
+        self.assertEqual([bool(e) for e in store(good, bad, wrong_id, future, odd)], [True, False, False, False, True])
+        self.assertEqual(Payload.objects.count(), 1)
+        self.assertNotIn("private words", str(list(Audit.objects.values())))
+
+    def test_the_consumer_reads_the_producers_fixtures(self):
+        f = fixture("events.json")
+        at = datetime(2026, 12, 1, 3, tzinfo=timezone.utc)
+        rows = [Inbox(environment="test", request_id=x["event"]["request_id"], event=x["event"], payload=x["payload"]) for x in f.values()]
+        with mock.patch.object(worker, "now_utc", return_value=at):
+            shared, failed = store(*rows)
+        self.assertEqual((shared.model_id, shared.server_total_ms, shared.payload.body["prompt"]), ("fake-model", 31, "Black spread with less salt"))
+        self.assertEqual((failed.error_code, hasattr(failed, "payload")), ("UPSTREAM_ERROR", False))

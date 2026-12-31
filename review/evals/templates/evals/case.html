@@ -1,0 +1,7 @@
+{% extends "evals/base.html" %}{% load tz %}{% block title %}Case {{ case.pk }}{% endblock %}
+{% block main %}<p><a href="{% url 'disagreements' %}">Disagreements</a></p><h1>Case {{ case.pk }}</h1>
+<section class="card"><h2>Outcome</h2><table><thead><tr><th>Result</th><th>How</th><th>By</th><th>When</th><th></th></tr></thead>{% for o in outcomes %}<tr><td>{{ o.review.get_overall_display }}</td><td>{{ o.source }}{% if o.reason %} ({{ o.reason }}){% endif %}</td><td>{{ o.decided_by.get_username }}</td><td>{{ o.at|timezone:zone|date:"j M H:i" }}</td><td>{% if o.active %}<strong>Counts</strong>{% else %}Replaced{% endif %}</td></tr>{% endfor %}</table>
+<p><a class="button" href="{% url 'new_regression' %}?case={{ case.pk }}">Write a regression case for this mistake</a> <a href="{% url 'search' case.event_id %}">Open the search</a></p></section>
+{% if body %}{% include "evals/_answer.html" %}{% include "evals/_compare.html" %}
+<details class="card" {% if error %}open{% endif %}><summary>Correct this outcome</summary>{% if error %}<p class="notice bad" role="alert">{{ error }}</p>{% endif %}{% include "evals/_form.html" %}</details>
+{% else %}<p class="card">The shared text has expired. The ratings remain, and the outcome can no longer be changed.</p>{% endif %}{% endblock %}
