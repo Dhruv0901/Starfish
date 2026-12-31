@@ -12,13 +12,22 @@ import tomllib
 from collections import defaultdict
 from pathlib import Path
 
+<<<<<<< HEAD
 from shopping_assistant import ROOT
+=======
+from shopping_assistant import INPUTS, ROOT
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 from shopping_assistant.retrieval import CATALOGUE_PATH, MODES, connect, load_catalogue, load_model
 from shopping_assistant.retrieval_au import BRANDED_VERSION, LISTINGS_PATH, search_au, validate_batch
 from shopping_assistant.retrieval_bench import environment, percentile
 
+<<<<<<< HEAD
 BENCHMARK_PATH = ROOT / "data" / "au-benchmark.toml"
 REGRESSIONS = Path(__file__).resolve().parents[2] / "data" / "au-regressions.jsonl"
+=======
+BENCHMARK_PATH = INPUTS / "au-benchmark.toml"
+REGRESSIONS = INPUTS / "au-regressions.jsonl"
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 TOP = 6
 METHODS = ("default", *MODES)
 

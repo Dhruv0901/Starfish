@@ -1,14 +1,22 @@
 """Step 3.3 routing through the real live HTTP handler, offline and on requirements.txt alone.
 
+<<<<<<< HEAD
 search_au, the decision and the wording are real, over the tracked starter batch. Only SQL rows, the encoder and
+=======
+search_au, the decision and the wording are real, over the private starter batch. Only SQL rows, the encoder and
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 Claude are faked. tests/test_routing_db.py repeats the important cases on PostgreSQL with the pinned model.
 """
 
 import copy
 import json
+<<<<<<< HEAD
 import os
 import re
 import subprocess
+=======
+import re
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 import sys
 import threading
 import time
@@ -25,6 +33,13 @@ from shopping_assistant.routing import CHECK_LABEL, build_answer, decide_route, 
 from shopping_assistant.trace import append_trace
 from shopping_assistant.validation import validate_public
 
+<<<<<<< HEAD
+=======
+from private_inputs import require_inputs
+
+require_inputs()
+
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 INDEX = Index(retrieval_au.load_batch(), retrieval.load_catalogue())
 FIXTURE = json.loads((ROOT / "examples" / "catalogue-response.json").read_text(encoding="utf-8"))
 ORIGINAL, DOUBLE, CARAMEL = "Arnott's Tim Tam Original", "Arnott's Tim Tam Double Coat", "Arnott's Tim Tam Caramel"
@@ -501,6 +516,7 @@ def test_bad_retrieval_settings_stop_the_live_server(monkeypatch, env):
     assert exc.value.code == "CONFIG_ERROR" and "postgresql" not in exc.value.message
 
 
+<<<<<<< HEAD
 def test_no_retrieval_code_loads_unless_the_live_server_enables_it():
     code = """
 import os, sys
@@ -521,6 +537,8 @@ print([m for m in sys.modules if "retrieval" in m or "catalogue" in m or m in ("
     assert done.stdout.splitlines()[-1] == "[]", done.stderr
 
 
+=======
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 def test_warm_up_loads_once_and_never_downloads(monkeypatch):
     monkeypatch.setattr(retrieval, "ALLOW_DOWNLOAD", True)  # restored afterwards
     loads = []

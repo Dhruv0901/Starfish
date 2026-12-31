@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 """Step 3.1 benchmark: the fixed cases in data/retrieval-benchmark.toml through keyword, semantic and hybrid.
+=======
+"""Step 3.1 benchmark: the fixed cases in .starfish-local/inputs/retrieval-benchmark.toml through keyword, semantic and hybrid.
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 
 python -m shopping_assistant.retrieval_bench [--passes 5] [--out traces/retrieval-bench.json]
 
@@ -18,10 +22,17 @@ import tomllib
 from importlib.metadata import version
 from pathlib import Path
 
+<<<<<<< HEAD
 from . import ROOT
 from .retrieval import MODEL_ID, MODEL_REVISION, MODES, TEXT_FORMAT, connect, load_catalogue, load_model, search
 
 BENCHMARK_PATH = ROOT / "data" / "retrieval-benchmark.toml"
+=======
+from . import INPUTS, ROOT
+from .retrieval import MODEL_ID, MODEL_REVISION, MODES, TEXT_FORMAT, connect, load_catalogue, load_model, search
+
+BENCHMARK_PATH = INPUTS / "retrieval-benchmark.toml"
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 TOP = 6
 STAGES = ("encode_ms", "keyword_db_ms", "semantic_db_ms", "fusion_ms", "total_ms")
 

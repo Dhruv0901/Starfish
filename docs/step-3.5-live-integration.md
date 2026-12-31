@@ -327,8 +327,13 @@ drive.
 | Phone, emulator, Render, real Claude, GitHub Actions | 0 | 0 | **all, not run** |
 
 The commits after `8b391dd` and `a2a0745` changed no server or app code. The last one only added the catalogue's expected answers for
+<<<<<<< HEAD
 C and D, after the first C/D/E run failed for lack of them. They were taken from `data/routing-cases.jsonl`,
 `data/au-regressions.jsonl` and `data/au-listings.toml`, not from the server's output. Some of the 39 failures against the original
+=======
+C and D, after the first C/D/E run failed for lack of them. They were taken from `.starfish-local/inputs/routing-cases.jsonl`,
+`.starfish-local/inputs/au-regressions.jsonl` and `.starfish-local/inputs/au-listings.toml`, not from the server's output. Some of the 39 failures against the original
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 app only reflect fields it never had.
 
 | Failure | Caught by |

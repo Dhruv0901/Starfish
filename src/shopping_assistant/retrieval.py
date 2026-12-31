@@ -2,7 +2,11 @@
 
 python -m shopping_assistant.retrieval seed
 python -m shopping_assistant.retrieval search "QUERY" [--top-n 6] [--mode hybrid|keyword|semantic] [--debug]
+<<<<<<< HEAD
 python -m shopping_assistant.retrieval import-au --file data/au-listings.toml       (Step 3.2, retrieval_au.py)
+=======
+python -m shopping_assistant.retrieval import-au --file .starfish-local/inputs/au-listings.toml       (Step 3.2, retrieval_au.py)
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 python -m shopping_assistant.retrieval search "QUERY" --scope au [...]              (Step 3.2 branded search)
 
 Needs requirements-retrieval.txt, the Docker database (compose.yaml) and STARFISH_DATABASE_URL.
@@ -25,9 +29,15 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+<<<<<<< HEAD
 from . import ROOT
 
 CATALOGUE_PATH = ROOT / "data" / "catalogue.toml"
+=======
+from . import INPUTS, ROOT
+
+CATALOGUE_PATH = INPUTS / "catalogue.toml"
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 MIGRATIONS_DIR = ROOT / "migrations"
 
 MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
@@ -310,10 +320,17 @@ def search(conn, query: str, top_n: int = 6, mode: str = "hybrid", debug: bool =
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m shopping_assistant.retrieval")
     commands = parser.add_subparsers(dest="command", required=True)
+<<<<<<< HEAD
     commands.add_parser("seed", help="apply pending migrations, then load data/catalogue.toml")
     batch = commands.add_parser("import-au", help="apply pending migrations, then upsert a batch of Australian "
                                                   "branded products and listings")
     batch.add_argument("--file", type=Path, required=True, help="a batch like data/au-listings.toml")
+=======
+    commands.add_parser("seed", help="apply pending migrations, then load .starfish-local/inputs/catalogue.toml")
+    batch = commands.add_parser("import-au", help="apply pending migrations, then upsert a batch of Australian "
+                                                  "branded products and listings")
+    batch.add_argument("--file", type=Path, required=True, help="a batch like .starfish-local/inputs/au-listings.toml")
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
     batch.add_argument("--dry-run", action="store_true", help="report changes against a migrated database without writing")
     find = commands.add_parser("search", help="search the seeded catalogue")
     find.add_argument("query")

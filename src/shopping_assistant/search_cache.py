@@ -1,7 +1,11 @@
 """Step 3.4: reuse a recent validated answer inside one live server process. Off unless STARFISH_SEARCH_CACHE_MODE is set.
 
 Two kinds of entry share one bounded store. "model" entries hold a Claude answer to a request on the reviewed list in
+<<<<<<< HEAD
 data/search-cache-policy.toml. "catalogue" entries hold a catalogue answer, keyed by the database state just read.
+=======
+.starfish-local/inputs/search-cache-policy.toml. "catalogue" entries hold a catalogue answer, keyed by the database state just read.
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 Only unranked answers are kept, as bytes, under a keyed digest: no request, envelope, ID, exception or credential.
 
 Standard library only, so model reuse runs on requirements.txt alone. Nothing survives a restart.
@@ -19,13 +23,21 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+<<<<<<< HEAD
 from . import ROOT
+=======
+from . import INPUTS
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 from .errors import AppError
 from .harness import PROMPT_VERSION, SCHEMA_VERSION
 from .validation import MODEL_SCHEMA, check_output, strict_loads
 
 MODES = ("off", "catalogue", "model", "both")
+<<<<<<< HEAD
 POLICY_PATH = ROOT / "data" / "search-cache-policy.toml"
+=======
+POLICY_PATH = INPUTS / "search-cache-policy.toml"
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 FORMAT = 1  # of a stored payload
 APP_WAIT_SECONDS = 55  # the app gives up after 60
 WAIT_MARGIN_SECONDS = 5  # a call that started just before this request may end just after its own timeout

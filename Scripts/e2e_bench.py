@@ -6,7 +6,11 @@
     python Scripts/e2e_bench.py join --client client.jsonl --server B-server.jsonl --out joined.json
 
 `run` starts tests/scripted_service.py and mobile/scripts/adapter-driver.mjs, so no phone and no paid call is involved. It
+<<<<<<< HEAD
 sends the frozen cases of data/e2e-cases.toml and exits with 1 if any answer, count or trace is wrong. `export` keeps only
+=======
+sends the frozen cases of .starfish-local/inputs/e2e-cases.toml and exits with 1 if any answer, count or trace is wrong. `export` keeps only
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 the known timing fields of a phone's log. `join` matches by request ID alone, never by time or query.
 
 A stage that did not run is null. Phone and server clocks are never compared: only durations are.
@@ -23,9 +27,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src")]
+<<<<<<< HEAD
 from shopping_assistant.retrieval_bench import percentile  # noqa: E402
 
 CASES_PATH = ROOT / "data" / "e2e-cases.toml"
+=======
+from shopping_assistant import INPUTS  # noqa: E402
+from shopping_assistant.retrieval_bench import percentile  # noqa: E402
+
+CASES_PATH = INPUTS / "e2e-cases.toml"
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 MARK = "STARFISH_TIMING "
 STAGES = ("submit", "dispatch", "response", "decoded", "mapped", "usable", "terminal", "pick", "list_visible",
           "save_complete", "save_failed", "cancelled", "superseded", "backgrounded")

@@ -11,13 +11,21 @@ Setup and commands: [setup guide](setup.md), "Local retrieval (Step 3.1)". Raw r
 
 | Piece | Where | Notes |
 | --- | --- | --- |
+<<<<<<< HEAD
 | Seed catalogue | `data/catalogue.toml` | 150 products: the 59 mobile demo concepts plus the 91 additions. Labelled illustrative. ID, shelf name, category, subcategory, description, aliases, uses, optional attributes (form, texture, flavour) and a separate `pack_size`. |
+=======
+| Seed catalogue | `.starfish-local/inputs/catalogue.toml` | 150 products: the 59 mobile demo concepts plus the 91 additions. Labelled illustrative. ID, shelf name, category, subcategory, description, aliases, uses, optional attributes (form, texture, flavour) and a separate `pack_size`. |
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 | Database | `compose.yaml`, `migrations/001_catalogue.sql` | `pgvector/pgvector:0.8.2-pg18` on `127.0.0.1:5433`, volume `starfish-db`. Password from `.env`. |
 | Full-text field | `products.search_tsv` + GIN index | `english` config for documents and queries. Weights: A name and aliases, B category and subcategory, C description and attributes, D uses. |
 | Embeddings | `product_embeddings`, `embedding_version` | `sentence-transformers/all-MiniLM-L6-v2` at revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, text format `product-text-v1`, one normalised `vector(384)` per product with the sha256 of its input text. The version is stored once, so mixed versions cannot coexist. |
 | Seed | `python -m shopping_assistant.retrieval seed` | Applies pending migrations, validates every product and every new vector before writing, then writes in one transaction. Embeds only new or changed text; a model, revision or format change re-embeds everything. |
 | Search | `shopping_assistant.retrieval.search` and `... search "QUERY"` | `keyword`, `semantic` (exact cosine, no ANN index) and `hybrid` (top 20 per method, RRF k = 60, ties by ID). `top_n` 1 to 10, default 6. `--debug` adds each method's rank and score, the fused score and stage timings. |
+<<<<<<< HEAD
 | Benchmark | `data/retrieval-benchmark.toml`, `python -m shopping_assistant.retrieval_bench` | 40 fixed cases written before any tuning, 8 out-of-catalogue searches. |
+=======
+| Benchmark | `.starfish-local/inputs/retrieval-benchmark.toml`, `python -m shopping_assistant.retrieval_bench` | 40 fixed cases written before any tuning, 8 out-of-catalogue searches. |
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 
 ### Catalogue decisions
 

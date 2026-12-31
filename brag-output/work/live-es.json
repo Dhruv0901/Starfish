@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "request_id": "86088c4d-eb00-4242-adc8-9f7a95f00cf7",
+  "status": "ok",
+  "data": {
+    "interpreted_description": "The shopper wants a dark, savoury spread for toast, specifically a lower-salt version.",
+    "assumptions": [
+      "\"Crema negra\" refers to a dark savoury yeast extract spread for toast, not a sweet chocolate spread.",
+      "\"Menos sal\" means a reduced-salt or lower-sodium variety is preferred."
+    ],
+    "requested_n": 6,
+    "returned_n": 5,
+    "provider_mode": "live",
+    "product_source": "model_suggestion",
+    "products": [
+      {
+        "rank": 1,
+        "name": "Vegemite Less Salt Yeast Extract Spread",
+        "description": "A dark, savoury Australian yeast extract spread made in a reduced-salt version.",
+        "reason": "Matches the dark toast spread and the explicit request for less salt."
+      },
+      {
+        "rank": 2,
+        "name": "Vegemite Original Yeast Extract Spread",
+        "description": "The classic dark, savoury Australian yeast extract spread for toast.",
+        "reason": "Matches the dark toast spread; it is the standard version if the shopper is less strict about salt."
+      },
+      {
+        "rank": 3,
+        "name": "Promite Yeast Extract Spread",
+        "description": "A dark, savoury Australian yeast extract spread for toast, an alternative to Vegemite.",
+        "reason": "Matches the dark savoury toast spread style; salt content should be checked on the label."
+      },
+      {
+        "rank": 4,
+        "name": "Marmite Yeast Extract Spread",
+        "description": "A dark, intensely savoury yeast extract spread commonly eaten on toast.",
+        "reason": "Matches the dark savoury toast spread style; salt content should be checked on the label."
+      },
+      {
+        "rank": 5,
+        "name": "Marmite Lighter Yeast Extract Spread",
+        "description": "A lighter-tasting, reduced-salt version of the Marmite yeast extract spread.",
+        "reason": "Matches the dark toast spread and the request for less salt."
+      }
+    ],
+    "shortfall_reason": "Only five well-known dark savoury toast spreads that fit the request were identified, so the sixth suggestion was omitted rather than filling the list with unrelated items."
+  },
+  "error": null
+}

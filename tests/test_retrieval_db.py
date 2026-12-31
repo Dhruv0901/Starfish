@@ -10,6 +10,10 @@ import os
 
 import pytest
 
+<<<<<<< HEAD
+=======
+from private_inputs import AVAILABLE, needs_inputs
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 from shopping_assistant import ROOT
 
 pytestmark = pytest.mark.skipif(os.environ.get("STARFISH_DB_TESTS") != "1",
@@ -39,7 +43,16 @@ def conn():
 @pytest.fixture(scope="module")
 def catalogue():
     from shopping_assistant.retrieval import load_catalogue
+<<<<<<< HEAD
     return load_catalogue()
+=======
+    if AVAILABLE:
+        return load_catalogue()
+    # Public CI still exercises migrations, embedding, updates, rollback and all three search modes.
+    return [dict(id=f"fixture-{i}", name=f"Fixture {i}", description=f"Test coffee {i}",
+                 category="Test", subcategory="Coffee", aliases=[], uses=["making coffee"], pack_size="1 kg")
+            for i in range(150)]
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 
 
 def stored(conn):
@@ -120,6 +133,10 @@ def test_search_is_deterministic_without_duplicates(conn, mode):
             assert r["fused_score"] == pytest.approx(sum(1 / (RRF_K + k) for k in ranks if k), abs=1e-6)
 
 
+<<<<<<< HEAD
+=======
+@needs_inputs
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 def test_baking_paper_is_in_the_hybrid_top_six(conn):
     from shopping_assistant.retrieval import search
 

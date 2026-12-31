@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "request_id": "208983f6-25b5-427c-b568-59946ec620bf",
+  "status": "ok",
+  "data": {
+    "interpreted_description": "The shopper wants a cheese that keeps its shape, such as cubes or slices, when simmered in a curry rather than melting away.",
+    "assumptions": [
+      "The shopper wants a cheese suited to cooking in curry, not a particular cuisine or flavour.",
+      "Store-brand and widely stocked options are acceptable alongside national brands."
+    ],
+    "requested_n": 6,
+    "returned_n": 5,
+    "provider_mode": "live",
+    "product_source": "model_suggestion",
+    "products": [
+      {
+        "rank": 1,
+        "name": "Woolworths Halloumi Cheese",
+        "description": "A firm, brined cheese from Cyprus-style halloumi that holds its shape when heated.",
+        "reason": "Matches the request to keep its shape when cooked in a curry."
+      },
+      {
+        "rank": 2,
+        "name": "Amul Paneer",
+        "description": "A fresh, unmelted Indian cottage cheese block that is cut into cubes for curries.",
+        "reason": "Matches the request for a cheese that keeps its shape in a curry and suits Indian-style dishes."
+      },
+      {
+        "rank": 3,
+        "name": "Bega Tasty Cheddar Block",
+        "description": "A firm block cheddar that can be cubed and added to hot dishes.",
+        "reason": "Matches the request for a cheese that holds its form when cooked, though it softens more than halloumi or paneer."
+      },
+      {
+        "rank": 4,
+        "name": "Bega Feta",
+        "description": "A crumbly brined cheese that softens when heated but can keep some structure in cooked dishes.",
+        "reason": "Partly matches the request, since it softens rather than fully holding its shape in a curry."
+      },
+      {
+        "rank": 5,
+        "name": "Coles Cheddar Block",
+        "description": "A firm store-brand block cheddar that can be cut into cubes for cooking.",
+        "reason": "Matches the request for a firm cheese that stays in pieces when added to a curry."
+      }
+    ],
+    "shortfall_reason": "Only five suitable options were identified. Most other cheeses melt or break down when heated in curry, so they would not meet the shape-holding requirement."
+  },
+  "error": null
+}

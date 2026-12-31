@@ -25,11 +25,19 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tests")]
 
 from live_http import CODE, FakeClaude, LiveServer  # noqa: E402
 
+<<<<<<< HEAD
+=======
+from shopping_assistant import INPUTS  # noqa: E402
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 from shopping_assistant.errors import AppError  # noqa: E402
 from shopping_assistant.search_cache import SearchCache  # noqa: E402
 from shopping_assistant.server import SEARCHES_PER_MINUTE  # noqa: E402
 
+<<<<<<< HEAD
 CASES_PATH = ROOT / "data" / "e2e-cases.toml"
+=======
+CASES_PATH = INPUTS / "e2e-cases.toml"
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 ARMS = {"A": ("off", "off"), "B": ("off", "model"), "C": ("serve", "off"), "D": ("serve", "both"), "E": ("shadow", "both")}
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 

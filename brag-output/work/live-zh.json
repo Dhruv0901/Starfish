@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "request_id": "8c349312-e2f5-47c4-a9e7-980a37f89acd",
+  "status": "ok",
+  "data": {
+    "interpreted_description": "The shopper wants a dark, savoury yeast-extract spread for toast, and specifically a lower-salt version.",
+    "assumptions": [
+      "The 'black spread' is a dark yeast-extract spread such as Vegemite, Marmite or Promite.",
+      "Low salt is the most important distinguishing clue, so the lower-salt option should rank first."
+    ],
+    "requested_n": 6,
+    "returned_n": 4,
+    "provider_mode": "live",
+    "product_source": "model_suggestion",
+    "products": [
+      {
+        "rank": 1,
+        "name": "Vegemite Less Salt",
+        "description": "A dark, savoury yeast extract spread for toast with a reduced-salt formulation.",
+        "reason": "Matches the black toast spread and the explicit low-salt requirement."
+      },
+      {
+        "rank": 2,
+        "name": "Vegemite Original",
+        "description": "The classic dark, savoury yeast extract spread for toast.",
+        "reason": "Matches the black toast spread, but it is the standard salt version rather than a low-salt one."
+      },
+      {
+        "rank": 3,
+        "name": "Marmite Yeast Extract",
+        "description": "A dark, savoury yeast extract spread commonly eaten on toast.",
+        "reason": "Matches the dark toast spread; the low-salt clue is not confirmed for this product."
+      },
+      {
+        "rank": 4,
+        "name": "Promite Yeast Spread",
+        "description": "An Australian dark, savoury yeast spread for toast.",
+        "reason": "Matches the dark toast spread; the low-salt clue is not confirmed for this product."
+      }
+    ],
+    "shortfall_reason": "Only a few widely known dark yeast spreads fit this request, so fewer than six sensible options were returned."
+  },
+  "error": null
+}

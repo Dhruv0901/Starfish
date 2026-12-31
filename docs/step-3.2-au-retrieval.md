@@ -24,11 +24,19 @@ below are from the fixed code.
 supplied pages once, coles.com.au served a bot-check page ("Pardon Our Interruption") for 8 of them. Collecting
 hundreds more pages would mean getting around that check, so I did not try. I did not collect any
 manufacturer pages either. I wrote no product from memory: every record traces to a Coles listing. To add a
+<<<<<<< HEAD
 batch, write a file shaped like `data/au-listings.toml` and run the command below. A partial batch only updates;
 it never deletes anything.
 
 ```powershell
 .venv\Scripts\python -m shopping_assistant.retrieval import-au --file data/au-listings-batch-2.toml
+=======
+batch, write a file shaped like `.starfish-local/inputs/au-listings.toml` and run the command below. A partial batch only updates;
+it never deletes anything.
+
+```powershell
+.venv\Scripts\python -m shopping_assistant.retrieval import-au --file .starfish-local/inputs/au-listings-batch-2.toml
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 ```
 
 ### Evidence, by record
@@ -48,15 +56,26 @@ supplied-only batch cannot erase a recheck.
 | Piece | Where | Notes |
 | --- | --- | --- |
 | Migration | `migrations/002_au_catalogue.sql` | Forward-only on top of 001. `branded_products` (stable ID, concept link with no cascade, brand, line, variant, display name, aliases, claims; unique name and unique brand + line + variant), `listings` (key `(retailer, retailer_item_id)` with the item ID as text, exact title, `pack_quantity` + `pack_unit` in g/ml/each, source URL, evidence dates), `branded_embeddings` (one vector per product with a `version` and input hash). |
+<<<<<<< HEAD
 | Starter batch | `data/au-listings.toml` | 11 products with 12 listings. Original and Double Coat are separate products. The 575 g and 1.2 kg Weet-Bix are one product with two listings, and each keeps Coles' own title. |
 | Import | `retrieval_au.import_batch`, `... retrieval import-au --file` | Checks the whole batch before writing. Item IDs must be digits and must match the end of the Coles URL. Packs must be whole amounts. Every listing needs an evidence date that is not in the future (one day of slack, so a date written in Sydney still passes on a UTC CI runner). No duplicate IDs, names, variants or retailer items. Brand, line, variant and claims must each appear in one of the product's own listing titles. Then one transaction with parameterised upserts. It refuses a product that moves concept, a listing that belongs to another product, a name or variant held by another product, an unknown concept, or bad vectors. When it refuses, nothing is written. |
 | Search | `retrieval_au.search_au`, `... retrieval search "Q" --scope au` | `--mode keyword|semantic|hybrid`, `--top-n` 1 to 10 (default 6), `--debug`. Details below. |
 | Benchmark | `data/au-benchmark.toml`, `python -m shopping_assistant.retrieval_au_bench` | 34 answerable cases, 10 held-out paraphrases and 12 absent or conflicting requests, all written before any tuning. |
+=======
+| Starter batch | `.starfish-local/inputs/au-listings.toml` | 11 products with 12 listings. Original and Double Coat are separate products. The 575 g and 1.2 kg Weet-Bix are one product with two listings, and each keeps Coles' own title. |
+| Import | `retrieval_au.import_batch`, `... retrieval import-au --file` | Checks the whole batch before writing. Item IDs must be digits and must match the end of the Coles URL. Packs must be whole amounts. Every listing needs an evidence date that is not in the future (one day of slack, so a date written in Sydney still passes on a UTC CI runner). No duplicate IDs, names, variants or retailer items. Brand, line, variant and claims must each appear in one of the product's own listing titles. Then one transaction with parameterised upserts. It refuses a product that moves concept, a listing that belongs to another product, a name or variant held by another product, an unknown concept, or bad vectors. When it refuses, nothing is written. |
+| Search | `retrieval_au.search_au`, `... retrieval search "Q" --scope au` | `--mode keyword|semantic|hybrid`, `--top-n` 1 to 10 (default 6), `--debug`. Details below. |
+| Benchmark | `.starfish-local/inputs/au-benchmark.toml`, `python -m shopping_assistant.retrieval_au_bench` | 34 answerable cases, 10 held-out paraphrases and 12 absent or conflicting requests, all written before any tuning. |
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 | Tests | `tests/test_retrieval_au.py` (offline, 33), `tests/test_retrieval_au_db.py` (opt-in, 23) | See "Tests". |
 
 ## Step 3.1: what was kept and what changed
 
+<<<<<<< HEAD
 Kept: the 150 concept IDs and `data/catalogue.toml`, concept search (still the default `--scope concepts`) and
+=======
+Kept: the 150 concept IDs and `.starfish-local/inputs/catalogue.toml`, concept search (still the default `--scope concepts`) and
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 its benchmark. A rerun on the upgraded database reproduced the saved Step 3.1 report exactly: the top six of
 all 40 cases and every out-of-catalogue result matched in every mode. Concept-scope "Vegemite" still returns
 rice vermicelli first. The quality numbers are identical; only the latencies differ from run to run.

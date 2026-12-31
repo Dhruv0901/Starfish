@@ -63,7 +63,11 @@ final cost ceiling. Demo builds call no server.
 
 ## Local retrieval (Step 3.1)
 
+<<<<<<< HEAD
 Search over an illustrative 150-product catalogue (`data/catalogue.toml`) that runs entirely on this
+=======
+Search over an illustrative 150-product catalogue (`.starfish-local/inputs/catalogue.toml`) that runs entirely on this
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 machine: PostgreSQL full-text search, pgvector cosine search with `sentence-transformers/all-MiniLM-L6-v2`
 (pinned revision, CPU) and Reciprocal Rank Fusion. It makes no Claude calls. Results and analysis: [docs/step-3.1-retrieval.md](step-3.1-retrieval.md).
 
@@ -88,7 +92,11 @@ docker compose up -d --wait
   Changing `MODEL_ID`, `MODEL_REVISION` or `TEXT_FORMAT` in `retrieval.py` re-embeds everything.
 - `search` takes `--top-n` (1 to 10, default 6), `--mode keyword|semantic|hybrid` (default hybrid) and
   `--debug` (each method's rank and score, the fused score, and timings for each stage).
+<<<<<<< HEAD
 - `retrieval_bench` runs `data/retrieval-benchmark.toml` through all three modes. It prints a Markdown
+=======
+- `retrieval_bench` runs `.starfish-local/inputs/retrieval-benchmark.toml` through all three modes. It prints a Markdown
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
   summary and writes the full report to `traces/retrieval-bench.json` (`--out` to change).
 - Opt-in database checks (drop and recreate a separate `starfish_test` database, never the dev data):
   `$env:STARFISH_DB_TESTS = "1"; .venv\Scripts\python -m pytest tests/test_retrieval_db.py`.
@@ -97,7 +105,11 @@ docker compose up -d --wait
 ### Australian branded search (Step 3.2.1)
 
 Real Coles products linked to the concepts above: one branded product per brand, line and variant, and one
+<<<<<<< HEAD
 listing per Coles pack. The starter batch `data/au-listings.toml` has 11 products, 12 listings and 4 concepts.
+=======
+listing per Coles pack. The starter batch `.starfish-local/inputs/au-listings.toml` has 11 products, 12 listings and 4 concepts.
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 Search runs locally and makes no Claude calls. The live API uses it only when
 [catalogue answers](#catalogue-answers-in-the-live-api-step-33) are switched on.
 See the [Step 3.2.1 results](step-3.2.1-retrieval.md), [snapshot instructions](au-snapshots.md)
@@ -107,8 +119,13 @@ commands in PowerShell at the repo root on the starter database.
 ```powershell
 $env:PYTHONPATH = "src"
 .venv\Scripts\python -m shopping_assistant.retrieval seed
+<<<<<<< HEAD
 .venv\Scripts\python -m shopping_assistant.retrieval import-au --file data/au-listings.toml --dry-run
 .venv\Scripts\python -m shopping_assistant.retrieval import-au --file data/au-listings.toml
+=======
+.venv\Scripts\python -m shopping_assistant.retrieval import-au --file .starfish-local/inputs/au-listings.toml --dry-run
+.venv\Scripts\python -m shopping_assistant.retrieval import-au --file .starfish-local/inputs/au-listings.toml
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 .venv\Scripts\python -m shopping_assistant.retrieval search "Tim Tams without caramel" --scope au --debug
 .venv\Scripts\python -m shopping_assistant.retrieval search "Vegemite" --scope au --debug
 .venv\Scripts\python -m shopping_assistant.retrieval search "that black spread for toast with less salt" --scope au --mode hybrid
@@ -155,7 +172,11 @@ these variables.
 
 With `STARFISH_SEARCH_CACHE_MODE`, the live server can reuse a recent answer to the same request instead of searching
 or calling Claude again. It is off by default, lives in one process's memory and is empty after a restart. Claude's
+<<<<<<< HEAD
 answers are reused only for the plain grocery requests listed in `data/search-cache-policy.toml`, because every tester
+=======
+answers are reused only for the plain grocery requests listed in `.starfish-local/inputs/search-cache-policy.toml`, because every tester
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 shares one code. Results, limits, trial and rollback steps: [docs/step-3.4-search-cache.md](step-3.4-search-cache.md).
 
 | Value | Effect |
@@ -324,7 +345,11 @@ service-account key belong in `mobile/secrets/`, which Git ignores.
 | tests/scripted_service.py, mobile/scripts/adapter-driver.mjs | The real server with a scripted Claude, and the app's search code under Node |
 | Scripts/render_build_retrieval.sh | Opt-in Render build with the retrieval packages and the model |
 | src/shopping_assistant/retrieval_au_bench.py | Step 3.2 branded benchmark: exact-variant Top-1, Hit@6, MRR@6, absent requests |
+<<<<<<< HEAD
 | data/ | Illustrative seed catalogue, the Coles starter batch, the reviewed search cache list and the fixed retrieval, routing and end-to-end benchmark cases |
+=======
+| .starfish-local/inputs/ | Illustrative seed catalogue, the Coles starter batch, the reviewed search cache list and the fixed retrieval, routing and end-to-end benchmark cases |
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 | migrations/, compose.yaml | Retrieval schema and the local PostgreSQL + pgvector database |
 | requirements-retrieval.txt | Optional pinned retrieval dependencies (Render's default build leaves them out) |
 | docs/ | Step 3.1 through 3.5 results and setup |

@@ -167,7 +167,11 @@ def main(argv=None) -> int:
     if args.arm:
         cases = tomllib.loads(CASES_PATH.read_text(encoding="utf-8"))["cases"]
         if not all(cases.get(q, {}).get("products") for q in args.searches):
+<<<<<<< HEAD
             parser.error("with --arm, every search must be a case with products in data/e2e-cases.toml")
+=======
+            parser.error("with --arm, every search must be a case with products in .starfish-local/inputs/e2e-cases.toml")
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
         expected = {q: cases[q]["products"][0] for q in args.searches}
 
     def adb(*command):

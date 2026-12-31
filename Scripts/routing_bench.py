@@ -1,6 +1,10 @@
 """Compare STARFISH_RETRIEVAL_MODE off, shadow and serve over real HTTP, with a fake Claude that answers at once.
 
+<<<<<<< HEAD
     python Scripts/routing_bench.py --snapshot s0 --labels data/routing-cases.jsonl --out .starfish-local/routing-s0.json
+=======
+    python Scripts/routing_bench.py --snapshot s0 --labels .starfish-local/inputs/routing-cases.jsonl --out .starfish-local/routing-s0.json
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 
 Reads STARFISH_DATABASE_URL, which must hold exactly that snapshot (Scripts/load_catalogue.py). Answers are scored from
 the public response against labels frozen beforehand, once per unique request. The search cache stays off here, whatever

@@ -7,17 +7,32 @@ import tomllib
 
 import pytest
 
+<<<<<<< HEAD
 from shopping_assistant import ROOT
+=======
+from shopping_assistant import INPUTS
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 from shopping_assistant.retrieval import load_catalogue, rrf, text_hash
 from shopping_assistant.retrieval_au import (
     LISTINGS_PATH, branded_text, concept_terms, decide, direct_hits, expand, load_batch, parse_pack, parse_query, ranked, squash,
     validate_batch)
 
+<<<<<<< HEAD
+=======
+from private_inputs import require_inputs
+
+require_inputs()
+
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 CATALOGUE = load_catalogue()
 CONCEPTS = {c["id"]: c for c in CATALOGUE}
 BATCH = load_batch()
 RAW = tomllib.loads(LISTINGS_PATH.read_text(encoding="utf-8"))["products"]
+<<<<<<< HEAD
 BENCH = tomllib.loads((ROOT / "data" / "au-benchmark.toml").read_text(encoding="utf-8"))
+=======
+BENCH = tomllib.loads((INPUTS / "au-benchmark.toml").read_text(encoding="utf-8"))
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 
 
 def run(query, products=BATCH, lists=None, top_n=6):
@@ -248,5 +263,9 @@ def test_benchmark_is_large_enough_and_kept_out_of_product_text():
             "something oat based that froths for a flat white"} <= queries
     assert {"Vegemite 40% Salt Reduced 999 g", "baking paper", "milk for coffee without dairy",
             "printer paper"} <= queries
+<<<<<<< HEAD
     assert "Vegemite" in tomllib.loads((ROOT / "data" / "retrieval-benchmark.toml").read_text(encoding="utf-8"))[
+=======
+    assert "Vegemite" in tomllib.loads((INPUTS / "retrieval-benchmark.toml").read_text(encoding="utf-8"))[
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
         "out_of_catalogue"]  # the Step 3.1 historical case is untouched

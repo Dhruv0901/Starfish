@@ -96,7 +96,11 @@ still be as high as about 4% (95% upper bound, treating the requests as independ
 
 ### Labels and scoring
 
+<<<<<<< HEAD
 - The 101 requests in `data/routing-cases.jsonl` and 64 private S1 requests were written and frozen, with their file
+=======
+- The 101 requests in `.starfish-local/inputs/routing-cases.jsonl` and 64 private S1 requests were written and frozen, with their file
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
   hashes, before the routing code existed. **The same author, Claude, wrote the labels and the code**, so they are not
   independent. S0 also uses the 72 existing Step 3.2 requests. The earlier S1 labels were recovered after this run.
 - **The scoring script was corrected once after a run.** The first S0 run scored 48 of 49. It marked "Sanitarium Weet-Bix
@@ -224,7 +228,11 @@ $env:PYTHONPATH = "src"; $env:ANTHROPIC_API_KEY = "dummy"
 docker compose exec db createdb -U starfish starfish_s0
 $env:STARFISH_DATABASE_URL = Read-Host "postgresql://starfish:PASSWORD@127.0.0.1:5433/starfish_s0"
 .venv\Scripts\python Scripts/load_catalogue.py --target 127.0.0.1/starfish_s0 --snapshot s0 --apply
+<<<<<<< HEAD
 .venv\Scripts\python Scripts/routing_bench.py --snapshot s0 --labels data/routing-cases.jsonl --out .starfish-local/routing-s0.json
+=======
+.venv\Scripts\python Scripts/routing_bench.py --snapshot s0 --labels .starfish-local/inputs/routing-cases.jsonl --out .starfish-local/routing-s0.json
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 ```
 
 ```bash
@@ -233,7 +241,11 @@ export PYTHONPATH=src ANTHROPIC_API_KEY=dummy
 docker compose exec db createdb -U starfish starfish_s0
 read -rsp "postgresql://starfish:PASSWORD@127.0.0.1:5433/starfish_s0: " STARFISH_DATABASE_URL; export STARFISH_DATABASE_URL
 .venv/bin/python Scripts/load_catalogue.py --target 127.0.0.1/starfish_s0 --snapshot s0 --apply
+<<<<<<< HEAD
 .venv/bin/python Scripts/routing_bench.py --snapshot s0 --labels data/routing-cases.jsonl --out .starfish-local/routing-s0.json
+=======
+.venv/bin/python Scripts/routing_bench.py --snapshot s0 --labels .starfish-local/inputs/routing-cases.jsonl --out .starfish-local/routing-s0.json
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 ```
 
 For S1, use a separate database with `--snapshot s1 --batch .starfish-local/step-3.3/pilot/approved.toml`.

@@ -5,15 +5,30 @@ import re
 
 import pytest
 
+<<<<<<< HEAD
 from shopping_assistant import ROOT
+=======
+from shopping_assistant import INPUTS, ROOT
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 from shopping_assistant.retrieval import (
     check_vectors, load_catalogue, product_text, rrf, search, text_hash, validate_products)
 from shopping_assistant.retrieval_bench import load_cases, percentile, score_case
 
+<<<<<<< HEAD
 CATALOGUE = load_catalogue()
 CASES, OUT_OF_CATALOGUE = load_cases()
 
 
+=======
+from private_inputs import AVAILABLE, needs_inputs
+
+if AVAILABLE:
+    CATALOGUE = load_catalogue()
+    CASES, OUT_OF_CATALOGUE = load_cases()
+
+
+@needs_inputs
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 def test_catalogue_has_150_distinct_products_including_the_mobile_demo():
     assert len(CATALOGUE) == 150
     assert len({p["id"] for p in CATALOGUE}) == 150
@@ -23,8 +38,14 @@ def test_catalogue_has_150_distinct_products_including_the_mobile_demo():
     assert {n.casefold() for n in demo} <= {p["name"].casefold() for p in CATALOGUE}
 
 
+<<<<<<< HEAD
 def test_catalogue_is_labelled_illustrative_and_holds_no_retail_data():
     assert "ILLUSTRATIVE DATA" in (ROOT / "data" / "catalogue.toml").read_text(encoding="utf-8")
+=======
+@needs_inputs
+def test_catalogue_is_labelled_illustrative_and_holds_no_retail_data():
+    assert "ILLUSTRATIVE DATA" in (INPUTS / "catalogue.toml").read_text(encoding="utf-8")
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
     assert not [p["id"] for p in CATALOGUE if "$" in product_text(p)]
 
 
@@ -35,6 +56,10 @@ def test_catalogue_is_labelled_illustrative_and_holds_no_retail_data():
     (lambda ps: ps[0].update(uses=[]), "non-blank"),
     (lambda ps: ps[0].update(id="Bananas 1kg"), "lowercase"),
 ])
+<<<<<<< HEAD
+=======
+@needs_inputs
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 def test_validation_rejects_bad_catalogues(change, message):
     products = copy.deepcopy(CATALOGUE)
     change(products)
@@ -42,6 +67,10 @@ def test_validation_rejects_bad_catalogues(change, message):
         validate_products(products)
 
 
+<<<<<<< HEAD
+=======
+@needs_inputs
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 def test_product_text_leaves_out_pack_size_and_hashes_stably():
     paper = next(p for p in CATALOGUE if p["id"] == "baking-paper")
     text = product_text(paper)
@@ -50,6 +79,10 @@ def test_product_text_leaves_out_pack_size_and_hashes_stably():
     assert text_hash(text) == text_hash(product_text(copy.deepcopy(paper) | {"pack_size": "10 m"}))
 
 
+<<<<<<< HEAD
+=======
+@needs_inputs
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 def test_benchmark_has_30_answerable_cases_and_keeps_its_sentences_out_of_product_text():
     ids = {p["id"] for p in CATALOGUE}
     assert len(CASES) >= 30 and {c["kind"] for c in CASES} == {"exact", "alias", "indirect", "australian", "alternative"}

@@ -105,7 +105,11 @@ A first load was about 0.1 s slower at the median, but the ranges overlap. A rep
 
 All testers share one code, so the server cannot tell shoppers apart. A stored Claude answer could therefore reach anyone.
 To keep that safe, only 51 exact, impersonal requests in
+<<<<<<< HEAD
 [`data/search-cache-policy.toml`](../data/search-cache-policy.toml) can be reused or shared. **Only 1 of the 173 public
+=======
+`.starfish-local/inputs/search-cache-policy.toml` can be reused or shared. **Only 1 of the 173 public
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 benchmark requests is on it.** Everything else, including typos, sizes and longer sentences, costs one Claude call every
 time. Wider reuse needs a way to identify shoppers, which is outside this step.
 
@@ -287,7 +291,11 @@ docker compose exec db createdb -U starfish starfish_s0
 $env:STARFISH_DATABASE_URL = Read-Host "postgresql://starfish:PASSWORD@127.0.0.1:5433/starfish_s0"
 .venv\Scripts\python Scripts/load_catalogue.py --target 127.0.0.1/starfish_s0 --snapshot s0 --apply
 .venv\Scripts\python Scripts/cache_bench.py --retrieval serve --target 127.0.0.1/starfish_s0 --out .starfish-local/cache-serve.json
+<<<<<<< HEAD
 .venv\Scripts\python Scripts/routing_bench.py --snapshot s0 --labels data/routing-cases.jsonl --out .starfish-local/routing-s0.json
+=======
+.venv\Scripts\python Scripts/routing_bench.py --snapshot s0 --labels .starfish-local/inputs/routing-cases.jsonl --out .starfish-local/routing-s0.json
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 ```
 
 ```bash
@@ -298,7 +306,11 @@ docker compose exec db createdb -U starfish starfish_s0
 read -rsp "postgresql://starfish:PASSWORD@127.0.0.1:5433/starfish_s0: " STARFISH_DATABASE_URL; export STARFISH_DATABASE_URL
 .venv/bin/python Scripts/load_catalogue.py --target 127.0.0.1/starfish_s0 --snapshot s0 --apply
 .venv/bin/python Scripts/cache_bench.py --retrieval serve --target 127.0.0.1/starfish_s0 --out .starfish-local/cache-serve.json
+<<<<<<< HEAD
 .venv/bin/python Scripts/routing_bench.py --snapshot s0 --labels data/routing-cases.jsonl --out .starfish-local/routing-s0.json
+=======
+.venv/bin/python Scripts/routing_bench.py --snapshot s0 --labels .starfish-local/inputs/routing-cases.jsonl --out .starfish-local/routing-s0.json
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 ```
 
 `cache_bench.py` exits with 1 on any wrong answer, wrong count or failed response, or if the 5 ms gate fails. The workload

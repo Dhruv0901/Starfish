@@ -36,7 +36,11 @@ The last command reads the current migrated development database. Check the repo
 
 ## Compare engines
 
+<<<<<<< HEAD
 Use the current code for S0, S1 and S2. This release has no additional authorised retailer feed for S2, so it starts with exactly the same known listings and labels as S1. An expansion needs approved additional `--batch` files and corresponding `--labels` overrides frozen independently before any new search. Each JSONL label gives a query, acceptable and forbidden product IDs, optional exact ID, listing ID and allowed statuses. See `data/au-regressions.jsonl`. A repeated query in an extra file replaces its earlier expectation for that run.
+=======
+Use the current code for S0, S1 and S2. This release has no additional authorised retailer feed for S2, so it starts with exactly the same known listings and labels as S1. An expansion needs approved additional `--batch` files and corresponding `--labels` overrides frozen independently before any new search. Each JSONL label gives a query, acceptable and forbidden product IDs, optional exact ID, listing ID and allowed statuses. See `.starfish-local/inputs/au-regressions.jsonl`. A repeated query in an extra file replaces its earlier expectation for that run.
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 
 ```powershell
 $pilot = ".starfish-local/pilot/approved.toml"

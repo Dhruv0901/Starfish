@@ -6,10 +6,14 @@ hand and every overlap is arranged with events. tests/test_search_cache_db.py re
 
 import copy
 import json
+<<<<<<< HEAD
 import os
 import re
 import subprocess
 import sys
+=======
+import re
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 import threading
 from types import SimpleNamespace
 
@@ -886,6 +890,7 @@ def test_settings_reach_the_cache():
     assert (cache.ttl["model"], cache.max_entries, cache.runtime_epoch) == (5, 7, "b")
 
 
+<<<<<<< HEAD
 def test_model_caching_with_retrieval_off_loads_no_retrieval_code():
     code = """
 import sys
@@ -908,6 +913,8 @@ print([m for m in sys.modules if "retrieval" in m or "catalogue" in m or m in ("
     done = subprocess.run([sys.executable, "-c", code], env=env, text=True, capture_output=True, timeout=120)
     assert done.stdout.splitlines()[-2:] == ["both 17.0 None 1", "[]"], done.stderr  # epoch 1: closed on the way out
 
+=======
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 
 # --- the benchmark's own scoring ------------------------------------------------------------------------------------
 

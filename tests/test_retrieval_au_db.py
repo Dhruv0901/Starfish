@@ -11,12 +11,24 @@ import tomllib
 
 import pytest
 
+<<<<<<< HEAD
 from shopping_assistant import ROOT
+=======
+from shopping_assistant import INPUTS, ROOT
+
+from private_inputs import require_inputs
+
+require_inputs()
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 
 pytestmark = pytest.mark.skipif(os.environ.get("STARFISH_DB_TESTS") != "1",
                                 reason="opt-in: set STARFISH_DB_TESTS=1 with the Docker database running")
 
+<<<<<<< HEAD
 RAW = tomllib.loads((ROOT / "data" / "au-listings.toml").read_text(encoding="utf-8"))["products"]
+=======
+RAW = tomllib.loads((INPUTS / "au-listings.toml").read_text(encoding="utf-8"))["products"]
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 
 
 def _fresh(name):

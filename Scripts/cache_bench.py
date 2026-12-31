@@ -30,6 +30,10 @@ sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "Scripts")]
 from live_http import FakeClaude, LiveServer  # noqa: E402
 from routing_bench import labelled, paired_ci  # noqa: E402
 
+<<<<<<< HEAD
+=======
+from shopping_assistant import INPUTS  # noqa: E402
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
 from shopping_assistant.retrieval_bench import percentile  # noqa: E402
 from shopping_assistant.search_cache import SearchCache, load_policy  # noqa: E402
 
@@ -128,7 +132,11 @@ class Side:
 def pools(retrieval):
     """Requests by how the cache should treat them. Free-form ones come from the public label files."""
     listed = sorted(load_policy()[0])
+<<<<<<< HEAD
     cases = labelled([ROOT / "data" / "routing-cases.jsonl"], True)
+=======
+    cases = labelled([INPUTS / "routing-cases.jsonl"], True)
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
     free = sorted({c["query"] for c in cases} - set(listed))
     if retrieval == "off":
         return {"eligible": listed, "free": free}
@@ -489,7 +497,11 @@ def main(argv=None) -> int:
     half = {"eligible": 0.5, "free": 0.5} if args.retrieval == "off" else {"eligible": 0.34, "named": 0.33, "free": 0.33}
     work = {f"{rate}% repeats": [schedule(pool, rate, args.requests, rng, half) for _ in range(args.runs)] for rate in RATES}
     work["50% repeats, mostly free-form"] = [schedule(pool, 50, args.requests, rng, {"eligible": 0.1, "free": 0.9}) for _ in range(args.runs)]
+<<<<<<< HEAD
     public = [c["query"] for c in labelled([ROOT / "data" / "routing-cases.jsonl"], True)]
+=======
+    public = [c["query"] for c in labelled([INPUTS / "routing-cases.jsonl"], True)]
+>>>>>>> 4eb8c2b5a1ad2a29455d48d38e8ff326d9cb4fb3
     report = {
         "retrieval": args.retrieval, "cache_mode": mode, "snapshot": snapshot, "seed": SEED, "runs": args.runs,
         "workload_sha256": hashlib.sha256(json.dumps(work).encode("utf-8")).hexdigest(),

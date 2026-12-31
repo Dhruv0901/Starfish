@@ -1,0 +1,13 @@
+fonts 5
+fonts 5
+frame 0
+frame 480
+frame 120
+frame 600
+frame 240
+frame 720
+frame 360
+ffmpeg exit 0
+ffmpeg exit 0
+stream|codec_name=h264|width=1080|height=1920|duration=26.000000|nb_read_frames=780
+stream|codec_name=aac|duration=26.000000|nb_read_frames=1219
