@@ -420,6 +420,36 @@ class SenderTests(TransactionTestCase):
         for page in ("/searches/", f"/searches/{kept.pk}/"):
             self.assertNotContains(client.get(page), "sunflower")
 
+    def test_multiline_credential_stays_out_of_storage_and_dashboard(self):
+        from live_http import FakeClaude, LiveServer
+        capture = self.capture()
+        self.until(lambda: capture.allowed_until)
+        with tempfile.TemporaryDirectory() as folder:
+            server = LiveServer(FakeClaude(), None, Path(folder) / "t.jsonl", capture=capture)
+            try:
+                prompt = 'Milk, my passphrase is "orchid\ngardenia tulip"'
+                status, answer, _ = server.ask(prompt, 1, [("X-Starfish-Eval-Opt-In", "v1")])
+                self.assertEqual(status, 200)
+                self.until(lambda: Inbox.objects.count() == 1)
+            finally:
+                server.close()
+        inbox = Inbox.objects.get(request_id=answer["request_id"])
+        self.assertIsNone(inbox.payload)
+        self.assertEqual(inbox.event["content"], "suppressed")
+        fragments = ("orchid", "gardenia", "tulip")
+        for fragment in fragments:
+            self.assertNotIn(fragment, str(inbox.event).casefold())
+        worker.fast_pass()
+        event = Event.objects.get(request_id=answer["request_id"])
+        self.assertEqual(event.content, "suppressed")
+        self.assertFalse(Payload.objects.filter(event=event).exists())
+        client = Client()
+        client.force_login(person("lee", "lead"))
+        for url in ("/searches/", f"/searches/{event.pk}/"):
+            response = client.get(url)
+            for fragment in fragments:
+                self.assertNotContains(response, fragment)
+
     def test_the_ingest_user_can_do_nothing_else(self):
         import psycopg
         with psycopg.connect(self.url, autocommit=True) as conn:

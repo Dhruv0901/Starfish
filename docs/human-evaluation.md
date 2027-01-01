@@ -69,10 +69,14 @@ Emails, phone numbers, addresses, card and ID numbers, birth dates, passwords, l
 that mentions someone's health condition is dropped whole. The rules are pattern matching. **They will miss some personal details**, which is why
 sharing is a choice and why there is a **Hide: personal details** button.
 
-**Passwords and codes.** A password, passphrase, tester code, API key or access token that someone writes out is removed when its end is clear: in quotes, or one word that ends the line or sentence.
-Otherwise the whole text is dropped, and only the counts are kept. The same happens when the value, or a longer word of it, turns up again anywhere in the same search or answer. Reviewer notes and regression
-examples follow the same rules and are refused with a general message. Labels are recognised in English, and in Hinglish that uses the English word. This is `sanitiser-v2`. Text stored by `sanitiser-v1` could still hold a credential made of letters alone:
-find it by `sanitiser_version` in `evals_payload.body`, and delete it with `eval_admin delete`.
+**Passwords and codes.** The sanitiser redacts recognised credentials with a clear end. A quoted value needs a matching closing quote on the same line.
+If the quote is incomplete, mismatched or spans lines, the evaluation system keeps only metadata. The shopper still receives the original response.
+An ordinary shopping list can span multiple lines. A complete quoted credential on one line can also be followed by a separate grocery item.
+The existing checks for repeated values in the answer still apply. Labels are recognised in English and in Hinglish that uses the English word.
+
+New snapshots use `sanitiser-v3`. Older snapshots are unchanged. Version 1 could retain alphabetic credentials and version 2 could retain part of a multiline
+quoted credential. If either captured real traffic, use `sanitiser_version` in `evals_payload.body` to identify affected versions without printing shopper text.
+Follow the existing restricted access and deletion procedure for affected records.
 
 ## Run it on your PC
 

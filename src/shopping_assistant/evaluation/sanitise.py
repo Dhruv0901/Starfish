@@ -7,7 +7,7 @@ import re
 import time
 import unicodedata
 
-VERSION = "sanitiser-v2"  # v1 kept credentials made of letters alone
+VERSION = "sanitiser-v3"  # v2 could keep the second line of a quoted credential
 BUDGET_SECONDS = 0.05
 MOST_REDACTIONS = 6  # a text with more than this is mostly personal details
 
@@ -61,9 +61,13 @@ _LABEL = re.compile(
 _MEANS = re.compile(  # "for the shop is", "is", ":", " = ", "->" or nothing
     r"(?:\s+(?:for|to|on|at|of)(?:\s+[^\s:=]{1,30}){1,4}?(?=\s*[:=]|\s+(?:is|was)\b))?(?:[\"'”’](?=\s*[:=]))?"
     r"\s*(?:[’']s\b|(?:is|was|are|equals)\b)?\s*[:=~>\u2010-\u2015-]{0,3}\s*", _I)
-# Only a value with an unmistakable end: in quotes, or one word that ends its line or its sentence.
-_VALUE = re.compile(r"(?:\"[^\"\n]{1,200}\"|'[^'\n]{1,200}'|“[^”\n]{1,200}”|‘[^’\n]{1,200}’|`[^`\n]{1,200}`)(?=$|[\s.,;:!?)\]}])"
-                    r"|\S{1,200}(?=[^\S\n]*(?:\n|$))|\S{1,200}[.;](?=\s+[^\sa-z])")
+# A leading quote commits us to a complete, single-line quoted value. Otherwise
+# the bare-word rule could accept just the first line and leave the rest visible.
+_QUOTES = {'"': '"', "'": "'", "“": "”", "‘": "’", "`": "`"}
+_QUOTED_VALUE = re.compile(
+    "(?:" + "|".join(rf"{left}[^{right}\r\n\u2028\u2029]{{1,200}}{right}" for left, right in _QUOTES.items())
+    + r")(?=$|[\s.,;:!?)\]}])")
+_BARE_VALUE = re.compile(r"\S{1,200}(?=[^\S\n]*(?:\n|$))|\S{1,200}[.;](?=\s+[^\sa-z])")
 _ALREADY_SAID = re.compile(r"(?:\b(?:is|as)|=)\s+(?:[^\W\d_]{1,20}\s+){0,2}$", _I)  # "sunflower is my password"
 
 
@@ -79,7 +83,9 @@ def _credentials(plain: str) -> list[tuple[int, int, str]]:
         at, said = label.end(), means[0].strip()
         if label["word"] and not (said if label["mine"] else set(":=") & set(said)):
             continue
-        value = _VALUE.match(plain, means.end())
+        start = means.end()
+        pattern = _QUOTED_VALUE if plain[start:start + 1] in _QUOTES else _BARE_VALUE
+        value = pattern.match(plain, start)
         if (not value or not (said or re.search(r"[\d_!@#$%^&*]", value[0]))
                 or _ALREADY_SAID.search(plain[max(0, label.start() - 60):label.start()])):
             raise Suppressed

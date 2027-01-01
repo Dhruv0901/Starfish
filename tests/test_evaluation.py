@@ -337,6 +337,50 @@ def test_a_credential_without_a_clear_end_drops_the_text(text):
         sanitise.redact(text, {})
 
 
+@pytest.mark.parametrize("quotes", ['""', "''", "“”", "‘’", "``"])
+@pytest.mark.parametrize("break_", ["\n", "\r\n", "\r", "\u2028", "\u2029"])
+def test_multiline_credential_never_falls_back_to_a_bare_word(quotes, break_):
+    phrase = f"my passphrase is {quotes[0]}blue{break_}garden gate{quotes[1]}"
+    with pytest.raises(sanitise.Suppressed):
+        sanitise.redact(phrase, {})
+    with pytest.raises(sanitise.Suppressed):
+        sanitise.sanitise({"prompt": phrase, "top_n": 1}, DATA)
+    # A disclosure in an answer must suppress an otherwise harmless input too.
+    product = {"rank": 1, "name": "Tea", "description": "Green tea.", "reason": phrase}
+    with pytest.raises(sanitise.Suppressed):
+        sanitise.sanitise({"prompt": "tea", "top_n": 1}, {**DATA, "products": [product]})
+
+
+@pytest.mark.parametrize("value", ['"blue', "'blue\ngarden", '“blue”suffix', '`blue\ngarden`', '＂blue\ngarden＂'])
+def test_ambiguous_quoted_credential_drops_the_snapshot(value):
+    with pytest.raises(sanitise.Suppressed):
+        sanitise.redact("access token: " + value, {})
+
+
+@pytest.mark.parametrize("quotes", ['""', "''", "“”", "‘’", "``"])
+def test_complete_quoted_credential_can_be_followed_by_a_shopping_list(quotes):
+    prompt = f"password: {quotes[0]}blue garden gate{quotes[1]}\nmilk 2 L"
+    assert sanitise.redact(prompt, {}) == "[secret]\nmilk 2 L"
+    assert sanitise.redact("milk 2 L\nbread", {}) == "milk 2 L\nbread"
+
+
+def test_multiline_credential_keeps_only_metadata_after_http_response(serve, capsys):
+    capture, provider = collector(), FakeClaude()
+    server = serve(provider, capture)
+    prompt = 'Get milk, my passphrase is "blue\r\ngarden gate"'
+    status, shared, trace = server.ask(prompt, 1, SHARE)
+    (event, snapshot), = queued(capture)
+    assert (status, event["content"], snapshot) == (200, "suppressed", None)
+    assert event["request_id"] == shared["request_id"] == trace["request_id"]
+    assert provider.calls == 1
+    recorded = (json.dumps([event, snapshot, trace]) + str(capsys.readouterr())).casefold()
+    assert all(word not in recorded for word in ("blue", "garden", "gate"))
+    _, private, _ = server.ask(prompt, 1)
+    assert same(shared) == same(private)
+    _, (private_event, private_snapshot) = queued(capture, 2)
+    assert (private_event["content"], private_snapshot, provider.calls) == ("not_shared", None, 2)
+
+
 @pytest.mark.parametrize("field", ["interpreted_description", "assumptions", "shortfall_reason", "name", "description", "reason"])
 @pytest.mark.parametrize("said, echo", [("my password is sunflower", "Chosen for SUNFLOWER."), ("my password is sunflower", "sun-flower"),
                                         ('passphrase: "blue garden gate"', "A garden item."), ("tester code: अनार", "अनार juice")])
@@ -360,7 +404,7 @@ def test_a_credential_in_a_real_search_reaches_neither_the_queue_nor_the_logs(se
 
     prompt = "Please get milk, my password is sunflower"
     shared, content, snapshot = answers(prompt, "It fits.", SHARE)
-    assert content == "captured" and snapshot["prompt"] == "Please get milk, my [secret]" and snapshot["sanitiser_version"] == "sanitiser-v2"
+    assert content == "captured" and snapshot["prompt"] == "Please get milk, my [secret]" and snapshot["sanitiser_version"] == "sanitiser-v3"
     assert shared == answers(prompt, "It fits.", [])[0]
     repeated, content, snapshot = answers(prompt, "Matches sunflower.", SHARE)
     assert (content, snapshot) == ("suppressed", None) and repeated["products"][0]["reason"] == "Matches sunflower."
