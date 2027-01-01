@@ -357,6 +357,12 @@ def test_ambiguous_quoted_credential_drops_the_snapshot(value):
         sanitise.redact("access token: " + value, {})
 
 
+@pytest.mark.parametrize("value", ["«blue\ngarden»", "„blue\ngarden“", "”blue\ngarden”", "「blue\ngarden」", "′blue\ngarden′", '("blue\ngarden")', '*"blue\ngarden"*', '\\"blue\ngarden\\"'])
+def test_any_other_quote_mark_drops_the_snapshot_too(value):
+    with pytest.raises(sanitise.Suppressed):
+        sanitise.redact("access token: " + value, {})
+
+
 @pytest.mark.parametrize("quotes", ['""', "''", "“”", "‘’", "``"])
 def test_complete_quoted_credential_can_be_followed_by_a_shopping_list(quotes):
     prompt = f"password: {quotes[0]}blue garden gate{quotes[1]}\nmilk 2 L"

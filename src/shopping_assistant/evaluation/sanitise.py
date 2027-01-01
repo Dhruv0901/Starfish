@@ -67,7 +67,8 @@ _QUOTES = {'"': '"', "'": "'", "“": "”", "‘": "’", "`": "`"}
 _QUOTED_VALUE = re.compile(
     "(?:" + "|".join(rf"{left}[^{right}\r\n\u2028\u2029]{{1,200}}{right}" for left, right in _QUOTES.items())
     + r")(?=$|[\s.,;:!?)\]}])")
-_BARE_VALUE = re.compile(r"\S{1,200}(?=[^\S\n]*(?:\n|$))|\S{1,200}[.;](?=\s+[^\sa-z])")
+_BARE = r"[^\s\"'`´′″‘’‚‛“”„‟«»‹›「」『』〝〞〟]{1,200}"  # a quote mark of any other kind, or behind a bracket, may also open a longer value
+_BARE_VALUE = re.compile(rf"{_BARE}(?=[^\S\n]*(?:\n|$))|{_BARE}[.;](?=\s+[^\sa-z])")
 _ALREADY_SAID = re.compile(r"(?:\b(?:is|as)|=)\s+(?:[^\W\d_]{1,20}\s+){0,2}$", _I)  # "sunflower is my password"
 
 
