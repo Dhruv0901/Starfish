@@ -55,12 +55,12 @@ One person can hold several roles. Even then, earlier votes stay hidden until a 
 
 | Table | Holds | Kept |
 | --- | --- | --- |
-| `evals_inbox` | captured searches the worker has not filed yet | seconds |
+| `evals_inbox` | captured searches the worker has not filed yet | seconds. One that fails is tried again for up to 90 days, and its text still goes on its own expiry date |
 | `evals_event` | one row per search: time, status, source, cache, timings, versions. No text | 90 days |
 | `evals_payload` | redacted request and answer, for people who share | up to 14 days |
 | `evals_window`, `evals_membership` | each UTC day's sample, and why each search was chosen | with the event |
 | `evals_case`, `evals_assignment`, `evals_review`, `evals_label`, `evals_resolution` | the queue, every vote, and the one outcome that counts. Corrections add a new outcome and keep the old one | with the event. Notes 14 days at most |
-| `evals_rollup` | daily totals | not deleted |
+| `evals_rollup` | daily totals, made final just before the day's first event is deleted | not deleted |
 | `evals_tombstone` | IDs of deleted searches, so a late copy is refused | as long as an event could be |
 | `evals_audit` | who did what to which ID. Never text | 365 days |
 
@@ -68,6 +68,11 @@ Never captured: tester codes, headers, IP or device details, shopping lists, Cla
 Emails, phone numbers, addresses, card and ID numbers, birth dates, passwords, links and names after phrases like "my name is" are replaced with a label such as `[email]`. A request
 that mentions someone's health condition is dropped whole. The rules are pattern matching. **They will miss some personal details**, which is why
 sharing is a choice and why there is a **Hide: personal details** button.
+
+**Passwords and codes.** A password, passphrase, tester code, API key or access token that someone writes out is removed when its end is clear: in quotes, or one word that ends the line or sentence.
+Otherwise the whole text is dropped, and only the counts are kept. The same happens when the value, or a longer word of it, turns up again anywhere in the same search or answer. Reviewer notes and regression
+examples follow the same rules and are refused with a general message. Labels are recognised in English, and in Hinglish that uses the English word. This is `sanitiser-v2`. Text stored by `sanitiser-v1` could still hold a credential made of letters alone:
+find it by `sanitiser_version` in `evals_payload.body`, and delete it with `eval_admin delete`.
 
 ## Run it on your PC
 
@@ -168,6 +173,10 @@ From gentlest to complete. Shopping carries on through every one of them.
 
 Keep the worker running for as long as data remains, because it does the deleting. If an API process cannot read the switch, it stops taking text by itself within 30 seconds.
 
+**Upgrading a database made before 1 January 2027** adds migrations `0002_inbox_retry` and `0003_rollup_final`. Stop the worker, run `python review/manage.py migrate` as the owner with the worker's own `STARFISH_REVIEW_EVENT_DAYS`,
+then start the new worker and site. No row is removed. To go back, stop the worker, run `python review/manage.py migrate evals 0001_initial` with the new code, then start the earlier version. That drops only the added columns:
+retry times, and the marks that made totals final, so the earlier version will shrink them again.
+
 To roll back the code, set the mode to `off` and deploy the earlier version. The API does not need the evaluation database to start. Leave the database in place: no rollback needs it dropped.
 
 ## Running it day to day
@@ -182,9 +191,14 @@ To roll back the code, set the mode to `off` and deploy the earlier version. The
 | One pass of the worker | `eval_worker --once` |
 
 - **The worker or site stopped.** Start it again. Every step can be repeated safely, and claims come back to the queue when their 10 minutes end.
+- **"Could not be processed yet" on the Overview.** The worker failed on those searches and tries them again after 5 seconds, then 10, and so on up to 15 minutes. Later searches are not held up. Nothing is
+  thrown away except a row that breaks the event format, which **System → Recent actions** lists as `event_rejected`. A failure is listed once as `event_deferred` with the type of error and no text. Fix the cause and the rows clear by themselves.
+  This is separate from **Lost**, which counts searches that never reached the database. Turning content off, deletion requests and expiry apply to waiting searches too.
 - **"Data may be incomplete" on the Overview.** Read the sentence after it. It names the worker, the collector or the losses. `/healthz` on the site says the same for a monitor.
 - **The database is down.** The API writes one `starfish_eval_health` line of counts a minute to its log. It retries for about a minute per batch, then drops and counts.
 - **Someone's personal details got through.** Use **Hide: personal details**. The text disappears for everyone, and a lead decides under **Disagreements → Privacy holds** whether to delete it.
+- **Totals of old days.** A day is counted once, just before its first search reaches 90 days, and that total never changes again. A later correction or a search that arrives after that is not added. If counting fails, nothing of that day is deleted
+  and the worker tries again. A day marked **may be partial** had begun to expire before this rule existed. Its missing searches cannot be recovered.
 - **Backups keep deleted text until they expire.** Keep them no longer than 14 days. After restoring one, before opening the site: turn access off, run
   `eval_admin delete` again for every search deleted since that backup (keep that list of IDs outside the database), run `eval_admin purge`, then turn access on.
 
@@ -256,7 +270,8 @@ Definitions are written under each number on the Overview. The ideas behind them
 - **Quality comes only from the random sample.** After each UTC day closes, 18 shared searches are drawn by a fixed shuffle of their IDs, so rerunning picks the same ones. Likely mistakes go to a separate targeted list
   that never touches the pass rate, because it was chosen for looking wrong.
 - **It describes people who share, not every shopper.** Small samples get a warning and an approximate 95% range.
-- **Days sampled at different rates are shown side by side, not combined.** No combined estimate is offered.
+- **Days sampled at different rates, or under different capture policies, are shown side by side and never combined.** All five quality figures then read **See daily samples**, and the table has a row for each UTC day and capture policy,
+  with its own counts and interval. The rate compared is the one of the whole day, also when filters are set. A day with nothing selected reads **No data**, not zero. No combined estimate is offered.
 - One person cannot disagree with themselves. With a single reviewer, agreement reads **Unavailable**.
 
 ## Performance
