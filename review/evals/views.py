@@ -29,7 +29,7 @@ CONTENT = {"captured": "Shared", "metadata_mode": "Not shared", "not_shared": "N
            "policy_off": "Unavailable", "not_eligible": "Unavailable", "suppressed": "Suppressed", "sanitiser_error": "Suppressed",
            "oversize": "Suppressed", "expired": "Expired"}
 FILTERS = {"release": "release", "prompt": "prompt_version", "model": "model_id", "source": "product_source",
-           "cache": "cache_status", "retrieval": "retrieval_mode", "language": "language"}
+           "cache": "cache_status", "retrieval": "retrieval_mode", "language": "language", "policy": "capture_policy"}
 
 
 # --- signing in and health -------------------------------------------------------------------------------------------
@@ -108,7 +108,7 @@ def options(picked) -> dict:
             seen[name].add("none" if value is None else value)
     environments = set(Event.objects.order_by().values_list("environment", flat=True).distinct()) | {picked["environment"]}
     titles = {"release": "Release", "prompt": "Prompt version", "model": "Model", "source": "Answer source", "cache": "Cache",
-              "retrieval": "Catalogue mode", "language": "Language"}
+              "retrieval": "Catalogue mode", "language": "Language", "policy": "Capture policy"}
     lists = [("days", "Period", list(PERIODS.items())), ("environment", "Environment", [(e, e) for e in sorted(environments)]),
              ("outcome", "Outcome", [("", "All"), *OUTCOMES.items()])]
     lists += [(name, titles[name], [("", "All"), *((v, "Not recorded" if v == "none" else v.replace("_", " ")) for v in sorted(seen[name] - {""}))])

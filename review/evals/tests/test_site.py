@@ -21,7 +21,7 @@ from evals import queue, worker
 from evals.models import (Assignment, Audit, Case, Event, Inbox, Incident, Membership, Payload, Policy, Regression, Resolution, Review,
                           SenderReport)
 
-from .base import CARAMEL, PASSWORD, allow_content, form, now, person, row, store, vote
+from .base import CARAMEL, PASSWORD, allow_content, form, now, person, row, store, two_unlike_days, vote
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "tests")]
@@ -274,6 +274,26 @@ class SiteTests(TestCase):
         self.assertTrue(Audit.objects.filter(action="held_text_viewed").exists())
         lee.post(f"/incidents/{found.pk}/", {"decision": "delete"})
         self.assertFalse(Payload.objects.exists())
+
+    def test_unlike_days_are_shown_apart_and_never_averaged(self):
+        two_unlike_days(self.ann, (now() - timedelta(days=2)).replace(hour=12, minute=0, second=0, microsecond=0))
+        page = self.as_(self.lee).get("/overview/")
+        text = " ".join(re.sub(r"<[^>]+>", " ", page.content.decode().split("Quality")[1].split("Targeted investigations")[0]).split())
+        self.assertFalse(page.context["sample"]["pooled"])
+        self.assertEqual(text.count("See daily samples"), 5)
+        self.assertEqual(text.count("50%"), 1)  # the chart's own scale
+        for wrong in ("0.50", "18 of 36"):
+            self.assertNotIn(wrong, text)
+        self.assertIn("36 of 36", text)
+        rows = re.findall(r"capture-v1@1 (\d+) (\d+) .*?18 of 18 (\d+%) \(\d+ of 18\) (\d+% to \d+%) .*?(\d+%) \(\d+ of 18\) (\d+%) \(\d+ of 18\) (\d\.\d\d) \(18 searches\)", text)
+        self.assertEqual(rows, [("18", "18", "100%", "82% to 100%", "100%", "100%", "1.00"), ("1800", "18", "0%", "0% to 18%", "0%", "0%", "0.00")])
+        self.assertEqual(page.content.decode().count('class="whisker"'), 2)
+        link = re.search(r'href="(/searches/[^"]*day=[^"]*policy=capture-v1%401[^"]*)"', page.content.decode().split("Pass rate by UTC day")[1])
+        self.assertEqual(self.as_(self.lee).get(link[1].replace("&amp;", "&")).status_code, 200)
+        day = (now() - timedelta(days=3)).date().isoformat()
+        alone = self.as_(self.lee).get(f"/overview/?day={day}")
+        self.assertNotContains(alone, "See daily samples")
+        self.assertContains(alone, "18 of 18")
 
     def test_filters_and_pages(self):
         store(*(row(at=now() - timedelta(minutes=i % 7), prompt=f"p{i}", release="r1" if i % 2 else "r2") for i in range(60)))

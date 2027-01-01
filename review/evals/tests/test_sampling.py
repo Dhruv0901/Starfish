@@ -14,18 +14,11 @@ from evals import metrics, queue, rules, worker
 from evals.models import (Assignment, Audit, Case, Event, Inbox, Label, Membership, Payload, Regression, Resolution, Review, Rollup,
                           Window)
 
-from .base import CARAMEL, allow_content, fixture, now, person, row, store, vote
+from .base import CARAMEL, MISS, allow_content, decide, fixture, now, person, row, store, two_unlike_days, vote
 
 
 def small(**changes):
     return override_settings(EVAL=settings.EVAL | changes)
-
-
-def decide(user, case, overall, **changes):
-    """An outcome without going through a claim."""
-    slot = case.assignment_set.get(slot="primary")
-    Assignment.objects.filter(pk=slot.pk).update(state="claimed", owner=user, claimed_at=now(), lease_expires_at=now() + timedelta(minutes=5))
-    return queue.submit(user, slot.pk, slot.revision, uuid.uuid4(), vote(case.event, overall, **changes))
 
 
 class Base(TestCase):
@@ -252,6 +245,86 @@ class MetricTests(Base):
         out = self.baseline()
         self.assertFalse(out["pooled"])
         self.assertEqual([d["selected"] for d in out["days"]], [18, 4])
+
+    WITHHELD = ("pass", "hard", "top1", "hit6")
+
+    def rates(self, part):
+        return [part[k]["rate"] for k in self.WITHHELD] + [part["mrr6"]]
+
+    def test_every_measure_follows_the_sampling_rule(self):
+        two_unlike_days(self.ann, self.day)
+        out = self.baseline()
+        self.assertEqual([self.rates(d) for d in out["days"]], [[1, 0, 1, 1, 1], [0, None, 0, 0, 0]])
+        self.assertEqual([(d["window"].eligible, d["window"].selected, d["hit6"]["bottom"]) for d in out["days"]], [(18, 18, 18), (1800, 18, 18)])
+        self.assertTrue(all(d["interval"] for d in out["days"]))
+        self.assertEqual((out["pooled"], out["interval"], *self.rates(out)), (False, None, None, None, None, None, None))
+        self.assertEqual([out[k]["bottom"] for k in self.WITHHELD], [None] * 4)
+        self.assertEqual((out["completion"]["top"], out["completion"]["bottom"]), (36, 36))
+        one = metrics.baseline(Event.objects.filter(occurred_at__lt=self.day))  # the first day alone
+        self.assertEqual((one["pooled"], one["pass"]["rate"], len(one["days"])), (True, 1, 1))
+
+    def test_equal_shares_are_combined_and_nearly_equal_ones_are_not(self):
+        with small(baseline=2):
+            self.events(6)
+            self.events(6, at=self.day - timedelta(days=1))
+            worker.close_windows()
+        for case in Case.objects.all():
+            decide(self.ann, case, "pass")
+        out = self.baseline()
+        self.assertEqual((out["pooled"], out["pass"]["top"], out["pass"]["rate"], out["single"]), (True, 4, 1, False))
+        first, second = Window.objects.filter(eligible=6)
+        Window.objects.filter(pk=first.pk).update(eligible=3_000_000, selected=1_000_000)
+        self.assertTrue(self.baseline()["pooled"])  # one third, whatever the size
+        Window.objects.filter(pk=first.pk).update(eligible=3_000_001)
+        self.assertFalse(self.baseline()["pooled"])
+
+    def test_two_capture_policies_on_one_day_are_two_rows_and_no_total(self):
+        self.events(4)
+        self.events(4, capture_policy="capture-v1@0.5", capture_probability=0.5)
+        worker.close_windows()
+        for case in Case.objects.all():
+            decide(self.ann, case, "pass" if case.event.capture_probability == 1 else "fail")
+        out = self.baseline()
+        self.assertEqual([(d["policy"], d["pass"]["rate"]) for d in out["days"]], [("capture-v1@0.5", 0), ("capture-v1@1", 1)])
+        self.assertEqual((out["pooled"], out["pass"]["rate"]), (False, None))  # although both were sampled whole
+
+    def test_a_day_with_nothing_selected_is_missing_and_not_zero(self):
+        self.events(2)
+        worker.close_windows()
+        with small(baseline=0):
+            self.events(5, at=self.day - timedelta(days=1))
+            worker.close_windows()
+        out = self.baseline()
+        self.assertEqual([(d["window"].eligible, d["selected"], d["pass"]["rate"], d["interval"]) for d in out["days"]], [(5, 0, None, None), (2, 2, None, None)])
+        self.assertFalse(out["pooled"])
+        alone = metrics.baseline(Event.objects.filter(occurred_at__lt=self.day))
+        self.assertEqual((alone["pooled"], alone["selected"], alone["completion"]["rate"], alone["mrr6"]), (True, 0, None, None))
+
+    def test_a_filter_keeps_the_windows_own_share(self):
+        self.events(18, release="r1")
+        self.events(18, at=self.day - timedelta(days=1), release="r1")
+        self.events(18, at=self.day - timedelta(days=1, hours=1), release="r2")
+        worker.close_windows()
+        out = metrics.baseline(Event.objects.filter(release="r1"))  # 18 eligible in both days, yet drawn from 18 and from 36
+        self.assertFalse(out["pooled"])
+        self.assertEqual([(d["window"].eligible, d["window"].selected) for d in out["days"]], [(36, 18), (18, 18)])
+        self.assertLess(out["days"][0]["selected"], 18)
+        self.assertEqual(len(metrics.baseline(Event.objects.filter(release="r2"))["days"]), 1)
+
+    def test_lanes_and_corrections_never_count_twice(self):
+        events = self.events(3, products=CARAMEL, top_n=6)
+        queue.flag(self.ann, events[0])  # in both lanes
+        worker.close_windows()
+        for event in events:
+            decide(self.ann, event.case_set.get(), "pass")
+        late, = self.events(1, products=CARAMEL, top_n=6)
+        queue.flag(self.ann, late)  # targeted only
+        decide(self.ann, late.case_set.get(), "fail", **MISS)
+        out = self.baseline()
+        self.assertEqual((out["selected"], out["pass"]["top"], out["pass"]["bottom"], out["hit6"]["bottom"]), (3, 3, 3, 3))
+        queue.correct(person("lee", "lead"), events[0].case_set.get().pk, uuid.uuid4(), vote(2, "fail", **MISS), "misread")
+        out = self.baseline()
+        self.assertEqual((out["pass"]["top"], out["pass"]["bottom"], out["hit6"]["top"], out["mrr6"]), (2, 3, 2, 2 / 3))
 
     def test_empty_and_unknown_values_read_as_no_data(self):
         out = metrics.operations(Event.objects.none())

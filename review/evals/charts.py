@@ -45,7 +45,7 @@ def columns(rows, link):
 
 
 def intervals(days, link):
-    """The pass rate of each day's random sample as a dot, with its 95% interval as a line. No line joins the days."""
+    """The pass rate of each day and capture policy as a dot, with its 95% interval as a line. No line joins them."""
     if not any(d["pass"]["bottom"] for d in days):
         return ""
     step, room = (WIDTH - LEFT) / len(days), HEIGHT - TOP - BOTTOM
@@ -59,7 +59,7 @@ def intervals(days, link):
             x, (low, high), p = round(LEFT + step * (i + 0.5), 1), d["interval"], d["pass"]
             dot = format_html('<line class="whisker" x1="{}" x2="{}" y1="{}" y2="{}"/><circle class="{}" cx="{}" cy="{}" r="5"/>',
                               x, x, y(low), y(high), "s1 open" if d["provisional"] else "s1", x, y(p["rate"]))
-            marks.append(_linked(link(day=d["day"].isoformat()), f"{d['day']:%d %b} UTC: {p['top']} of {p['bottom']} passed, "
+            marks.append(_linked(link(day=d["day"].isoformat(), policy=d["policy"]), f"{d['day']:%d %b} UTC, {d['policy']}: {p['top']} of {p['bottom']} passed, "
                                  f"interval {low:.0%} to {high:.0%}{', provisional' if d['provisional'] else ''}", dot))
     return _svg("Pass rate of the random sample by UTC day", _grid([(y(1), "100%"), (y(0.5), "50%"), (y(0), "0%")])
                 + mark_safe("".join(marks)) + _days([d["day"] for d in days], step))

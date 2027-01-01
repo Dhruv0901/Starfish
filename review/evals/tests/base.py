@@ -8,8 +8,8 @@ from pathlib import Path
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 
-from evals import worker
-from evals.models import Event, Inbox, Policy, Profile
+from evals import queue, worker
+from evals.models import Assignment, Case, Event, Inbox, Policy, Profile
 from shopping_assistant.evaluation.contract import CONTRACT
 
 FIXTURES = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "evaluation"
@@ -66,6 +66,28 @@ def vote(event_or_ranks=1, kind="pass", **changes):
     return {"intent": "exact", "interpretation": "correct", "list_quality": ["order"] if bad else ["appropriate"] if ranks else ["justified_empty"],
             "overall": kind, "severity": "major" if bad else "routine", "best_rank": (2 if ranks > 1 else None) if bad else 1 if ranks else None,
             "reasons": ["negation"] if bad else [] if kind == "pass" else ["other"], "cause": "", "escalate": False, "note": "", "labels": labels} | changes
+
+
+def decide(user, case, overall, **changes):
+    """An outcome without going through a claim."""
+    slot = case.assignment_set.get(slot="primary")
+    Assignment.objects.filter(pk=slot.pk).update(state="claimed", owner=user, claimed_at=now(), lease_expires_at=now() + timedelta(minutes=5))
+    return queue.submit(user, slot.pk, slot.revision, uuid.uuid4(), vote(case.event, overall, **changes))
+
+
+# A confirmed miss of both products: nothing relevant and no requirement to check.
+MISS = {"best_rank": None, "labels": [{"rank": r, "relevance": "0", "hard": "none", "clue": "", "evidence": "na"} for r in (1, 2)]}
+
+
+def two_unlike_days(user, day):
+    """18 of 18 searches scored right the day before, and 18 of 1,800 scored wrong on `day`. A plain average would say 50%."""
+    store(*(row(prompt=f"a{i}", products=CARAMEL, top_n=6, at=day - timedelta(days=1, seconds=i)) for i in range(18)))
+    store(*(row(prompt=f"b{i}", products=CARAMEL, top_n=6, at=day + timedelta(seconds=i)) for i in range(1800)))
+    worker.close_windows()
+    Case.objects.update(wants_second=False)  # one vote settles each of them, however many reviewers the test has
+    for case in Case.objects.filter(membership__lane="baseline").select_related("event"):
+        early = case.event.occurred_at < day
+        decide(user, case, "pass" if early else "fail", **({} if early else MISS))
 
 
 def form(v, slot, key=None, **more):

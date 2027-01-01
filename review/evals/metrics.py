@@ -101,18 +101,29 @@ def quality(rows) -> dict:
     }
 
 
+WITHHELD = {k: {"top": None, "bottom": None, "rate": None} for k in ("pass", "hard", "top1", "hit6")} | {"mrr6": None, "interval": None}
+
+
+def _windows(events):
+    """The closed windows that these searches were eligible for, whether or not any of them was selected."""
+    asked = set(events.filter(content="captured", status="ok", http_write_ok=True).order_by()
+                .values_list("environment", "occurred_at__date", "capture_policy").distinct())
+    return [w for w in Window.objects.filter(eligible__gt=0, environment__in={e for e, _, _ in asked}, day__in={d for _, d, _ in asked})
+            if (w.environment, w.day, w.policy) in asked]
+
+
 def baseline(events) -> dict:
-    """The random sample, whole and by day. A single rate over several days is given only if each day was sampled alike."""
+    """The random sample, whole and by window: one UTC day of one capture policy. The quality measures of the whole are given
+    only if every window has the same policy and was sampled at the same rate. Otherwise they are withheld, here and nowhere else."""
     rows = list(members(events, "baseline"))
-    days = defaultdict(list)
+    of = defaultdict(list)
     for m in rows:
-        days[m.window.day].append(m)
-    windows = {m.window_id: m.window for m in rows}.values()
-    alike = len({round(w.probability, 6) for w in windows}) <= 1
-    return quality(rows) | {
-        "pooled": alike, "single": len(windows) == 1, "policies": sorted({w.policy for w in windows}),
-        "days": [{"day": day, "windows": sorted({m.window for m in ms}, key=lambda w: w.pk), **quality(ms)}
-                 for day, ms in sorted(days.items())]}
+        of[m.window_id].append(m)
+    windows = sorted(({w.pk: w for w in _windows(events)} | {m.window_id: m.window for m in rows}).values(), key=lambda w: (w.day, w.policy))
+    alike = all(w.policy == windows[0].policy and w.selected * windows[0].eligible == windows[0].selected * w.eligible for w in windows)
+    return quality(rows) | ({} if alike else WITHHELD) | {
+        "pooled": alike, "single": len(windows) == 1,
+        "days": [{"day": w.day, "policy": w.policy, "window": w, **quality(of[w.pk])} for w in windows]}
 
 
 def targeted(events) -> list[dict]:
