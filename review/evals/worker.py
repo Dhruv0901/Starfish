@@ -260,11 +260,12 @@ def expire(dry_run: bool = False) -> Counter:
             done["texts"] += Payload.objects.filter(pk__in=ids).delete()[0]
     done["notes"] = notes.update(note="", note_expires_at=None)
     done["inbox_texts"] = waiting.update(payload=None)
-    for environment, day in set(events.values_list("environment", "occurred_at__date").distinct()):
-        roll_up(environment, day)
-    while ids := list(events.values_list("pk", flat=True)[:1000]):
-        with transaction.atomic():
-            done["events"] += Event.objects.filter(pk__in=ids).delete()[1].get("evals.Event", 0)
+    for environment, day in sorted(set(events.values_list("environment", "occurred_at__date").distinct())):
+        roll_up(environment, day, final=True)  # committed first: if this fails, nothing of that day is deleted
+        aged = events.filter(environment=environment, occurred_at__gte=day_start(day), occurred_at__lt=day_start(day) + timedelta(days=1))
+        while ids := list(aged.values_list("pk", flat=True)[:1000]):
+            with transaction.atomic():
+                done["events"] += Event.objects.filter(pk__in=ids).delete()[1].get("evals.Event", 0)
     Window.objects.filter(day__lt=old.date(), membership=None).delete()
     for name, rows in stale.items():
         done[name] = rows.delete()[0]
@@ -273,13 +274,13 @@ def expire(dry_run: bool = False) -> Counter:
     return done
 
 
-def roll_up(environment: str, day) -> None:
-    """Stores a day's totals. A day whose first events are already gone keeps the totals it had."""
-    if day_start(day) <= now_utc() - timedelta(days=settings.EVAL["event_days"] + 1) and Rollup.objects.filter(
-            environment=environment, day=day).exists():
-        return
-    Rollup.objects.update_or_create(environment=environment, day=day,
-                                    defaults={"counts": metrics.day_totals(environment, day)})
+def roll_up(environment: str, day, final: bool = False) -> None:
+    """Stores a day's totals. `final` is for the moment before its first event is deleted: they never change after that."""
+    with transaction.atomic():
+        _lock("rollup")
+        if not Rollup.objects.filter(environment=environment, day=day, finalized_at__isnull=False).exists():
+            Rollup.objects.update_or_create(environment=environment, day=day, defaults={
+                "counts": metrics.day_totals(environment, day), "finalized_at": now_utc() if final else None})
 
 
 def refresh_rollups() -> None:

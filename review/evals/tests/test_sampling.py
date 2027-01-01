@@ -1,13 +1,15 @@
 """Windows, budgets, lanes, expiry and every definition on the Overview."""
 
 import io
+import threading
+import time
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from unittest import mock
 
 from django.conf import settings
-from django.db import OperationalError
-from django.test import TestCase, TransactionTestCase, override_settings
+from django.db import OperationalError, connection
+from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.utils.timezone import override as in_zone
 
 from evals import metrics, queue, rules, worker
@@ -375,6 +377,74 @@ class ExpiryTests(Base):
             worker.roll_up("local", day - timedelta(days=1))
         self.assertEqual(Rollup.objects.get(day=day).counts["requests"], 3)
 
+    def clock(self, days, hour, minute=0):
+        """The worker's clock, `days` after the day of the three searches."""
+        at = worker.day_start(self.day.date()) + timedelta(days=days, hours=hour, minutes=minute)
+        return mock.patch.object(worker, "now_utc", return_value=at)
+
+    def three(self, environment="local", hours=(1, 6, 13)):
+        start = worker.day_start(self.day.date())
+        return store(*(row(at=start + timedelta(hours=h), environment=environment, server_total_ms=10 * h) for h in hours))
+
+    def totals(self, environment="local"):
+        return Rollup.objects.get(environment=environment, day=self.day.date()).counts
+
+    def test_a_days_totals_stay_whole_while_its_events_leave_one_by_one(self):
+        day = self.day.date()
+        first, *_ = self.three()
+        self.three("other", hours=(3, 20))
+        worker.close_windows()
+        for case in Case.objects.all():
+            decide(self.ann, case, "pass")
+        for environment in ("local", "other"):
+            worker.roll_up(environment, day)  # an early summary, out of date after the correction below
+        queue.correct(person("lee", "lead"), first.case_set.get().pk, uuid.uuid4(), vote(1, "fail"), "misread")
+        whole = {e: metrics.day_totals(e, day) for e in ("local", "other")}
+        self.assertEqual([whole["local"][k] for k in ("requests", "pass", "fail", "attempts", "eligible", "selected", "p95_ms")], [3, 2, 1, 3, 3, 3, 123])
+        self.assertEqual(self.totals()["pass"], 3)
+
+        def stored():
+            return list(Rollup.objects.order_by("id").values()), Event.objects.count(), Audit.objects.count(), Window.objects.count()
+        with small(event_days=30):
+            for days, hour, left, other in ((30, 2, 2, 2), (30, 7, 1, 1), (30, 14, 0, 1), (31, 2, 0, 0)):
+                with self.clock(days, hour):
+                    before = stored()
+                    worker.expire(dry_run=True)
+                    self.assertEqual(stored(), before)
+                    for _ in range(2):  # and once more, as after a restart
+                        worker.expire()
+                        worker.refresh_rollups()
+                        worker.roll_up("local", day)
+                self.assertEqual([Event.objects.filter(environment=e).count() for e in ("local", "other")], [left, other], (days, hour))
+                self.assertEqual({e: self.totals(e) for e in whole}, whole)
+        client = Client()
+        client.force_login(person("ana", "analyst"))
+        older = client.get("/overview/")
+        self.assertEqual([(r.environment, r.counts["requests"]) for r in older.context["older"]], [("local", 3)])
+        self.assertContains(older, "<td>3</td><td>3</td><td>2</td><td>0</td><td>1</td>")
+        self.assertNotContains(older, "may be partial")
+
+    def test_a_day_that_cannot_be_counted_is_not_deleted(self):
+        self.three()
+        with small(event_days=30), self.clock(30, 2):
+            with mock.patch.object(metrics, "day_totals", side_effect=OperationalError), self.assertRaises(OperationalError):
+                worker.expire()
+            self.assertEqual((Event.objects.count(), Rollup.objects.exclude(finalized_at=None).count()), (3, 0))
+            with mock.patch.object(Event.objects, "filter", side_effect=self.stop_at_delete()), self.assertRaises(OperationalError):
+                worker.expire()  # counted, and stopped before the first deletion
+            self.assertEqual((Event.objects.count(), self.totals()["requests"]), (3, 3))
+            worker.expire()
+        self.assertEqual((Event.objects.count(), self.totals()["requests"]), (2, 3))
+
+    def stop_at_delete(self):
+        real = Event.objects.filter
+
+        def found(*args, **kwargs):
+            if "pk__in" in kwargs:
+                raise OperationalError
+            return real(*args, **kwargs)
+        return found
+
     def test_turning_content_off_discards_what_waits_and_what_arrives(self):
         Inbox.objects.bulk_create([row(prompt="waiting text")])
         worker.switch("test", "content_enabled", False)
@@ -524,3 +594,65 @@ class IngestFailureTests(TransactionTestCase):
         self.assertEqual(waits[::2], [1, 2, 4, 8])
         self.assertIn("TimeoutError", err.getvalue())
         self.assertNotIn("private words", err.getvalue())
+
+
+class OverlapTests(TransactionTestCase):
+    def test_purges_and_refreshes_at_once_leave_the_whole_total(self):
+        allow_content()
+        start = worker.day_start((now() - timedelta(days=3)).date())
+        store(*(row(at=start + timedelta(hours=h)) for h in (1, 6, 13)))
+        real, problems = metrics.day_totals, []
+
+        def slowly(environment, day):
+            out = real(environment, day)
+            time.sleep(0.05)  # long enough for the others to delete in between, if nothing stopped them
+            return out
+
+        def run(job):
+            try:
+                barrier.wait(10)
+                job()
+            except Exception as exc:
+                problems.append(exc)
+            finally:
+                connection.close()
+        with small(event_days=30), mock.patch.object(metrics, "day_totals", side_effect=slowly):
+            for hour, left in ((2, 2), (7, 1), (14, 0)):
+                jobs = [worker.expire, lambda: worker.roll_up("local", start.date())] * 3
+                barrier = threading.Barrier(len(jobs))
+                with mock.patch.object(worker, "now_utc", return_value=start + timedelta(days=30, hours=hour)):
+                    threads = [threading.Thread(target=run, args=(job,)) for job in jobs]
+                    [t.start() for t in threads]
+                    [t.join(30) for t in threads]
+                self.assertEqual((problems, Event.objects.count(), Rollup.objects.get().counts["requests"]), ([], left, 3))
+
+
+class UpgradeTests(TransactionTestCase):
+    def test_an_upgrade_keeps_every_row_and_marks_totals_it_cannot_vouch_for(self):
+        from django.db.migrations.executor import MigrationExecutor
+
+        def migrate(name):
+            executor = MigrationExecutor(connection)
+            executor.migrate([("evals", name)])
+            return executor.loader.project_state([("evals", name)]).apps
+        latest = max(name for app, name in MigrationExecutor(connection).loader.disk_migrations if app == "evals")
+        self.addCleanup(migrate, latest)
+        old = migrate("0001_initial")
+        waiting = row()
+        old.get_model("evals", "Inbox").objects.create(environment="local", request_id=waiting.request_id, event=waiting.event, payload=waiting.payload)
+        today, kept = now().date(), settings.EVAL["event_days"]
+        for age in (1, kept, kept + 5):
+            old.get_model("evals", "Rollup").objects.create(environment="local", day=today - timedelta(days=age), counts={"requests": age})
+        migrate(latest)
+        self.assertEqual([(r.counts["requests"], r.incomplete, bool(r.finalized_at)) for r in Rollup.objects.order_by("-day")],
+                         [(1, False, False), (kept, True, True), (kept + 5, True, True)])
+        self.assertEqual((Inbox.objects.get().event, Inbox.objects.get().attempts), (waiting.event, 0))
+        worker.roll_up("local", today - timedelta(days=kept), final=True)
+        self.assertEqual(Rollup.objects.get(day=today - timedelta(days=kept)).counts, {"requests": kept})
+        client = Client()
+        client.force_login(person("ana", "analyst"))
+        self.assertContains(client.get("/overview/"), "may be partial", count=2)
+        migrate("0001_initial")  # the way back keeps them too
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT (SELECT count(*) FROM evals_rollup), (SELECT count(*) FROM evals_inbox)")
+            self.assertEqual(cursor.fetchone(), (3, 1))

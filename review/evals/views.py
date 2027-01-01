@@ -139,8 +139,7 @@ def overview(request):
         "quality_chart": charts.intervals(sample["days"], link), "volume_chart": charts.columns(metrics.volume(events), link),
         "defect_chart": charts.bars(metrics.defects(events)), "problems_link": link(outcome="problem"),
         "trigger_links": {t["code"]: link(trigger=t["code"]) for t in triggers} if "lead" in roles(request.user) else {},
-        "older": Rollup.objects.filter(environment=picked["environment"], day__lt=(django_time.now() - timedelta(
-            days=settings.EVAL["event_days"])).date()).order_by("-day")[:60]})
+        "older": Rollup.objects.filter(environment=picked["environment"], finalized_at__isnull=False).order_by("-day")[:60]})
 
 
 # --- searches ----------------------------------------------------------------------------------------------------------

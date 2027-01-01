@@ -306,6 +306,8 @@ class Rollup(models.Model):
     day = models.DateField()
     counts = models.JSONField()
     updated_at = models.DateTimeField(auto_now=True)
+    finalized_at = models.DateTimeField(null=True)  # set before the day's first event is deleted. Never recomputed after that
+    incomplete = models.BooleanField(default=False, db_default=False)  # from before finalized_at existed: some events may be missing
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["environment", "day"], name="rollup_once")]
