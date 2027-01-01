@@ -56,21 +56,24 @@ class LiveServer:
             provider, "live", trace_path=trace_path, tester_code=CODE, router=router, **options))
         threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
 
-    def send(self, body: bytes, code=CODE, method="POST", path="/recommendations"):
+    def send(self, body: bytes, code=CODE, method="POST", path="/recommendations", headers=()):
         conn = HTTPConnection("127.0.0.1", self.server.server_address[1], timeout=20)
-        conn.request(method, path, body=body, headers={"X-Starfish-Tester-Code": code} if code else {})
+        conn.putrequest(method, path)
+        for name, value in [("Content-Length", str(len(body or b""))), *([("X-Starfish-Tester-Code", code)] if code else []), *headers]:
+            conn.putheader(name, value)
+        conn.endheaders(body)
         response = conn.getresponse()
         result = response.status, json.loads(response.read())
         conn.close()
         return result
 
-    def ask(self, prompt, top_n=6):
-        return self.ask_body(json.dumps({"prompt": prompt, "top_n": top_n}).encode())
+    def ask(self, prompt, top_n=6, headers=()):
+        return self.ask_body(json.dumps({"prompt": prompt, "top_n": top_n}).encode(), headers)
 
-    def ask_body(self, body):
+    def ask_body(self, body, headers=()):
         """One search: (status, envelope, its trace record). Asserts that it wrote exactly one record."""
         before = len(self.traces())
-        status, envelope = self.send(body)
+        status, envelope = self.send(body, headers=headers)
         records = self.wait_for_traces(before + 1)
         assert len(records) == before + 1 and records[-1]["request_id"] == envelope["request_id"]
         return status, envelope, records[-1]

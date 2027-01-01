@@ -1,0 +1,12 @@
+{% extends "evals/base.html" %}{% load tz %}{% block title %}Search{% endblock %}
+{% block main %}<p><a href="{% url 'searches' %}">Searches</a></p>
+<h1>Search at {{ e.occurred_at|timezone:zone|date:"j M Y H:i:s" }} <span class="muted small">{{ zone }} · {{ e.occurred_at|date:"H:i:s" }} UTC</span></h1>
+<p><code>{{ e.request_id }}</code> · {% if e.status == 'ok' %}Answered{% else %}<span class="tag bad">{{ e.error_code|default:"Error" }}, HTTP {{ e.http_status }}</span>{% endif %}
+{% if e.http_write_ok is False %}<span class="tag bad">The response could not be delivered</span>{% endif %} · {{ state }}</p>
+{% if body %}{% include "evals/_answer.html" %}{% else %}<section class="card"><h2>{{ why_hidden }}</h2><p>{% if e.content == 'not_shared' or e.content == 'metadata_mode' %}The shopper did not share this search, so its text was never stored.{% elif e.content == 'suppressed' %}The text looked too personal to keep, so it was dropped before storage.{% elif e.content == 'outside_sample' %}It was shared, but not picked for the capture sample. Its text was never stored.{% else %}There is no text to show for this search.{% endif %} Only the operational details below exist.</p></section>{% endif %}
+<details class="card" {% if not body %}open{% endif %}><summary>How this answer was produced</summary><dl class="facts">{% for k, v in facts %}<div><dt>{{ k }}</dt><dd>{% if v is None %}<span class="muted">Not recorded, or did not run</span>{% else %}{{ v }}{% endif %}</dd></div>{% endfor %}</dl></details>
+{% if lead and body %}<div class="actions">
+{% if not case %}<form method="post" action="{% url 'flag' e.pk %}">{% csrf_token %}<button class="primary">Send to targeted review</button></form>
+{% elif case.state != 'resolved' %}<p class="muted">In the review queue. Ratings and triggers stay hidden until scoring is finished. <a href="{% url 'review' %}">Go to Review</a></p>{% endif %}
+<form method="post" action="{% url 'hide' e.pk %}" data-confirm="Hide this text from everyone now?">{% csrf_token %}<button class="danger">Hide: personal details</button></form></div>{% endif %}
+{% if history %}<section class="card"><h2>Outcome: {{ outcome.review.get_overall_display }}</h2><p><a href="{% url 'case' case.pk %}">Ratings, history and correction</a></p></section>{% endif %}{% endblock %}

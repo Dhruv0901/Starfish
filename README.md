@@ -142,6 +142,9 @@ Search time on a real phone has [not been measured yet](docs/step-3.5-live-integ
 | Scripts/routing_bench.py | Step 3.3 HTTP benchmark: `off`, `shadow` and `serve` with a fake Claude |
 | src/shopping_assistant/search_cache.py | Step 3.4 bounded in-memory reuse of recent answers, off by default |
 | Scripts/cache_bench.py | Step 3.4 HTTP benchmark: search cache off against on, with a scripted Claude |
+| src/shopping_assistant/evaluation/, requirements-evaluation.txt | Optional redacted capture of finished searches for review, off by default |
+| review/ | The private review site and its worker, with their own database |
+| Scripts/eval_bench.py | Runs exported regression cases offline, and measures what capture costs |
 | Scripts/e2e_bench.py, Scripts/android_journey.py | Step 3.5 end-to-end benchmark, trace join and phone script |
 | tests/scripted_service.py, mobile/scripts/adapter-driver.mjs | The real server with a scripted Claude, and the app's search code under Node |
 | Scripts/render_build_retrieval.sh | Opt-in Render build with the retrieval packages and the model |

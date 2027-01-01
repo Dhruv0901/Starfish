@@ -1,0 +1,4 @@
+{% extends "evals/base.html" %}{% load tz %}{% block title %}Regression cases{% endblock %}
+{% block main %}<h1>Regression cases</h1><p>Made-up examples of real mistakes. An approved one can be exported and run offline on every change.</p>
+<p><a class="button" href="{% url 'new_regression' %}">New blank case</a></p>
+{% if rows %}<div class="card flush"><table class="list"><thead><tr><th>Title</th><th>State</th><th>Created</th></tr></thead>{% for r in rows %}<tr><td><a href="{% url 'regression' r.pk %}">{{ r.fixture.title }}</a></td><td>{{ r.state|title }}</td><td>{{ r.created_at|timezone:zone|date:"j M Y" }}</td></tr>{% endfor %}</table></div>{% else %}<p class="card empty">None yet. Open a finished case and choose “Write a regression case”.</p>{% endif %}{% endblock %}

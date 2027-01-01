@@ -1,0 +1,3 @@
+{% extends "evals/base.html" %}{% block title %}Not saved{% endblock %}
+{% block main %}<section class="card narrow"><h1>That didn’t go through</h1><p>{{ error }}</p>
+<p><a class="button" href="{% url 'home' %}">Continue</a></p></section>{% endblock %}

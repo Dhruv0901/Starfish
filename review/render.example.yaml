@@ -1,0 +1,35 @@
+# An example only. Render does not read this file, and nothing here is active. To use it, copy it to a separate private
+# repository or Blueprint, after reading "Rollout" in docs/human-evaluation.md. The live render.yaml stays as it is.
+databases:
+  - name: starfish-eval # its own database, never the retrieval one
+    region: singapore
+    plan: basic-256mb # check its connection limit: the site uses up to 4, the worker 1, each API process 1
+    postgresMajorVersion: "18"
+    ipAllowList: []
+services:
+  - type: pserv # a private service has no public address. Reach it through your VPN or an identity proxy that asks for MFA
+    name: starfish-review
+    runtime: python
+    region: singapore
+    plan: starter
+    rootDir: .
+    buildCommand: pip install -r review/requirements.txt && cd review && python manage.py collectstatic --noinput
+    startCommand: cd review && waitress-serve --listen=0.0.0.0:$PORT --threads=4 --trusted-proxy=* --trusted-proxy-headers=x-forwarded-proto starfish_review.wsgi:application
+    envVars: &review
+      - { key: PYTHON_VERSION, value: 3.12.12 }
+      - { key: PORT, value: "10000" }
+      - { key: STARFISH_REVIEW_ENVIRONMENT, value: production }
+      - { key: STARFISH_REVIEW_GATEWAY, value: private-network }
+      - { key: STARFISH_REVIEW_BEHIND_PROXY, value: "1" }
+      - { key: STARFISH_REVIEW_DATABASE_URL, sync: false } # the web user's address here
+      - { key: STARFISH_REVIEW_SECRET_KEY, sync: false }
+      - { key: STARFISH_REVIEW_ALLOWED_HOSTS, sync: false }
+      - { key: STARFISH_REVIEW_TRUSTED_ORIGINS, sync: false }
+  - type: worker # must run all the time: it also deletes expired text. A free or sleeping plan is not enough
+    name: starfish-eval-worker
+    runtime: python
+    region: singapore
+    plan: starter
+    buildCommand: pip install -r review/requirements.txt
+    startCommand: cd review && python manage.py eval_worker
+    envVars: *review # with the worker user's STARFISH_REVIEW_DATABASE_URL instead

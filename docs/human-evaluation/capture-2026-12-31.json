@@ -1,0 +1,212 @@
+{
+  "machine": {
+    "system": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "cores": 8,
+    "python": "3.12.12"
+  },
+  "rounds": 3,
+  "workloads": {
+    "pilot: the shipped limit of 30 a minute, provider 100 ms": {
+      "requests_per_round": 25,
+      "off": {
+        "client_ms": {
+          "p50": 105.296,
+          "p95": 122.257,
+          "p99": 125.987,
+          "n": 75
+        },
+        "handler_ms": {
+          "p50": 103.627,
+          "p95": 104.682,
+          "p99": 105.151,
+          "n": 78
+        },
+        "per_second": 9.09,
+        "cpu_ms_each": 4.38,
+        "refused": 0
+      },
+      "on": {
+        "client_ms": {
+          "p50": 107.056,
+          "p95": 123.628,
+          "p99": 126.239,
+          "n": 75
+        },
+        "handler_ms": {
+          "p50": 104.877,
+          "p95": 107.423,
+          "p99": 109.307,
+          "n": 78
+        },
+        "per_second": 9.05,
+        "cpu_ms_each": 8.75,
+        "refused": 0
+      },
+      "added_handler_p95_ms": [
+        2.969,
+        1.599,
+        3.655
+      ],
+      "queue": {
+        "queued": 90,
+        "sent": 90,
+        "retries": 0,
+        "dropped_queue_full": 0,
+        "dropped_unreachable": 0,
+        "peak_depth": 10
+      }
+    },
+    "limiter bypassed, instant provider": {
+      "requests_per_round": 400,
+      "off": {
+        "client_ms": {
+          "p50": 3.458,
+          "p95": 21.824,
+          "p99": 27.212,
+          "n": 1200
+        },
+        "handler_ms": {
+          "p50": 2.578,
+          "p95": 4.32,
+          "p99": 5.6,
+          "n": 1203
+        },
+        "per_second": 166.91,
+        "cpu_ms_each": 4.45,
+        "refused": 0
+      },
+      "on": {
+        "client_ms": {
+          "p50": 5.619,
+          "p95": 14.954,
+          "p99": 25.883,
+          "n": 1200
+        },
+        "handler_ms": {
+          "p50": 4.943,
+          "p95": 9.263,
+          "p99": 11.603,
+          "n": 1203
+        },
+        "per_second": 143.33,
+        "cpu_ms_each": 7.46,
+        "refused": 0
+      },
+      "added_handler_p95_ms": [
+        4.405,
+        4.775,
+        5.414
+      ],
+      "queue": {
+        "queued": 1215,
+        "sent": 1215,
+        "retries": 0,
+        "dropped_queue_full": 0,
+        "dropped_unreachable": 0,
+        "peak_depth": 32
+      }
+    },
+    "limiter bypassed, instant provider, 8 clients": {
+      "requests_per_round": 400,
+      "off": {
+        "client_ms": {
+          "p50": 23.763,
+          "p95": 73.417,
+          "p99": 128.731,
+          "n": 1200
+        },
+        "handler_ms": {
+          "p50": 123.569,
+          "p95": 172.909,
+          "p99": 238.61,
+          "n": 1203
+        },
+        "per_second": 244.21,
+        "cpu_ms_each": 7.42,
+        "refused": 904
+      },
+      "on": {
+        "client_ms": {
+          "p50": 32.663,
+          "p95": 112.964,
+          "p99": 536.424,
+          "n": 1200
+        },
+        "handler_ms": {
+          "p50": 200.737,
+          "p95": 241.162,
+          "p99": 251.848,
+          "n": 1203
+        },
+        "per_second": 137.61,
+        "cpu_ms_each": 10.98,
+        "refused": 1035
+      },
+      "added_handler_p95_ms": [
+        96.214,
+        18.902,
+        70.113
+      ],
+      "queue": {
+        "queued": 1215,
+        "sent": 1215,
+        "retries": 0,
+        "dropped_queue_full": 0,
+        "dropped_unreachable": 0,
+        "peak_depth": 32
+      }
+    },
+    "limiter bypassed, provider 100 ms, 8 clients": {
+      "requests_per_round": 400,
+      "off": {
+        "client_ms": {
+          "p50": 114.639,
+          "p95": 124.094,
+          "p99": 138.915,
+          "n": 1200
+        },
+        "handler_ms": {
+          "p50": 115.62,
+          "p95": 123.952,
+          "p99": 131.053,
+          "n": 1203
+        },
+        "per_second": 66.73,
+        "cpu_ms_each": 5.23,
+        "refused": 0
+      },
+      "on": {
+        "client_ms": {
+          "p50": 112.438,
+          "p95": 127.115,
+          "p99": 143.592,
+          "n": 1200
+        },
+        "handler_ms": {
+          "p50": 112.177,
+          "p95": 128.723,
+          "p99": 137.797,
+          "n": 1203
+        },
+        "per_second": 70.17,
+        "cpu_ms_each": 7.42,
+        "refused": 0
+      },
+      "added_handler_p95_ms": [
+        2.14,
+        5.786,
+        4.501
+      ],
+      "queue": {
+        "queued": 1215,
+        "sent": 1215,
+        "retries": 0,
+        "dropped_queue_full": 0,
+        "dropped_unreachable": 0,
+        "peak_depth": 32
+      }
+    }
+  },
+  "process_mb": 99
+}

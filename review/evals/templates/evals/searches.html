@@ -1,0 +1,12 @@
+{% extends "evals/base.html" %}{% block title %}Searches{% endblock %}
+{% block main %}<h1>Searches</h1>
+{% include "evals/_health.html" %}
+{% include "evals/_filters.html" %}
+<form class="filters" method="get" role="search"><label>Exact request ID<input name="request_id" value="{{ request_id }}" maxlength="36" size="38" spellcheck="false"></label><button>Find</button></form>
+{% if trigger %}<p class="notice">Trigger: {{ trigger }}. Cases still being scored are left out.</p>{% endif %}
+{% if rows %}
+{% if first_page and not request_id %}<p id="live" data-refresh="{{ refresh }}"><button type="button" id="pause" aria-pressed="false">Pause updates</button> <span id="live-state" role="status" class="muted">Checking every 10 seconds</span> <button type="button" id="show-new" class="primary" hidden>Show new searches</button></p>{% endif %}
+<div class="scroll card flush"><table class="list"><thead><tr><th>Time</th><th>Search and first product</th><th>Returned</th><th>Answer from</th><th>Cache</th><th>Server time</th><th>Result</th><th>Review</th></tr></thead>
+<tbody id="rows">{% include "evals/_rows.html" %}</tbody></table></div>
+<p>{% if following %}<a class="button" href="{{ following }}">Older searches</a>{% else %}<span class="muted">End of the list.</span>{% endif %}</p>
+{% else %}<p class="card empty">No recorded search matches. {% if health.warnings %}Collection may also be incomplete: see the notice above.{% endif %}</p>{% endif %}{% endblock %}

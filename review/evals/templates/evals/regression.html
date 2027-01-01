@@ -1,0 +1,5 @@
+{% extends "evals/base.html" %}{% block title %}Regression case{% endblock %}
+{% block main %}<p><a href="{% url 'regressions' %}">Regression cases</a></p><h1>{{ r.fixture.title }}</h1><p><span class="tag">{{ r.state|title }}</span></p>
+<pre class="card">{{ text }}</pre>
+{% if r.state == 'draft' %}<form method="post" class="card stack">{% csrf_token %}<label class="opt"><input type="checkbox" name="synthetic" value="1" required><span>I wrote this example. No shopper’s words or personal details are in it.</span></label><button class="primary">Approve</button></form>
+{% else %}<p><a class="button primary" href="{% url 'export_regression' r.pk %}">Export file</a></p><p>Run it offline:</p><pre class="card">python Scripts/eval_bench.py regressions FILE</pre>{% endif %}{% endblock %}

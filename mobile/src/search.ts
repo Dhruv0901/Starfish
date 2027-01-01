@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { demoSearch, findCatalogEntry } from './catalog';
 import { readAnswer, requestIdOf, type Source, TOP_N } from './contract';
+import { loadSharing, NOTICE, SHARING_HEADER } from './sharing';
 import type { Mark } from './timing';
 
 export type Product = {
@@ -57,7 +58,7 @@ export function createSearch({ mode, apiBaseUrl = '', demoDelayMs = 450, timeout
   return async (query: string, signal?: AbortSignal, mark: Mark = () => {}): Promise<SearchResult> => {
     if (!configured) return { ok: false, message: 'Live search has no HTTPS server set for this build.', retryable: false };
     if (signal?.aborted) return CANCELLED;
-    const code = await loadTesterCode();
+    const [code, sharing] = await Promise.all([loadTesterCode(), loadSharing()]);
     if (signal?.aborted) return CANCELLED; // cancelled while storage was read, so nothing is sent
     if (!code) return NEEDS_CODE; // nothing is sent without a code
     const controller = new AbortController();
@@ -76,7 +77,10 @@ export function createSearch({ mode, apiBaseUrl = '', demoDelayMs = 450, timeout
       mark('dispatch', { request_text: request });
       const response = await (fetchImpl ?? fetch)(`${base}/recommendations`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Starfish-Tester-Code': code },
+        headers: {
+          'Content-Type': 'application/json', Accept: 'application/json', 'X-Starfish-Tester-Code': code,
+          ...(sharing && { [SHARING_HEADER]: NOTICE }),
+        },
         body: request,
         signal: controller.signal,
       });

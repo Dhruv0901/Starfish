@@ -1,0 +1,14 @@
+{
+  "version": "regression-v1",
+  "id": "6f0c2a52-3c1d-4f5e-9a37-0d2b7c1e5a10",
+  "title": "A ruled-out flavour must not be suggested",
+  "input": {"prompt": "Double coated choc biscuits, 200 g, without caramel please", "top_n": 6},
+  "expect": {"acceptable": ["tim tam double coat"], "prohibited": ["caramel"], "max_rank": 1, "allow_empty": false},
+  "answers": {
+    "known_bad": [
+      {"name": "Tim Tam Chewy Caramel", "description": "Biscuits with a caramel layer, 175 g."},
+      {"name": "Tim Tam Double Coat", "description": "Double coated chocolate biscuits, 200 g."}
+    ],
+    "corrected": [{"name": "Tim Tam Double Coat", "description": "Double coated chocolate biscuits with no caramel, 200 g."}]
+  }
+}

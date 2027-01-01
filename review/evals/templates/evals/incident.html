@@ -1,0 +1,6 @@
+{% extends "evals/base.html" %}{% block title %}Privacy hold{% endblock %}
+{% block main %}<p><a href="{% url 'disagreements' %}">Disagreements</a></p><h1>Privacy hold {{ incident.pk }}</h1>
+<p>Someone reported personal details in this search. No page but this one can show its text. Opening it is recorded.</p>
+{% if body %}{% include "evals/_answer.html" %}{% elif shown %}<p class="card">The text is no longer stored.</p>{% else %}<p><a class="button" href="?show=1">Show the text</a></p>{% endif %}
+<div class="actions"><form method="post" data-confirm="Delete this text? It cannot be brought back.">{% csrf_token %}<button class="danger" name="decision" value="delete">Delete the text</button></form>
+<form method="post">{% csrf_token %}<button name="decision" value="clear">No problem: remove the hold</button></form></div>{% endblock %}

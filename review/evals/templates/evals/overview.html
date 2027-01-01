@@ -1,0 +1,59 @@
+{% extends "evals/base.html" %}{% load tz %}{% block title %}Overview{% endblock %}
+{% block main %}
+<h1>Overview</h1>
+{% include "evals/_health.html" %}
+{% include "evals/_filters.html" %}
+
+<h2>Search service <span class="muted">· every recorded search · {{ days_shown|lower }}</span></h2>
+{% if not ops.requests %}<p class="card empty">No searches are recorded for these filters. {% if not health.newest %}Turn on collection, or load the synthetic demo with <code>seed_demo</code>.{% endif %}</p>{% else %}
+<div class="tiles">
+  <div class="card"><h3>Recorded searches</h3><span class="big">{{ ops.requests }}</span> <span class="muted">{{ ops.ok }} answered</span>
+    <p class="small">{% for o in ops.outcomes %}{{ o.error_code|default:"Error" }} ({{ o.http_status }}): {{ o.n }}{% if not forloop.last %}, {% endif %}{% empty %}No errors{% endfor %}. Not delivered: {{ ops.write_failures }}.
+    {% if problems_link %}<a href="{{ problems_link }}">Open failures</a>{% endif %}</p></div>
+  <div class="card"><h3>Answer time</h3>
+    <table class="plain"><tr><th></th><th>p50</th><th>p95</th></tr>{% for label, p50, p95 in ops.stages %}<tr><th>{{ label }}</th>{% if p50 is None %}<td colspan="2">Did not run</td>{% else %}<td>{{ p50|floatformat:0 }} ms</td><td>{{ p95|floatformat:0 }} ms</td>{% endif %}</tr>{% endfor %}</table>
+    <p class="small muted">{{ define.latency }}</p></div>
+  <div class="card"><h3>Provider calls</h3><span class="big">{{ ops.attempts|default:0 }}</span>
+    <p class="small">Answers from the catalogue: {{ ops.catalogue_share.top }} of {{ ops.catalogue_share.bottom }}.<br>Claude answers reused: {{ ops.model_reuse.top }} of {{ ops.model_reuse.bottom }}.<br>Catalogue answers reused: {{ ops.catalogue_reuse.top }} of {{ ops.catalogue_reuse.bottom }}.</p>
+    <p class="small muted">{{ define.reuse }}</p></div>
+  <div class="card"><h3>Text available to review</h3>{% include "evals/_ratio.html" with r=ops.coverage %}
+    <p class="small">{% for state, n in kept %}{{ state }}: {{ n }}{% if not forloop.last %}, {% endif %}{% endfor %}</p><p class="small muted">{{ define.coverage }} People who don’t share are not represented in any quality number.</p></div>
+</div>
+<figure class="card"><figcaption>Recorded searches by UTC day <span class="key"><i class="k1"></i>All <i class="kbad"></i>Failed or not delivered</span></figcaption>{{ volume_chart }}</figure>{% endif %}
+
+<h2>Quality <span class="muted">· random sample of shared searches · by date of search</span></h2>
+{% if not sample.days %}<p class="card empty">No random sample yet for these filters. A sample is drawn after each UTC day closes, from searches that people agreed to share.</p>{% else %}
+{% if not sample.pooled %}<p class="notice">These days or capture policies were sampled at different rates, so one combined quality figure would mislead. Each has its own row under <a href="#daily">daily samples</a>.</p>{% endif %}
+<div class="tiles">
+  <div class="card"><h3>Pass rate</h3>{% if sample.pooled %}{% include "evals/_ratio.html" with r=sample.pass %}{% if sample.single and sample.interval %}<p class="small">Approximate 95% interval {% widthratio sample.interval.0 1 100 %}% to {% widthratio sample.interval.1 1 100 %}%.{% if sample.small %} <strong>Small sample:</strong> treat it as a rough guide.{% endif %}</p>{% endif %}
+    {% else %}<a class="big none" href="#daily">See daily samples</a>{% endif %}
+    {% if sample.provisional %}<p class="small"><strong>Provisional:</strong> {{ sample.pending }} case{{ sample.pending|pluralize }} still pending.</p>{% endif %}
+    <p class="small muted">{{ define.pass }}</p></div>
+  <div class="card"><h3>Sample completed</h3>{% include "evals/_ratio.html" with r=sample.completion %}
+    <p class="small">{% if sample.pooled %}Pass {{ sample.tally.pass }}, partial {{ sample.tally.partial }}, fail {{ sample.tally.fail }}, unjudgeable {{ sample.tally.unjudgeable }}. {% endif %}Pending {{ sample.pending }}, expired {{ sample.expired }}, on hold {{ sample.private }}.</p><p class="small muted">{{ define.completion }}</p></div>
+  <div class="card"><h3>Stated requirement violated</h3>{% if sample.pooled %}{% include "evals/_ratio.html" with r=sample.hard %}<p class="small">Could not be checked: {{ sample.hard_unknown }}.</p>{% else %}<a class="big none" href="#daily">See daily samples</a>{% endif %}<p class="small muted">{{ define.hard }}</p></div>
+  <div class="card"><h3>First product right</h3>{% if sample.pooled %}{% include "evals/_ratio.html" with r=sample.top1 %}<p class="small">Empty answers, counted apart: {{ sample.empty }}.</p>{% else %}<a class="big none" href="#daily">See daily samples</a>{% endif %}<p class="small muted">{{ define.top1 }}</p></div>
+  <div class="card"><h3>Hit@6</h3>{% if sample.pooled %}{% include "evals/_ratio.html" with r=sample.hit6 %}{% else %}<a class="big none" href="#daily">See daily samples</a>{% endif %}<p class="small muted">{{ define.hit6 }}</p></div>
+  <div class="card"><h3>MRR@6, judged by people</h3>{% if not sample.pooled %}<a class="big none" href="#daily">See daily samples</a>{% else %}<span class="big {% if sample.mrr6 is None %}none{% endif %}">{% if sample.mrr6 is None %}No data{% else %}{{ sample.mrr6|floatformat:2 }}{% endif %}</span> <span class="muted">{{ sample.hit6.bottom }} searches</span>{% endif %}<p class="small muted">{{ define.mrr6 }}</p></div>
+</div>
+<figure class="card"><figcaption>Pass rate by UTC day and capture policy, with 95% intervals <span class="key"><i class="k1 round"></i>Complete <i class="k1 round open"></i>Provisional</span></figcaption>{{ quality_chart|default:"<p class='empty'>No judged cases yet.</p>"|safe }}
+<details id="daily"{% if not sample.pooled %} open{% endif %}><summary>Table of daily samples</summary><div class="scroll"><table><thead><tr><th>UTC day</th><th>Capture policy</th><th>Eligible N</th><th>Selected k</th><th>Share</th><th>Budget</th><th>Done</th><th>Pass rate</th><th>95% interval</th><th>Violated</th><th>First right</th><th>Hit@6</th><th>MRR@6</th><th>Unjudgeable</th><th>Late</th></tr></thead><tbody>
+{% for d in sample.days %}{% with w=d.window %}<tr><td class="num">{{ w.day|date:"j M" }}</td><td class="num">{{ w.policy }}</td><td>{{ w.eligible }}</td><td>{{ w.selected }}</td><td>{{ w.probability|floatformat:3 }}</td><td>{{ w.budget }}{% if w.budget_note != 'full' %} (cut: {{ w.budget_note }}){% endif %}</td><td>{% if d.selected %}{{ d.completion.top }} of {{ d.completion.bottom }}{% elif w.selected %}None match the filters{% else %}None selected{% endif %}</td>
+<td>{% include "evals/_cell.html" with r=d.pass %}</td><td>{% if d.interval %}{% widthratio d.interval.0 1 100 %}% to {% widthratio d.interval.1 1 100 %}%{% else %}No data{% endif %}</td><td>{% include "evals/_cell.html" with r=d.hard %}</td><td>{% include "evals/_cell.html" with r=d.top1 %}</td><td>{% include "evals/_cell.html" with r=d.hit6 %}</td><td>{% if d.mrr6 is None %}No data{% else %}{{ d.mrr6|floatformat:2 }} ({{ d.hit6.bottom }} searches){% endif %}</td><td>{{ d.tally.unjudgeable }}</td><td>{{ w.late }}</td></tr>{% endwith %}{% endfor %}</tbody></table></div><p class="small muted">N and k are those of the whole day and policy, also when filters are set. Nothing selected means that the day is not represented, not that it scored zero.</p></details></figure>
+<p class="small muted">Rubric grocery-v1. These figures describe shared searches only. The intervals do not cover who chose to share, lost events, unfinished cases or repeated searches, and a few reviews cannot show that a release got better.</p>{% endif %}
+
+<h2>Targeted investigations <span class="muted">· chosen because something looked wrong · never part of the pass rate</span></h2>
+<div class="two">
+<div class="card"><h3>Triggers</h3>{% if triggers %}<table><thead><tr><th>Trigger</th><th>Flagged</th><th>Waiting</th><th>Over budget</th><th>Confirmed fails</th></tr></thead><tbody>
+{% for t in triggers %}<tr><td>{% if trigger_links %}<a href="/searches/?days={{ request.GET.days|default:7|urlencode }}&amp;trigger={{ t.code }}">{{ t.label }}</a>{% else %}{{ t.label }}{% endif %}</td><td>{{ t.flagged }}</td><td>{{ t.waiting }}</td><td>{{ t.overflow }}</td><td>{% if t.yield.bottom %}{{ t.yield.top }} of {{ t.yield.bottom }}{% else %}No data{% endif %}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="empty">Nothing has been flagged.</p>{% endif %}<p class="small muted">{{ define.yield }}</p></div>
+<figure class="card"><figcaption>Confirmed defects</figcaption>{{ defect_chart|default:"<p class='empty'>No targeted case has been judged yet.</p>"|safe }}<p class="small muted">Counts of defects found, not how common they are.</p></figure>
+</div>
+
+<h2>Review work</h2>
+<div class="tiles">
+  <div class="card"><h3>Waiting</h3><span class="big">{{ work.waiting }}</span> <span class="muted">about {{ work.minutes_left }} min</span><p class="small">{% if work.oldest %}Oldest since {{ work.oldest|timezone:zone|date:"j M H:i" }}.{% endif %} Urgent: {{ work.urgent }}. Disputes: {{ work.disputes }}. Suspicions over budget: {{ work.overflow }}.</p></div>
+  <div class="card"><h3>Finished in 7 days</h3><span class="big">{{ work.week }}</span> <span class="muted">{{ work.today }} today (UTC), by date of review</span><p class="small">Daily plan: {{ work.daily }} per reviewer. Median time: {% if work.median_seconds is None %}no data{% else %}{{ work.median_seconds|floatformat:0 }} s{% endif %}. {% if work.days_left is not None %}At the recent pace the queue takes {{ work.days_left }} days.{% endif %}</p></div>
+  <div class="card"><h3>Agreement</h3>{% if agreement.bottom %}{% include "evals/_ratio.html" with r=agreement %}<details><summary>Votes</summary><table><thead><tr><th>First \ second</th>{% for o in overalls %}<th>{{ o }}</th>{% endfor %}</tr></thead>{% for name, cells in agreement.matrix %}<tr><th>{{ name }}</th>{% for c in cells %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</table></details>{% else %}<span class="big none">Unavailable</span><p class="small">{% if reviewers < 2 %}Independent review needs a second reviewer.{% else %}No case has two independent votes yet.{% endif %}</p>{% endif %}<p class="small muted">{{ define.agreement }}</p></div>
+</div>
+{% if older %}<details class="card"><summary>Older days, totals only</summary><table><thead><tr><th>UTC day</th><th>Searches</th><th>Selected</th><th>Pass</th><th>Partial</th><th>Fail</th><th>Unjudgeable</th></tr></thead>{% for r in older %}<tr><td>{{ r.day|date:"j M Y" }}{% if r.incomplete %} (may be partial){% endif %}</td><td>{{ r.counts.requests }}</td><td>{{ r.counts.selected }}</td><td>{{ r.counts.pass }}</td><td>{{ r.counts.partial }}</td><td>{{ r.counts.fail }}</td><td>{{ r.counts.unjudgeable }}</td></tr>{% endfor %}</table></details>{% endif %}
+{% endblock %}

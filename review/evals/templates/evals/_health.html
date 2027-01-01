@@ -1,0 +1,4 @@
+{% load tz %}{% for w in health.warnings %}<p class="notice warn" role="status"><strong>Data may be incomplete.</strong> {{ w }}</p>{% endfor %}
+<p class="muted small">Newest search {% if health.newest %}{{ health.newest|timezone:zone|date:"j M H:i:s" }}{% else %}none{% endif %}
+ · typical delay {% if health.lag is None %}not measured{% else %}{{ health.lag|floatformat:0 }} s{% endif %}
+ · worker seen {% if health.worker_at %}{{ health.worker_at|timezone:zone|date:"j M H:i:s" }}{% else %}never{% endif %} · times in {{ zone }}</p>

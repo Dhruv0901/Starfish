@@ -1,0 +1,8 @@
+<div class="split"><section class="card"><h2>The shopper asked</h2><blockquote>{{ body.prompt }}</blockquote>
+<h3>Starfish understood</h3><p>{{ body.interpreted_description }}</p>
+<h3>Assumptions</h3>{% if body.assumptions %}<ul>{% for a in body.assumptions %}<li>{{ a }}</li>{% endfor %}</ul>{% else %}<p class="muted">None stated.</p>{% endif %}
+{% if body.redactions %}<p class="small muted">Removed before storage: {% for k, n in body.redactions.items %}{{ k }} ({{ n }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}</section>
+<section class="card"><h2>Server response <span class="muted">· {{ body.products|length }} of {{ body.top_n }} requested</span></h2>
+{% if body.products %}<ol class="products">{% for p in body.products %}<li><strong>{{ p.name }}</strong><br>{{ p.description }}<br><span class="muted">{{ p.reason }}</span></li>{% endfor %}</ol>{% else %}<p class="notice">Starfish answered with no products.</p>{% endif %}
+{% if body.shortfall_reason %}<h3>Why fewer</h3><p>{{ body.shortfall_reason }}</p>{% endif %}
+<p class="small muted">What the server sent. It does not show what the shopper saw, chose or bought.</p></section></div>

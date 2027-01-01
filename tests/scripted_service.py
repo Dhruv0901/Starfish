@@ -27,6 +27,7 @@ from live_http import CODE, FakeClaude, LiveServer  # noqa: E402
 
 from shopping_assistant import INPUTS  # noqa: E402
 from shopping_assistant.errors import AppError  # noqa: E402
+from shopping_assistant.evaluation import make_capture  # noqa: E402
 from shopping_assistant.search_cache import SearchCache  # noqa: E402
 from shopping_assistant.server import SEARCHES_PER_MINUTE  # noqa: E402
 
@@ -71,6 +72,7 @@ def main(argv=None) -> None:
     parser.add_argument("--port", type=int, default=0, help="of the first arm; 0 picks a free one")
     parser.add_argument("--delay-ms", type=int, default=0, help="of every scripted Claude call")
     parser.add_argument("--searches-per-minute", type=int, default=SEARCHES_PER_MINUTE)
+    parser.add_argument("--cases", type=Path, default=CASES_PATH, help="tests/fixtures/evaluation/cases.toml needs no private file")
     parser.add_argument("--traces", type=Path, required=True, help="a folder for one new trace file per arm")
     args = parser.parse_args(argv)
     if not args.arms or set(args.arms) - set(ARMS) or len(set(args.arms)) != len(args.arms):
@@ -80,7 +82,7 @@ def main(argv=None) -> None:
     os.environ["HF_HUB_OFFLINE"] = "1"
     loopback_only()
     args.traces.mkdir(parents=True, exist_ok=True)
-    cases = tomllib.loads(CASES_PATH.read_text(encoding="utf-8"))["cases"]
+    cases = tomllib.loads(args.cases.read_text(encoding="utf-8"))["cases"]
 
     servers, ready = {}, []
     for arm in args.arms:
@@ -98,10 +100,11 @@ def main(argv=None) -> None:
             if router.model != "ready":
                 raise SystemExit(f"the model did not load: {router.model}")
         cache = SearchCache(caching) if caching != "off" else None
-        servers[arm] = LiveServer(ScriptedClaude(cases, args.delay_ms / 1000), router, trace, cache=cache,
+        capture = make_capture(os.environ)  # None unless STARFISH_EVAL_MODE is set, as in the shipped server
+        servers[arm] = LiveServer(ScriptedClaude(cases, args.delay_ms / 1000), router, trace, cache=cache, capture=capture,
                                   searches_per_minute=args.searches_per_minute,
                                   port=args.port if not ready else 0)
-        servers[arm].cache = cache
+        servers[arm].cache, servers[arm].capture = cache, capture
         ready.append({"arm": arm, "retrieval": retrieval, "cache": caching, "trace": str(trace),
                       "origin": f"http://127.0.0.1:{servers[arm].server.server_address[1]}"})
     print(json.dumps({"code": CODE, "delay_ms": args.delay_ms, "searches_per_minute": args.searches_per_minute,
@@ -117,6 +120,8 @@ def main(argv=None) -> None:
         pass
     for server in servers.values():
         server.close()
+        if server.capture:
+            server.capture.close()
 
 
 if __name__ == "__main__":

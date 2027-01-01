@@ -32,3 +32,6 @@ au-benchmark.toml
 au-regressions.jsonl
 routing-cases.jsonl
 e2e-cases.toml
+
+# Static files of the review site, gathered by collectstatic
+/review/staticfiles/

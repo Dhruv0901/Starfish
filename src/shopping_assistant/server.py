@@ -6,12 +6,15 @@ GET /healthz answers without touching the provider. If STARFISH_TESTER_CODE is s
 POST /recommendations needs a matching X-Starfish-Tester-Code header before the harness runs.
 STARFISH_RETRIEVAL_MODE=shadow|serve (live mode only) tries the Australian catalogue before Claude; the default is off.
 STARFISH_SEARCH_CACHE_MODE=catalogue|model|both (live mode only) reuses recent answers in memory; the default is off.
+STARFISH_EVAL_MODE=metadata|review (live mode only) copies finished searches for later review; the default is off.
 """
 
 import argparse
 import hmac
 import json
 import os
+import signal
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -21,6 +24,7 @@ from dotenv import load_dotenv
 
 from . import ROOT
 from .errors import AppError
+from .evaluation import make_capture
 from .harness import execute, reject
 from .provider import CannedMockProvider, Provider, make_live_provider
 from .search_cache import make_cache
@@ -82,13 +86,13 @@ class BoundedThreadingHTTPServer(ThreadingHTTPServer):
 
 
 def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, tester_code: str | None = None,
-                 searches_per_minute: int = SEARCHES_PER_MINUTE, router=None, cache=None):
+                 searches_per_minute: int = SEARCHES_PER_MINUTE, router=None, cache=None, capture=None):
     expected = tester_code.encode("utf-8") if tester_code else None
     cold = [True]  # make_handler runs once per process, so the first traced POST is the one that woke it
     # shortcut: one bucket for all clients, because Render's X-Forwarded-For can be set by the client, so a
     # per-IP key could be spoofed. Key by client once the edge's client-IP header is verified on the deploy.
     searches = TokenBucket(searches_per_minute)
-    router, cache = (router, cache) if mode == "live" else (None, None)
+    router, cache, capture = (router, cache, capture) if mode == "live" else (None, None, None)
 
     class Handler(BaseHTTPRequestHandler):
         timeout = 35  # seconds per socket read/write: a stalled client frees its thread; above the 30 s Claude timeout
@@ -102,13 +106,14 @@ def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, t
             if self.path != "/recommendations":
                 return self._send(404, {"detail": "Not found."})
             started = time.monotonic()
+            watch = capture.watch(self.headers) if capture else None  # this request's own, never shared
             given = (self.headers.get(CODE_HEADER) or "").strip().encode("utf-8")
             if expected and not hmac.compare_digest(given, expected):
                 envelope, meta = reject(AppError("UNAUTHORIZED", "This tester code is missing or no longer valid."), mode)
             elif not searches.take():  # after the code check, so wrong codes cannot use up the testers' searches
                 envelope, meta = reject(AppError("RATE_LIMITED", "Starfish is busy. Try again in a minute.", True), mode)
             else:
-                envelope, meta = self._handle(mode, started)
+                envelope, meta = self._handle(mode, started, watch.accepted if watch else None)
             status = 200 if envelope["status"] == "ok" else _STATUS.get(envelope["error"]["code"], 500)
             try:
                 self._send(status, envelope)
@@ -121,8 +126,10 @@ def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, t
                 meta = trace_fields(router.mode if router else "off", cache is not None) | meta
                 meta["answer_source"] = envelope["data"]["product_source"] if envelope["data"] else None
             append_trace(meta, trace_path)
+            if capture:  # after the answer has gone out and its trace is written; it never raises or waits
+                capture.finished(watch, status, envelope, meta)
 
-        def _handle(self, mode: str, arrived: float) -> tuple[dict, dict]:
+        def _handle(self, mode: str, arrived: float, accepted=None) -> tuple[dict, dict]:
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
@@ -138,7 +145,7 @@ def make_handler(provider: Provider, mode: str, trace_path: Path = TRACE_PATH, t
                 raw = strict_loads(body.decode("utf-8"))
             except (UnicodeDecodeError, ValueError):
                 return reject(AppError("INVALID_INPUT", "The request body was not strict JSON."), mode)
-            return execute(raw, provider, mode, router, cache, arrived)
+            return execute(raw, provider, mode, router, cache, arrived, accepted)
 
         def _read_body(self, length: int) -> bytes:
             deadline = time.monotonic() + BODY_DEADLINE_SECONDS
@@ -195,16 +202,21 @@ def main(argv=None) -> None:
         from .catalogue import make_router  # off never loads any retrieval code
         router = make_router(retrieval_mode, os.environ)
         router.start()
+    capture = make_capture(os.environ) if args.mode == "live" else None
     handler = make_handler(provider, args.mode, trace_path=args.trace_file, tester_code=tester_code, router=router,
-                           cache=cache)
+                           cache=cache, capture=capture)
     server = BoundedThreadingHTTPServer((args.host, args.port), handler)
     print(f"Serving POST http://{args.host}:{args.port}/recommendations ({args.mode} mode, "
-          f"retrieval {router.mode if router else 'off'}, search cache {cache.mode if cache else 'off'})", flush=True)
+          f"retrieval {router.mode if router else 'off'}, search cache {cache.mode if cache else 'off'}, evaluation {capture.settings.mode if capture else 'off'})", flush=True)
+    if capture:  # a host stops a service with SIGTERM, which would otherwise skip the last flush below
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     try:
         server.serve_forever()
     finally:
         if cache:
             cache.close()
+        if capture:
+            capture.close()
 
 
 if __name__ == "__main__":
