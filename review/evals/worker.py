@@ -5,9 +5,9 @@ from datetime import datetime, time, timedelta, timezone
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.db import connection, transaction
+from django.db import InterfaceError, OperationalError, connection, transaction
 from django.db.models import Case as When_
-from django.db.models import Count, F, IntegerField, Value, When
+from django.db.models import Count, F, IntegerField, Q, Value, When
 
 from shopping_assistant.evaluation.contract import FUTURE, clean_event, clean_payload, draw
 
@@ -37,19 +37,30 @@ def _lock(name: str) -> None:
 # --- from the inbox to events ----------------------------------------------------------------------------------------
 
 def ingest(limit: int = BATCH) -> Counter:
-    """Moves one batch. Rows leave the inbox in the same transaction that stores them, so none is lost or doubled."""
+    """Moves one batch. Rows leave the inbox in the same transaction that stores them, so none is lost or doubled.
+    Only a malformed row is thrown away. Any other failure leaves it waiting, and a database fault also reaches the caller."""
+    due = Inbox.objects.filter(Q(next_attempt_at=None) | Q(next_attempt_at__lte=now_utc())).order_by("attempts", "id")
     try:
-        return _ingest(Inbox.objects.order_by("id"), limit)
-    except Exception:  # one row that nothing foresaw: find it, count it, and let the others through
+        return _ingest(due, limit)
+    except Exception:  # find the row at fault, set it aside for a while, and let the others through
         total = Counter()
-        for pk in list(Inbox.objects.order_by("id").values_list("pk", flat=True)[:limit]):
+        for pk, attempts in list(due.values_list("pk", "attempts")[:limit]):
             try:
                 total += _ingest(Inbox.objects.filter(pk=pk), 1)
             except Exception as exc:
-                Inbox.objects.filter(pk=pk).delete()
-                queue.audit("system", "event_rejected", pk, type(exc).__name__)
-                total["rejected"] += 1
+                _defer(pk, attempts, exc)
+                if isinstance(exc, (OperationalError, InterfaceError)):
+                    raise
+                total["deferred"] += 1
         return total
+
+
+def _defer(pk, attempts, exc) -> None:
+    """Tries again after 5 s, 10 s and so on, up to 15 minutes, for as long as an event may be kept."""
+    wait = timedelta(seconds=min(900, 5 * 2 ** min(attempts, 8)))
+    Inbox.objects.filter(pk=pk).update(attempts=F("attempts") + 1, next_attempt_at=now_utc() + wait)
+    if not attempts:
+        queue.audit("system", "event_deferred", pk, type(exc).__name__)  # the type only: a message could quote the text
 
 
 def _ingest(rows, limit) -> Counter:
@@ -74,12 +85,15 @@ def _ingest(rows, limit) -> Counter:
                     raise ValueError
             except (ValueError, AttributeError):
                 done["rejected"] += 1
+                queue.audit("system", "event_rejected", row.pk, "invalid_event")
                 continue
             if at <= now - timedelta(days=settings.EVAL["event_days"]):
                 done["too_old"] += 1
                 continue
             body = None
-            if fields["content"] == "captured":
+            if fields["content"] == "captured" and row.payload is None:  # removed while it waited, by expiry or by the switch
+                fields["content"] = "expired" if at <= now - timedelta(days=settings.EVAL["text_days"]) else "policy_off"
+            elif fields["content"] == "captured":
                 try:
                     body = clean_payload(row.payload)
                 except (ValueError, TypeError):
@@ -228,14 +242,16 @@ def expire(dry_run: bool = False) -> Counter:
     stale = {
         "audit": Audit.objects.filter(at__lte=now - timedelta(days=settings.EVAL["audit_days"])),
         "sender_reports": SenderReport.objects.filter(at__lte=old),
+        "inbox": Inbox.objects.filter(received_at__lte=old),
         "login_failures": LoginFailure.objects.filter(at__lte=now - timedelta(days=1)),
         "tombstones": Tombstone.objects.filter(at__lte=old - timedelta(days=30)),  # by then the event is refused by age
     }
     texts, notes = Payload.objects.filter(expires_at__lte=now), Review.objects.filter(note_expires_at__lte=now)
-    waiting = Inbox.objects.filter(received_at__lte=now - timedelta(days=settings.EVAL["text_days"]))
+    waiting = Inbox.objects.filter(payload__isnull=False).filter(  # the text goes on time, and the search itself can still be filed
+        Q(payload__expires_at__lte=now.isoformat()) | Q(received_at__lte=now - timedelta(days=settings.EVAL["text_days"])))
     events = Event.objects.filter(occurred_at__lte=old)
     if dry_run:
-        return Counter({"texts": texts.count(), "notes": notes.count(), "inbox": waiting.count(), "events": events.count(),
+        return Counter({"texts": texts.count(), "notes": notes.count(), "inbox_texts": waiting.count(), "events": events.count(),
                         **{k: q.count() for k, q in stale.items()}})
     while ids := list(texts.values_list("pk", flat=True)[:1000]):
         with transaction.atomic():
@@ -243,7 +259,7 @@ def expire(dry_run: bool = False) -> Counter:
             Regression.objects.filter(source_case__event__in=ids).update(source_case=None)
             done["texts"] += Payload.objects.filter(pk__in=ids).delete()[0]
     done["notes"] = notes.update(note="", note_expires_at=None)
-    done["inbox"] = waiting.delete()[0]
+    done["inbox_texts"] = waiting.update(payload=None)
     for environment, day in set(events.values_list("environment", "occurred_at__date").distinct()):
         roll_up(environment, day)
     while ids := list(events.values_list("pk", flat=True)[:1000]):

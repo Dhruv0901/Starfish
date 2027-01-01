@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from django.db import DatabaseError, close_old_connections, connection
+from django.db import close_old_connections, connection
 
 from evals import worker
 
@@ -38,8 +38,8 @@ class Command(BaseCommand):
                     wait = 1.0
                     if total:
                         self.stdout.write(f"done {dict(total)}")
-                except DatabaseError as exc:  # each step is a transaction, so the next pass simply starts again
-                    self.stderr.write(f"database problem ({type(exc).__name__}); retrying in {wait:.0f} s")
+                except Exception as exc:  # each step is a transaction, so the next pass simply starts again
+                    self.stderr.write(f"problem ({type(exc).__name__}); retrying in {wait:.0f} s")
                     connection.close()
                     time.sleep(wait)
                     wait = min(60.0, wait * 2)

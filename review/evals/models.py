@@ -41,6 +41,8 @@ class Inbox(models.Model):
     event = models.JSONField()
     payload = models.JSONField(null=True)
     received_at = models.DateTimeField(db_default=Now())
+    attempts = models.PositiveSmallIntegerField(default=0, db_default=0)  # times the worker failed on it. The API never sets these two
+    next_attempt_at = models.DateTimeField(null=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["environment", "request_id"], name="inbox_once")]

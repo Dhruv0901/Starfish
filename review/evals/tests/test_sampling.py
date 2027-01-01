@@ -1,11 +1,13 @@
 """Windows, budgets, lanes, expiry and every definition on the Overview."""
 
+import io
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from unittest import mock
 
 from django.conf import settings
-from django.test import TestCase, override_settings
+from django.db import OperationalError
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils.timezone import override as in_zone
 
 from evals import metrics, queue, rules, worker
@@ -325,3 +327,127 @@ class ExpiryTests(Base):
             shared, failed = store(*rows)
         self.assertEqual((shared.model_id, shared.server_total_ms, shared.payload.body["prompt"]), ("fake-model", 31, "Black spread with less salt"))
         self.assertEqual((failed.error_code, hasattr(failed, "payload")), ("UPSTREAM_ERROR", False))
+
+
+class IngestFailureTests(TransactionTestCase):
+    """Real transactions: what is committed after each fault, and that nothing valid is ever thrown away."""
+
+    def setUp(self):
+        allow_content()
+
+    def arrive(self, *rows):
+        Inbox.objects.bulk_create(rows)
+        return rows
+
+    def attempt(self):
+        """One pass as the worker's loop makes it. A database fault ends the pass and the loop waits."""
+        try:
+            return worker.ingest()
+        except OperationalError:
+            return {}
+
+    def later(self, minutes=16):
+        return mock.patch.object(worker, "now_utc", return_value=now() + timedelta(minutes=minutes))
+
+    def kept(self):
+        return (Inbox.objects.count(), Event.objects.count(), Payload.objects.count(), Membership.objects.count(),
+                Audit.objects.filter(action="event_rejected").count())
+
+    def test_a_timeout_everywhere_keeps_both_rows_and_recovery_stores_each_once(self):
+        for fault in (TimeoutError("private words"), OperationalError("canceling statement due to statement timeout")):
+            with self.subTest(type(fault).__name__):
+                Event.objects.all().delete()
+                rows = self.arrive(*(row(prompt=f"biscuits {i}, no caramel", products=CARAMEL) for i in range(2)))
+                with mock.patch.object(worker, "suspicions", side_effect=fault):
+                    for _ in range(3):
+                        self.assertFalse(self.attempt().get("rejected"))
+                self.assertEqual(self.kept(), (2, 0, 0, 0, 0))
+                with self.later():
+                    self.assertEqual(worker.ingest()["stored"], 2)
+                self.arrive(*(row(request_id=r.request_id) for r in rows))
+                worker.fast_pass()
+                self.assertEqual(self.kept(), (0, 2, 2, 2, 0))
+                self.assertNotIn("private words", str(list(Audit.objects.values())))
+
+    def test_a_fault_before_the_inbox_row_is_cleared_rolls_everything_back(self):
+        self.arrive(row(products=CARAMEL, prompt="biscuits, no caramel"))
+        with mock.patch.object(worker.Membership.objects, "bulk_create", side_effect=RuntimeError):  # the event and its text exist by now
+            self.attempt()
+        self.assertEqual(self.kept(), (1, 0, 0, 0, 0))
+        with self.later():
+            worker.ingest()
+        self.assertEqual(self.kept(), (0, 1, 1, 1, 0))
+
+    def test_only_the_malformed_row_is_rejected(self):
+        bad = row()
+        bad.event = {"nonsense": "private words"}
+        self.arrive(row(), bad, row())
+        self.assertEqual((worker.ingest()["rejected"], *self.kept()), (1, 0, 2, 2, 0, 1))
+        self.assertEqual(Audit.objects.get(action="event_rejected").outcome, "invalid_event")
+        self.assertNotIn("private words", str(list(Audit.objects.values())))
+
+    def test_one_row_that_always_fails_holds_nobody_up_and_is_not_retried_at_once(self):
+        stuck, *_ = self.arrive(row(prompt="stuck"), row(), row())
+        real, tries = worker.suspicions, []
+
+        def broken(event, body):
+            if body["prompt"] == "stuck":
+                tries.append(1)
+                raise ValueError("private words")
+            return real(event, body)
+        with mock.patch.object(worker, "suspicions", side_effect=broken):
+            self.assertEqual(worker.fast_pass()["stored"], 2)
+            self.arrive(row())
+            self.assertEqual(worker.fast_pass()["stored"], 1)
+            self.assertEqual((len(tries), Inbox.objects.get().request_id), (2, uuid.UUID(stuck.request_id)))  # with its batch, then alone
+            for i in range(1, 15):
+                with self.later(16 * i):
+                    worker.fast_pass()
+            waiting = Inbox.objects.get()
+            self.assertEqual(waiting.attempts, 15)
+            self.assertLessEqual(waiting.next_attempt_at, now() + timedelta(minutes=16 * 14 + 15, seconds=5))
+        health = metrics.health("local")
+        self.assertIn("could not be processed", " ".join(health["warnings"]))
+        self.assertEqual((health["deferred"], health["lost"]), (1, {}))
+        self.assertEqual(Audit.objects.filter(action="event_deferred").count(), 1)
+        self.assertNotIn("private words", str(list(Audit.objects.values())))
+        with self.later(1000):
+            self.assertEqual(worker.fast_pass()["stored"], 1)
+
+    def test_a_retry_cannot_restore_text_that_expired_was_switched_off_or_was_deleted(self):
+        from evals.queue import delete_request
+        for case in ("expired", "policy_off", "deleted"):
+            with self.subTest(case):
+                Event.objects.all().delete()
+                waiting, = self.arrive(row(prompt="zebra", at=now() - timedelta(days=13)))
+                with mock.patch.object(worker, "suspicions", side_effect=RuntimeError):
+                    self.attempt()
+                days = 2 if case == "expired" else 0
+                if case == "policy_off":
+                    worker.switch("test", "content_enabled", False)
+                    allow_content()  # turning it on again does not bring the old text back
+                elif case == "deleted":
+                    delete_request("test", "local", uuid.UUID(waiting.request_id))
+                    self.arrive(row(request_id=waiting.request_id))
+                with self.later(days * 1440 + 16):
+                    worker.expire()
+                    self.assertNotIn("zebra", str(list(Inbox.objects.values())))
+                    worker.fast_pass()
+                self.assertEqual((Inbox.objects.count(), Payload.objects.count()), (0, 0))
+                self.assertEqual([e.content for e in Event.objects.all()], [] if case == "deleted" else [case])
+
+    def test_the_loop_outlives_a_fault_and_backs_off(self):
+        from django.core.management import call_command
+        from django.db import InterfaceError
+        waits, err = [], io.StringIO()
+
+        def sleep(seconds):
+            waits.append(seconds)
+            if len(waits) > 7:
+                raise KeyboardInterrupt
+        faults = [InterfaceError("private words"), OperationalError("x"), TimeoutError("private words"), *[OperationalError("x")] * 9]
+        with mock.patch.object(worker, "fast_pass", side_effect=faults), mock.patch("time.sleep", side_effect=sleep):
+            call_command("eval_worker", stdout=io.StringIO(), stderr=err)
+        self.assertEqual(waits[::2], [1, 2, 4, 8])
+        self.assertIn("TimeoutError", err.getvalue())
+        self.assertNotIn("private words", err.getvalue())

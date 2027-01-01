@@ -9,7 +9,7 @@ from django.db import connection
 from django.db.models import Count, F, FloatField, Func, Max, Min, Prefetch, Q, Sum
 
 from . import rubric
-from .models import Assignment, Case, Event, Membership, Payload, Resolution, Review, SenderReport, Window, WorkerState
+from .models import Assignment, Case, Event, Inbox, Membership, Payload, Resolution, Review, SenderReport, Window, WorkerState
 from .rules import RULES
 
 DEFINITIONS = {
@@ -198,7 +198,9 @@ def health(environment: str) -> dict:
         warnings.append(f"{sum(lost.values())} searches were lost before storage in the last 7 days, so counts are too low.")
     if oldest and oldest > limit:
         warnings.append(f"{waiting} stored searches are still waiting to be processed.")
-    return {"warnings": warnings, "worker_at": worker and worker.beat_at, "sender_at": seen, "waiting": waiting, "lost": lost,
+    if deferred := Inbox.objects.filter(attempts__gt=0).count():
+        warnings.append(f"{deferred} stored searches could not be processed yet. Nothing is lost: the worker tries them again by itself.")
+    return {"warnings": warnings, "deferred": deferred, "worker_at": worker and worker.beat_at, "sender_at": seen, "waiting": waiting, "lost": lost,
             "retries": counts["retries"], "lag": lags[len(lags) // 2] if lags else None,
             "newest": Event.objects.filter(environment=environment).aggregate(at=Max("occurred_at"))["at"]}
 
