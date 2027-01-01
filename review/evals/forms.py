@@ -66,7 +66,7 @@ def note_of(text: str) -> str:
             raise Suppressed
         return redact(text, {})[:500]
     except Suppressed:
-        raise Conflict("invalid", "The note seems to hold personal details. Describe the defect without them.") from None
+        raise Conflict("invalid", "The note seems to hold personal details or a password. Describe the defect without them.") from None
 
 
 def choices_for(post, products) -> dict:
@@ -107,7 +107,7 @@ def read_regression(post, key, source_body=None) -> dict:
     except ValueError as exc:
         raise Conflict("invalid", f"{str(exc)[0].upper()}{str(exc)[1:]}.") from None
     if regression.personal(fixture):
-        raise Conflict("invalid", "This seems to hold personal details. A made-up example needs none.")
+        raise Conflict("invalid", "This seems to hold personal details or a password. A made-up example needs none.")
     if source_body and copied(fixture, source_body):
         raise Conflict("copied", "This repeats the shopper's own words or the full answer. Write a new example of the same mistake.")
     return fixture

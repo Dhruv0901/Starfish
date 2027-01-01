@@ -287,7 +287,8 @@ def test_personal_details_are_removed(text, kind):
 @pytest.mark.parametrize("text", [
     "Tim Tam Double Coat 200 g, no caramel", "rice 1.2 kg", "milk 2 L", "less salt", "24 cans Dr Pepper", "6 x 250 ml juice boxes", "2 blocks of Rocky Road",
     "1 L milk close to expiry", "St Agnes 700 ml", "मुझे बिना चीनी वाली चाय चाहिए", "gluten free, lactose free doodh, 1 litre", "chai bina cheeni wali 500g",
-    "Uncle Tobys Traditional Rolled Oats", "½ cup crème fraîche", "无糖 茶 200 克", "sugar ki jagah honey", "7 Up 1.25 L", "Vitamin B12 tablets 100 pack"])
+    "Uncle Tobys Traditional Rolled Oats", "½ cup crème fraîche", "无糖 茶 200 克", "sugar ki jagah honey", "7 Up 1.25 L", "Vitamin B12 tablets 100 pack",
+    "Sunflower oil 2 L", "pass me the milk", "password book A5", "silicone rolling pin", "Secret deodorant 73 g", "passionfruit, pineapple"])
 def test_product_words_are_left_exactly_as_typed(text):
     counts = {}
     assert sanitise.redact(text, counts) == text and not counts
@@ -314,7 +315,59 @@ def test_output_that_repeats_personal_details_is_redacted_or_dropped():
     assert sanitise.sanitise({"prompt": "glucose", "top_n": 6}, kept)["products"][0]["description"] == "Often bought by diabetics."
 
 
-@pytest.mark.parametrize("hostile", ["1 " * 1000, "a@" * 1000, "12 " + "Aa " * 660, "a-" * 1000, "(" * 2000, "é" * 2000, "1a" * 1000])
+@pytest.mark.parametrize("text, gone", [
+    ("Please get milk, my password is sunflower", "sunflower"), ("Tester code: ORCHID", "orchid"), ("API key=violet", "violet"),
+    ('My passphrase is "blue garden gate"', "blue garden gate"), ("My passphrase is “blue garden gate”. Get milk", "blue garden gate"),
+    ("PASSWORD : 'sunflower'", "sunflower"), ("my access-token = violet", "violet"), ("access_token: violet", "violet"), ('{"password": "violet"}', "violet"),
+    ("password for the online shop is sunflower", "sunflower"), ("ｐａｓｓｗｏｒｄ： sunflower", "sunflower"), ("pass\u200bword: sunflower", "sunflower"),
+    ("X-Starfish-Tester-Code: orchid\nmilk 2 L", "orchid"), ("my pin: violet", "violet"), ("password is zed@example.com", "zed"), ("password is [blue]", "blue")])
+def test_a_declared_credential_of_letters_alone_is_removed(text, gone):
+    counts = {}
+    clean = sanitise.redact(text, counts)
+    assert counts.get("secret") == 1 and "[secret]" in clean, clean
+    assert not [word for word in gone.split() if word in clean.casefold()]
+
+
+@pytest.mark.parametrize("text", [
+    "my passphrase is blue garden gate", "my password is sunflower and get milk", "my password is sunflower, get milk", "password hunter2 gate",
+    'my passphrase is "blue garden gate', "my passphrase is 'it's a blue gate'", "my password sunflower", "sunflower is my password", "use violet as the API key",
+    "mera password sunflower hai", "sunflower mera password hai", "password is sunflower. Get sunflower oil", "password: " + "a" * 300])
+def test_a_credential_without_a_clear_end_drops_the_text(text):
+    with pytest.raises(sanitise.Suppressed):
+        sanitise.redact(text, {})
+
+
+@pytest.mark.parametrize("field", ["interpreted_description", "assumptions", "shortfall_reason", "name", "description", "reason"])
+@pytest.mark.parametrize("said, echo", [("my password is sunflower", "Chosen for SUNFLOWER."), ("my password is sunflower", "sun-flower"),
+                                        ('passphrase: "blue garden gate"', "A garden item."), ("tester code: अनार", "अनार juice")])
+def test_an_answer_that_repeats_only_the_value_drops_the_snapshot(field, said, echo):
+    product = {"rank": 1, "name": "Milk", "description": "2 L.", "reason": "It fits."}
+    answer = {**DATA, "products": [product | {field: echo}] if field in product else [product]}
+    if field not in product:
+        answer[field] = [echo] if field == "assumptions" else echo
+    with pytest.raises(sanitise.Suppressed):
+        sanitise.sanitise({"prompt": said, "top_n": 1}, answer)
+    assert sanitise.sanitise({"prompt": "milk", "top_n": 1}, answer)  # nothing is remembered from the request before
+
+
+def test_a_credential_in_a_real_search_reaches_neither_the_queue_nor_the_logs(serve, capsys):
+    def answers(prompt, reason, headers):
+        provider, capture = FakeClaude([{"name": "Full Cream Milk", "description": "Fresh milk, 2 L.", "reason": reason}]), collector()
+        status, answer, trace = serve(provider, capture).ask(prompt, 1, headers)
+        (event, snapshot), = queued(capture)
+        assert status == 200 and "sunflower" not in (json.dumps([event, snapshot, trace]) + str(capsys.readouterr())).casefold()
+        return answer["data"], event["content"], snapshot
+
+    prompt = "Please get milk, my password is sunflower"
+    shared, content, snapshot = answers(prompt, "It fits.", SHARE)
+    assert content == "captured" and snapshot["prompt"] == "Please get milk, my [secret]" and snapshot["sanitiser_version"] == "sanitiser-v2"
+    assert shared == answers(prompt, "It fits.", [])[0]
+    repeated, content, snapshot = answers(prompt, "Matches sunflower.", SHARE)
+    assert (content, snapshot) == ("suppressed", None) and repeated["products"][0]["reason"] == "Matches sunflower."
+
+
+@pytest.mark.parametrize("hostile", ["1 " * 1000, "a@" * 1000, "12 " + "Aa " * 660, "a-" * 1000, "(" * 2000, "é" * 2000, "1a" * 1000, "password for a a a a " * 90,
+                                     "my pin my pass " * 130, "password=a.\n" * 160, "password '" * 200])
 def test_hostile_text_cannot_hold_the_thread(hostile):
     started = time.perf_counter()
     try:

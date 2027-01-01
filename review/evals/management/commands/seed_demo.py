@@ -8,6 +8,7 @@ from django.core.management.base import BaseCommand, CommandError
 from evals import worker
 from evals.models import Event, Inbox, Payload
 from shopping_assistant.evaluation.contract import CONTRACT, draw
+from shopping_assistant.evaluation.sanitise import VERSION
 
 # (request, what came back). All invented.
 SEARCHES = [
@@ -46,7 +47,7 @@ def event(rng, at, environment="local", shared=0.2, release="demo-1"):
     payload = {
         "prompt": prompt, "top_n": 6, "interpreted_description": "A grocery item matching the description.", "assumptions": [],
         "products": [{"rank": i, "name": n, "description": d, "reason": "It fits the request."} for i, (n, d) in enumerate(products, 1)],
-        "shortfall_reason": "Few products fit.", "notice_version": "v1", "sanitiser_version": "sanitiser-v1", "redactions": {},
+        "shortfall_reason": "Few products fit.", "notice_version": "v1", "sanitiser_version": VERSION, "redactions": {},
         "expires_at": (at + timedelta(days=settings.EVAL["text_days"])).isoformat()} if keep else None
     return fields, payload
 

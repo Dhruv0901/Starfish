@@ -181,7 +181,8 @@ class SiteTests(TestCase):
         blank = solo.get(f"/regressions/new/?case={case.pk}").content.decode()
         self.assertNotIn("Tim Tam", blank)
         for wrong, message in (({"prompt": "tim tam double coat 200g no caramel"}, None), ({"prompt": "Tim Tam Double Coat 200 g - no caramel!"}, "own words"),
-                               ({"corrected": draft["known_bad"]}, "still fails"), ({"title": "mail zed@example.com"}, "personal details")):
+                               ({"corrected": draft["known_bad"]}, "still fails"), ({"title": "mail zed@example.com"}, "personal details"),
+                               ({"title": "my password is sunflower"}, "personal details")):
             if message:
                 self.assertContains(solo.post("/regressions/new/", draft | wrong), message, status_code=422)
         solo.post("/regressions/new/", draft)
@@ -253,7 +254,14 @@ class SiteTests(TestCase):
         ben = self.as_(self.ben)
         ben.post("/review/claim/")
         slot = queue.current(self.ben)
-        self.assertContains(ben.post(f"/review/{slot.pk}/submit/", form(vote(1, note="She has diabetes"), slot)), "personal details", status_code=422)
+        for note in ("She has diabetes", "The prompt said my password is sunflower and milk"):
+            answer = ben.post(f"/review/{slot.pk}/submit/", form(vote(1, note=note), slot))
+            self.assertContains(answer, "personal details", status_code=422)
+        ben.post(f"/review/{slot.pk}/submit/", form(vote(1, note="It repeats my password: sunflower"), slot, then="stop"))
+        self.assertEqual(Review.objects.get(case__event=event).note, "It repeats my [secret]")
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT (SELECT string_agg(r::text, ' ') FROM evals_review r) || (SELECT string_agg(a::text, ' ') FROM evals_audit a)")
+            self.assertNotIn("sunflower", cursor.fetchone()[0])
 
     def test_a_privacy_report_and_its_end(self):
         event, = store(row(prompt="zebra crackers"))
@@ -368,6 +376,29 @@ class SenderTests(TransactionTestCase):
         with connection.cursor() as cursor:
             cursor.execute("SELECT string_agg(t::text, ' ') FROM evals_event t")
             self.assertNotIn("walrus", cursor.fetchone()[0])
+
+    def test_a_credential_in_a_search_is_nowhere_on_the_site(self):
+        from live_http import FakeClaude, LiveServer
+        capture = self.capture()
+        self.until(lambda: capture.allowed_until)
+        provider = FakeClaude([{"name": "Milk", "description": "2 L.", "reason": "It fits."}])
+        with tempfile.TemporaryDirectory() as folder:
+            server = LiveServer(provider, None, Path(folder) / "t.jsonl", capture=capture)
+            server.ask("Please get milk, my password is sunflower", 1, [("X-Starfish-Eval-Opt-In", "v1")])
+            provider.products = [{"name": "Milk", "description": "2 L.", "reason": "Fits sunflower."}]
+            answer = server.ask("my password is sunflower", 1, [("X-Starfish-Eval-Opt-In", "v1")])[1]
+            self.until(lambda: Inbox.objects.count() == 2)
+            server.close()
+        self.assertEqual(answer["data"]["products"][0]["reason"], "Fits sunflower.")
+        self.assertNotIn("sunflower", str(list(Inbox.objects.values())))
+        worker.fast_pass()
+        kept = Payload.objects.get()
+        self.assertEqual((kept.body["prompt"], Event.objects.exclude(pk=kept.pk).get().content), ("Please get milk, my [secret]", "suppressed"))
+        client = Client()
+        client.force_login(person("lee", "lead"))
+        self.assertContains(client.get(f"/searches/{kept.pk}/"), "[secret]")
+        for page in ("/searches/", f"/searches/{kept.pk}/"):
+            self.assertNotContains(client.get(page), "sunflower")
 
     def test_the_ingest_user_can_do_nothing_else(self):
         import psycopg

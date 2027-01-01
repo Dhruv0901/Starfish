@@ -7,7 +7,7 @@ import re
 import time
 import unicodedata
 
-VERSION = "sanitiser-v1"
+VERSION = "sanitiser-v2"  # v1 kept credentials made of letters alone
 BUDGET_SECONDS = 0.05
 MOST_REDACTIONS = 6  # a text with more than this is mostly personal details
 
@@ -19,8 +19,8 @@ _I = re.IGNORECASE
 _RULES = [(kind, re.compile(pattern, flags)) for kind, pattern, flags in (
     ("email", r"[^\s@,;<>()]{1,64}\s?@\s?[^\s@,;<>()]{1,190}\.[^\W\d_]{2,24}", _I),
     ("link", r"(?:https?://|www\.)\S{1,500}", _I),
-    ("secret", r"\b(?:pass(?:word|code|phrase)?|pwd|pin|otp|secret|token|api[ _-]?key|(?:tester|access|login|security|cvv)"
-               r"[ _-]?code|cvv)\b\s*(?:is|=|:|-)?\s*(?=\S*[\d_!@#$%^&*])\S{3,200}", _I),
+    ("secret", r"\b(?:pass|pin|secret|token)\b\s*(?:is|=|:|-)?\s*(?!\d{1,4}(?:\.\d{1,3})?\s?(?:g|kg|ml|l|cm|mm)\b)"
+               r"(?=\S*[\d_!@#$%^&*])\S{3,200}", _I),  # clearer labels are read by _credentials
     ("secret", r"\b(?:sk|pk|rk|ghp|gho|xox[abp]|AKIA|eyJ)[-_A-Za-z0-9]{12,500}(?:\.[-_A-Za-z0-9]{1,500}){0,2}", 0),
     ("secret", r"\b(?=[A-Za-z_-]{0,40}\d)(?=[\d_-]{0,40}[A-Za-z])[A-Za-z0-9_-]{20,500}", 0),
     ("ip_address", r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])|\b(?:[0-9a-f]{1,4}:){4,7}[0-9a-f]{1,4}\b", _I),
@@ -50,9 +50,52 @@ _HEALTH = re.compile(
 _PERSON = re.compile(r"\b(?:i|i'm|my|me|we|our|he|she|his|her|son|daughter|child|kid|husband|wife|mum|dad|mother|father|"
                      r"partner|shopper|patient|someone|person|you|your)\b", _I)
 
+# What introduces a credential. "Pass", "pin", "secret" and "token" are also ordinary words, so they need more than a name.
+_J = r"[\s_\u2010-]{0,2}"
+_LABEL = re.compile(
+    rf"(?<![^\W_])(?:(?P<clear>pass{_J}(?:word|phrase|code)s?|passwd|pwd|otp|cvv|api{_J}(?:key|token|secret)s?|"
+    rf"(?:tester|access|login|security|verification){_J}(?:code|key|token)s?|(?:auth|bearer|refresh|session){_J}(?:token|key)s?|"
+    rf"(?:secret|private){_J}keys?|client{_J}secret)|(?P<mine>(?:my|our|mera|meri)\s+)?"
+    r"(?<!rolling )(?<!safety )(?<!bobby )(?P<word>pass|pin|secret|token))(?![^\W_])"
+    r"(?![\s-]?(?:protected|(?:note|log)?books?|journals?|diary|diaries|organi[sz]ers?|keepers?)\b)", _I)
+_MEANS = re.compile(  # "for the shop is", "is", ":", " = ", "->" or nothing
+    r"(?:\s+(?:for|to|on|at|of)(?:\s+[^\s:=]{1,30}){1,4}?(?=\s*[:=]|\s+(?:is|was)\b))?(?:[\"'”’](?=\s*[:=]))?"
+    r"\s*(?:[’']s\b|(?:is|was|are|equals)\b)?\s*[:=~>\u2010-\u2015-]{0,3}\s*", _I)
+# Only a value with an unmistakable end: in quotes, or one word that ends its line or its sentence.
+_VALUE = re.compile(r"(?:\"[^\"\n]{1,200}\"|'[^'\n]{1,200}'|“[^”\n]{1,200}”|‘[^’\n]{1,200}’|`[^`\n]{1,200}`)(?=$|[\s.,;:!?)\]}])"
+                    r"|\S{1,200}(?=[^\S\n]*(?:\n|$))|\S{1,200}[.;](?=\s+[^\sa-z])")
+_ALREADY_SAID = re.compile(r"(?:\b(?:is|as)|=)\s+(?:[^\W\d_]{1,20}\s+){0,2}$", _I)  # "sunflower is my password"
+
 
 class Suppressed(Exception):
     """The snapshot must not be kept. The reason is not recorded in detail, because it would itself be a disclosure."""
+
+
+def _credentials(plain: str) -> list[tuple[int, int, str]]:
+    """(start, end, value) of each declared credential. Raises Suppressed when it is unclear where one begins or ends."""
+    found, at = [], 0
+    while label := _LABEL.search(plain, at):
+        means = _MEANS.match(plain, label.end())
+        at, said = label.end(), means[0].strip()
+        if label["word"] and not (said if label["mine"] else set(":=") & set(said)):
+            continue
+        value = _VALUE.match(plain, means.end())
+        if (not value or not (said or re.search(r"[\d_!@#$%^&*]", value[0]))
+                or _ALREADY_SAID.search(plain[max(0, label.start() - 60):label.start()])):
+            raise Suppressed
+        found.append((max(label.start("clear"), label.start("word")), value.end(), value[0]))
+        at = value.end()
+    return found
+
+
+def _flat(text: str) -> str:
+    return re.sub(r"[\W_]+", "", _plain(text)[0].casefold())
+
+
+def _repeats(text: str, secrets: list[str]) -> bool:
+    """Whether a removed value, or a longer word of it, is still there without its label. Spacing and case do not matter."""
+    flat = _flat(text)
+    return any(part in flat for s in secrets for part in map(_flat, [s, *re.findall(r"\w{4,}", s)]) if part)
 
 
 def _plain(text: str) -> tuple[str, list[int] | None]:
@@ -71,20 +114,28 @@ def _plain(text: str) -> tuple[str, list[int] | None]:
     return "".join(out), where
 
 
-def redact(text: str, counts: dict) -> str:
-    """The text with each likely personal detail replaced by [kind]. Everything else keeps its own wording."""
+def redact(text: str, counts: dict, secrets: list | None = None) -> str:
+    """The text with each likely personal detail replaced by [kind]. Everything else keeps its own wording.
+    `secrets` collects the credentials it removed, so that the caller can look for them elsewhere in the same search."""
     if any(unicodedata.category(c) == "Cc" and c not in "\n\r\t" for c in text):
         raise Suppressed  # hidden control characters: not something typed on a phone
     plain, where = _plain(text)
-    spans = []
+    declared = _credentials(plain)
+    spans, removed = [(a, b, "secret") for a, b, _ in declared], [value for _, _, value in declared]
     for kind, rule in _RULES:
         for m in rule.finditer(plain):
             if all(m.end() <= a or m.start() >= b for a, b, _ in spans):
                 spans.append((m.start(), m.end(), kind))
+                if kind == "secret":
+                    removed.append(m[0].split()[-1])
     for start, end, kind in sorted(spans, reverse=True):
         counts[kind] = counts.get(kind, 0) + 1
         a, b = (start, end) if where is None else (where[start], where[end - 1] + 1)
         text = f"{text[:a]}[{kind}]{text[b:]}"
+    if removed and _repeats(text, removed):
+        raise Suppressed
+    if secrets is not None:
+        secrets += removed
     return text
 
 
@@ -92,11 +143,13 @@ def sanitise(request: dict, data: dict) -> dict:
     """The text fields of a snapshot, all redacted. Raises Suppressed, or TimeoutError when it takes too long."""
     deadline = time.perf_counter() + BUDGET_SECONDS
     counts: dict[str, int] = {}
+    secrets, kept = [], []  # of this search alone
 
     def clean(text):
         if time.perf_counter() > deadline:
             raise TimeoutError
-        return redact(text, counts)
+        kept.append(redact(text, counts, secrets))
+        return kept[-1]
 
     if _HEALTH.search(_plain(request["prompt"])[0]):
         raise Suppressed
@@ -114,6 +167,6 @@ def sanitise(request: dict, data: dict) -> dict:
                      for p in data["products"]],
         "shortfall_reason": clean(data["shortfall_reason"]) if data["shortfall_reason"] else None,
         "sanitiser_version": VERSION}
-    if sum(counts.values()) > MOST_REDACTIONS:
+    if sum(counts.values()) > MOST_REDACTIONS or (secrets and _repeats(" ".join(kept), secrets)):
         raise Suppressed
     return out | {"redactions": counts}
